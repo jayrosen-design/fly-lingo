@@ -468,6 +468,7 @@ pre.mermaid svg{max-width:none;height:auto}
       <span class="pill" id="phasePill">Looking at the screen</span>
       <span class="pill" id="gripPill">Tarsal pads gripping glass</span>
       <span class="pill" id="physPill">Procedural gait · stand-in for physics</span>
+      <button type="button" class="pill toggle" id="bodyBtn" aria-pressed="false" title="What carries the fly from word to word: a posed gait, or the flybody model walking under MuJoCo physics">Body: posed</button>
       <button type="button" class="pill toggle" id="learnerBtn" aria-pressed="false" title="Who picks the tile: the word-part memory rule, or the neural reader that sees only the tile through the compound eye">Learner: memory rule</button>
       <button type="button" class="pill toggle" id="pathsBtn" aria-pressed="false">Show paths</button>
       <button type="button" class="pill toggle" id="heatBtn" aria-pressed="false">Show landing heatmap</button>
@@ -559,9 +560,9 @@ pre.mermaid svg{max-width:none;height:auto}
 
       <h3 class="sec" id="d-kinematic">Dashboard 1 · Kinematic and sensorimotor performance</h3>
       <section class="grid" id="d-kinematic-sec" data-dockable>
-        <article class="card span4"><header><h3>Tarsal adhesion</h3><span class="sub">µN, pads in contact</span></header><div class="stat"><b id="kAdh">0</b><span class="sub" id="kAdhSub">0 of 6 pads on the glass</span></div><canvas class="chart" id="cAdh" aria-label="Adhesion force over time"></canvas><p class="sub">Stand-in: about 12 µN per tarsal pad in contact, the order of measured Drosophila pad forces. The MuJoCo adhesion actuators will replace it.</p></article>
+        <article class="card span4"><header><h3>Tarsal adhesion</h3><span class="sub">µN, pads in contact</span></header><div class="stat"><b id="kAdh">0</b><span class="sub" id="kAdhSub">0 of 6 pads on the glass</span></div><canvas class="chart" id="cAdh" aria-label="Adhesion force over time"></canvas><p class="sub" id="kAdhNote">Stand-in: about 12 µN per tarsal pad in contact, the order of measured Drosophila pad forces. For forces from physics, set Body to physics in Walking.</p></article>
         <article class="card span4"><header><h3>Ommatidial contrast</h3><span class="sub">ΔL under the gaze</span></header><div class="stat"><b id="kCon">0.00</b><span class="sub">luminance spread in a 40 px patch where the eye axis meets the glass</span></div><canvas class="chart" id="cCon" aria-label="Contrast under the gaze over time"></canvas><p class="sub">Sampled from the real screen texture at the point the head camera looks at.</p></article>
-        <article class="card span4"><header><h3>Joint torque proxy</h3><span class="sub">59 channel norm</span></header><div class="stat"><b id="kTor">0</b><span class="sub">summed foot speed across six legs, scaled</span></div><canvas class="chart" id="cTor" aria-label="Torque proxy over time"></canvas><p class="sub">Stand-in for the 59-dimensional action vector until the physics body exists.</p></article>
+        <article class="card span4"><header><h3 id="kTorTitle">Joint torque proxy</h3><span class="sub" id="kTorUnit">59 channel norm</span></header><div class="stat"><b id="kTor">0</b><span class="sub" id="kTorSub">summed foot speed across six legs, scaled</span></div><canvas class="chart" id="cTor" aria-label="Torque proxy over time"></canvas><p class="sub" id="kTorNote">Stand-in for the 59-dimensional action vector. For torques from physics, set Body to physics in Walking.</p></article>
         <article class="card span6"><header><h3>Microsaccadic sampling</h3><span class="sub">where the eye axis meets the screen</span></header><canvas class="chart tall" id="cGaze" aria-label="Gaze path drawn on a miniature of the screen"></canvas><p class="sub">Head sweeps during look and hover phases trace the path. Sequential contrast changes along it are what resolve letters at a 4.5° inter-ommatidial angle.</p></article>
         <article class="card span6"><header><h3>Acuity</h3><span class="sub">eye to glass, 1 to 10 mm band</span></header><div class="stat-row"><div class="stat plain"><b id="kDist">0.0 mm</b><span class="sub">now</span></div><div class="stat"><b id="kBand">0%</b><span class="sub">of time in band</span></div></div><canvas class="chart" id="cDist" aria-label="Viewing distance over time with the 1 to 10 mm band"></canvas><canvas class="chart" id="cAcuity" aria-label="Acuity heatmap: where the fly looked while in the optimal distance band"></canvas></article>
       </section>
@@ -856,13 +857,16 @@ pre.mermaid svg{max-width:none;height:auto}
       <p>In most of the app the fly does not read. It knows which tile is right and flips a coin weighted by a memory number. The <a href="#lab">Reading lab</a> asks whether it can do without that help. Its neural reader gets only the pixels of four tiles, seen through a model of the compound eye, and a reward for the one it picks: 750 ommatidia, six small head movements, 2,000 Kenyon cells, one output neuron per meaning, and the project's rule Δw = η(R − V) at each active synapse. In Walking, Flying and Touch, the Learner button hands the fly on the phone the same reader.</p>
       <p>Over 40 conditions with 20 simulated flies each, where guessing gives 25%, it learned to pick the right word part 99% of the time at 5 mm and 86% at 12 mm. With an eye that signals only change, a still head read nothing. Two expectations failed: head movements gave no sight finer than the facet spacing, and the mushroom body layer cost accuracy (86% with it, 92% without) on this small task. It knows shapes, not letters: 39% when the same words are in capitals. No animal was tested. <a href="reader/README.md">Methods, tables and limits</a>.</p>
 
+      <h3 class="sec">The physics body</h3>
+      <div class="shots" style="grid-template-columns:minmax(0,820px)"><figure><img loading="lazy" src="docs/screenshots/physics-body.png" alt="Walking with Body set to physics: three feet down, three up, and tarsal adhesion at 30 µN"></figure></div>
+      <p class="note">In Walking, the Body button swaps the posed gait for the published <em>flybody</em> model of a fruit fly, stepped by MuJoCo in your browser. It walks at 11 mm/s on a tripod gait written by hand, and Dashboard 1 shows each foot's pull in µN and the leg torque in nN·m. Its sticky feet hold it to a wall or a ceiling; without them it falls. It cannot climb yet, and presses on tiles are still posed. <a href="https://github.com/jayrosen-design/fly-lingo/blob/main/body/README.md" target="_blank" rel="noopener">Measurements and limits</a>.</p>
       <h3 class="sec">Telemetry</h3>
       <p>Every right or wrong answer becomes an xAPI statement (IEEE 9274.1.1), from the 24 classroom flies and the maze's caterpillars too, and so does every foot that lands on the phone in Walking, Flying and Touch. They stay in your browser until you save them from the Session dashboard; no Learning Record Store is connected.</p>
 
       <h3 class="sec">The dashboards</h3>
       <p>Everything is computed from the live session, except the calibrated Wright map, which comes from 600 simulated readers; where a quantity stands in for a sensor or model the app does not yet have, its card says so. The same cards dock beside the arena in the Simulate view, which opens the dashboard for whichever experiment is running.</p>
       <div class="shots">
-        <figure><img loading="lazy" src="docs/screenshots/dashboards-1.png" alt="Session and kinematic dashboards"><figcaption><strong>1 · Kinematic and sensorimotor.</strong> Tarsal adhesion, contrast sampled from the screen texture where the head camera looks, a torque proxy, the microsaccadic gaze path, viewing distance against the 1 to 10 mm band and an acuity heatmap.</figcaption></figure>
+        <figure><img loading="lazy" src="docs/screenshots/dashboards-1.png" alt="Session and kinematic dashboards"><figcaption><strong>1 · Kinematic and sensorimotor.</strong> Tarsal adhesion, contrast sampled from the screen texture where the head camera looks, joint torque, the microsaccadic gaze path, viewing distance against the 1 to 10 mm band and an acuity heatmap.</figcaption></figure>
         <figure><img loading="lazy" src="docs/screenshots/dashboards-3.png" alt="Psychometric dashboards"><figcaption><strong>3 · Psychometric.</strong> The Q-matrix, G-DINA posteriors, Half-Life Regression curves with a P(fail) alert, and a Wright map with θ ± SE against task difficulties and S-X² flags. These follow one fly and are stand-ins.</figcaption></figure>
         <figure><img loading="lazy" src="docs/screenshots/dashboards-3-calibrated.png" alt="Calibrated Wright map: 600 flies by ability on the left, 30 questions by difficulty with intervals on the right"><figcaption><strong>3 · Calibrated Wright map.</strong> 600 simulated readers sat the same 30 questions. Difficulties and abilities are estimated in the browser, with standard errors and misfit flags.</figcaption></figure>
         <figure><img loading="lazy" src="docs/screenshots/dashboards-4.png" alt="Curriculum dashboards"><figcaption><strong>2 and 4 · Connectomic and curriculum.</strong> Class activity by neurotransmitter, Δw = η(R − V) per answer, STM versus LTM, a connectivity matrix with a dataset toggle; a toy mLSTM state and Decision Transformer divergence that resets difficulty.</figcaption></figure>
@@ -1088,6 +1092,7 @@ pre.mermaid svg{max-width:none;height:auto}
   subgraph Now[&quot;In this repo today&quot;]
     UI[&quot;3D language interface&lt;br/&gt;screen · tiles · trial card&quot;]
     FlyP[&quot;Procedural fly&lt;br/&gt;IK gait, flight, swipe, tap, buzz, flinch&lt;br/&gt;twenty experiments&quot;]
+    PhysB[&quot;Physics body for Walking&lt;br/&gt;MuJoCo flybody in a worker, 2,500 Hz&lt;br/&gt;gait written by hand&quot;]
     Policy[&quot;Behavioural policy&lt;br/&gt;memory-weighted tile choice&quot;]
     ReaderN[&quot;Neural reader&lt;br/&gt;eye → Kenyon cells → outputs&lt;br/&gt;learns from reward&quot;]
     xAPI[&quot;xAPI statements&lt;br/&gt;every answer and foot contact, saved as a file&quot;]
@@ -1097,7 +1102,7 @@ pre.mermaid svg{max-width:none;height:auto}
     Eye[&quot;Fly-eye mosaic&lt;br/&gt;750 ommatidia, 4.5°&quot;]
   end
   subgraph Planned[&quot;Planned per the TRD&quot;]
-    MuJoCo[&quot;MuJoCo flybody via WebAssembly&lt;br/&gt;800 Hz, adhesion actuators&quot;]
+    MuJoCo[&quot;MuJoCo flybody for every experiment&lt;br/&gt;presses, flight, climbing&quot;]
     FlyGM[&quot;FlyGM connectome controller&lt;br/&gt;MaleCNS v1.0, PAM reward&quot;]
     xLSTM[&quot;xLSTM + TFLA on WebGPU&quot;]
     DMZ[&quot;Science DMZ · DTN&quot;]
@@ -1109,6 +1114,8 @@ pre.mermaid svg{max-width:none;height:auto}
   Policy -. replaced by .-&gt; FlyGM
   ReaderN -. random wiring replaced by .-&gt; FlyGM
   FlyP -. replaced by .-&gt; MuJoCo
+  PhysB -. extended to .-&gt; MuJoCo
+  PhysB -. gait replaced by .-&gt; FlyGM
   BrainViz -. fed by .-&gt; FlyGM
   Eye -. rendered from .-&gt; MuJoCo
   UI --&gt; xAPI -. sent through .-&gt; DMZ --&gt; LRS --&gt; Eval
@@ -1231,8 +1238,8 @@ pre.mermaid svg{max-width:none;height:auto}
 
       <h3 class="sec">From this app to the full EDLS</h3>
       <section class="two">
-        <article class="card"><h3>In the browser today</h3><p>Procedural body and behaviour, a memory-weighted policy, a stylised brain, the fly-eye mosaic, the curriculum, and the four dashboards running on live telemetry from the scene.</p></article>
-        <article class="card"><h3>Planned per the requirement document</h3><p>The MuJoCo <em>flybody</em> model compiled to WebAssembly at 800 Hz with 102 degrees of freedom and adhesion actuators; the Fly-connectomic Graph Model on the MaleCNS v1.0 connectome (166,691 neurons, more than 125 million synapses) as the controller; xLSTM with Tiled Flash Linear Attention on WebGPU; xAPI telemetry through a Science DMZ into a Learning Record Store.</p></article>
+        <article class="card"><h3>In the browser today</h3><p>Procedural body and behaviour, a physics body for Walking, a memory-weighted policy, a stylised brain, the fly-eye mosaic, the curriculum, and the four dashboards running on live telemetry from the scene.</p></article>
+        <article class="card"><h3>Planned per the requirement document</h3><p>The MuJoCo <em>flybody</em> model for every experiment, with presses, flight and climbing (Walking has it now); the Fly-connectomic Graph Model on the MaleCNS v1.0 connectome (166,691 neurons, more than 125 million synapses) as the controller; xLSTM with Tiled Flash Linear Attention on WebGPU; xAPI telemetry through a Science DMZ into a Learning Record Store.</p></article>
       </section>
 
       <h3 class="sec">Research library</h3>
@@ -1947,6 +1954,36 @@ const PHASE_TEXT = { look: 'Looking at the screen', walk: 'Walking to a tile', t
 let lab = null, eyeLearner = false, eyeAnswer = null;
 const loadLab = () => import('./reader/lab.js').then(m => (lab = m));
 const usesEye = () => eyeLearner && lab && experiment <= 3;
+// The physics body (Experiment 1): body/worker.js steps the flybody model; here its walk is drawn on the app's fly.
+const PHYS_K = 1.2; // app units per mm of the model, which matches the two leg spans
+const phys = { on: false, worker: null, now: null, busy: true, owed: 0, base: null, drive: { stride: 0, turn: 0, hz: 8 } };
+function physicsOn() { return phys.on && !!phys.now && experiment === 1; }
+function syncBody() {
+  const b = $('bodyBtn'), ready = physicsOn(); b.hidden = experiment !== 1; b.setAttribute('aria-pressed', String(phys.on)); b.textContent = !phys.on ? 'Body: posed' : phys.now ? 'Body: physics' : 'Body: loading physics';
+  $('physPill').textContent = ready ? 'MuJoCo walk · presses are posed' : EXP[experiment].phys;
+  if (!ready) $('kAdhNote').textContent = 'Stand-in: about 12 µN per tarsal pad in contact, the order of measured Drosophila pad forces. For forces from physics, set Body to physics in Walking.';
+  $('kTorTitle').textContent = ready ? 'Leg joint torque' : 'Joint torque proxy'; $('kTorUnit').textContent = ready ? 'nN·m' : '59 channel norm'; $('kTorSub').textContent = ready ? 'summed over the 42 leg joints' : 'summed foot speed across six legs, scaled';
+  $('kTorNote').textContent = ready ? 'Measured in MuJoCo: what the motors apply. Between walks the model stands still, so presses are not included.' : 'Stand-in for the 59-dimensional action vector. For torques from physics, set Body to physics in Walking.';
+}
+$('bodyBtn').addEventListener('click', () => {
+  phys.on = !phys.on; phys.base = null; plantFeet();
+  if (phys.on && !phys.worker) { phys.worker = new Worker('./body/worker.js', { type: 'module' }); phys.worker.onmessage = e => { const first = !phys.now; phys.now = e.data; phys.busy = false; if (first) syncBody(); }; }
+  syncBody();
+});
+function stepPhysics(dt) { // one request at a time; if the computer cannot keep up, the fly walks slower
+  if (!physicsOn()) return;
+  if (agent.phase !== 'walk') { phys.drive.stride = phys.drive.turn = 0; phys.base = null; }
+  phys.owed = Math.min(0.1, phys.owed + dt);
+  if (!phys.busy && phys.owed > 0) { phys.busy = true; phys.worker.postMessage({ seconds: phys.owed, drive: phys.drive }); phys.owed = 0; }
+}
+function walkPhysics() { // steer for the tile, and put the app's fly where the model's body is; true on arrival
+  const st = flyState, P = phys.now; phys.base ||= { x: P.x, y: P.y, yaw: P.yaw, pos: st.pos.clone(), at: st.yaw };
+  const B = phys.base, turn = B.at - B.yaw, f = P.x - B.x, l = P.y - B.y;
+  st.yaw = turn + P.yaw; st.pos.set(B.pos.x + PHYS_K * (f * Math.sin(turn) + l * Math.cos(turn)), st.groundY, B.pos.z + PHYS_K * (f * Math.cos(turn) - l * Math.sin(turn)));
+  const to = new THREE.Vector3().subVectors(agent.target, st.pos), off = Math.atan2(to.x, to.z) - st.yaw, dy = Math.atan2(Math.sin(off), Math.cos(off)), left = Math.hypot(to.x, to.z) - 2.7;
+  phys.drive.turn = THREE.MathUtils.clamp(dy * 0.15, -0.1, 0.1); phys.drive.stride = Math.abs(dy) > 0.6 ? 0 : THREE.MathUtils.clamp(left * 0.1, -0.05, 0.1); // turn on the spot first, then walk
+  return Math.abs(left) < 0.15 && Math.abs(dy) < 0.15;
+}
 function syncLearner() { const b = $('learnerBtn'); b.hidden = experiment > 3; b.setAttribute('aria-pressed', String(eyeLearner)); b.textContent = !eyeLearner ? 'Learner: memory rule' : lab && lab.pupil.answers < 300 ? `Learner: its own eye · ${lab.pupil.answers} answers, teach it in the Reading lab` : 'Learner: its own eye'; }
 $('learnerBtn').addEventListener('click', () => { eyeLearner = !eyeLearner; eyeAnswer = null; if (eyeLearner && !lab) loadLab().then(syncLearner); syncLearner(); });
 function chooseTile() {
@@ -2025,6 +2062,7 @@ function registerTap(i, now) {
 }
 // the answered tiles stay up, outlined green or red, until the fly has reacted
 function nextQuestion(now) { buildTiles(); redrawScreen(now); setPhase('look'); }
+function walkPulse() { const g = flyState.gaitPhase; pulse(5, 0.8); pulse(11, 0.6); pulse(12, 0.55 + 0.4 * Math.abs(Math.sin(g))); pulse(13, 0.55 + 0.4 * Math.abs(Math.cos(g))); pulse(14, 0.5 + 0.4 * Math.abs(Math.sin(g + 1))); pulse(0, 0.4); pulse(1, 0.4); }
 function setPhase(p) { agent.phase = p; agent.t = 0; $('phasePill').textContent = PHASE_TEXT[p]; }
 const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
@@ -2082,6 +2120,7 @@ function stepAgent(dt, now) {
       break;
     }
     case 'walk': {
+      if (physicsOn()) { const there = walkPhysics(); st.walking = !there; st.gaitPhase += dt * 10; recordTraj(st.pos); walkPulse(); if (there) beginTap(agent.target); break; }
       const to = new THREE.Vector3().subVectors(agent.standPos, st.pos); to.y = 0;
       const dist = to.length();
       const desiredYaw = Math.atan2(agent.target.x - st.pos.x, agent.target.z - st.pos.z);
@@ -2089,7 +2128,7 @@ function stepAgent(dt, now) {
       st.yaw += Math.max(-4 * dt, Math.min(4 * dt, dy));
       if (dist > 0.15) {
         to.normalize(); st.pos.addScaledVector(to, Math.min(dist, 7 * dt)); st.walking = true; st.gaitPhase += dt * 10; recordTraj(st.pos);
-        pulse(5, 0.8); pulse(11, 0.6); pulse(12, 0.55 + 0.4 * Math.abs(Math.sin(st.gaitPhase))); pulse(13, 0.55 + 0.4 * Math.abs(Math.cos(st.gaitPhase))); pulse(14, 0.5 + 0.4 * Math.abs(Math.sin(st.gaitPhase + 1))); pulse(0, 0.4); pulse(1, 0.4);
+        walkPulse();
       } else st.walking = false;
       if (dist <= 0.15 && Math.abs(dy) < 0.08) beginTap(agent.target);
       break;
@@ -2181,10 +2220,15 @@ function animateFly(dt) {
   head.rotation.y = st.headYaw;
   const busyLeg = (agent.phase === 'tap' || agent.phase === 't_press' || agent.phase === 'p_tap' || agent.phase === 'p_buzz' || agent.phase === 'r_tap' || agent.phase === 'w_tap' || agent.phase === 'v_write' || ['a_grab', 'a_carry', 'a_rotate', 'a_place', 'f_pick', 'f_carry', 'f_drop', 'pb_grab', 'pb_lift', 'g_spin', 'g_tap', 'm_leg', 'o_tap', 'j_play', 'g_play'].includes(agent.phase)) ? agent.tapLeg : ((agent.phase === 'scroll' && agent.swipe) || agent.phase === 't_arm' || ((experiment === 5 || experiment === 6) && !st.walking && !st.airborne && agent.phase !== 't_walk')) ? legs[1] : null;
   let stepping = legs.filter(L => L.step).length;
-  legs.forEach(L => {
+  const model = physicsOn() && agent.phase === 'walk' ? phys.now : null;
+  legs.forEach((L, i) => {
     if (L === busyLeg || (agent.tapLeg2 && L === agent.tapLeg2)) return; // the paper book grips with both forelegs
     if (st.airborne) { // tuck the legs under the body, drawing them in rather than snapping
       const tucked = L.rest.clone().multiplyScalar(0.55); tucked.y = 0.55; L.foot.lerp(fly.localToWorld(tucked), 1 - Math.exp(-dt * 16)); L.step = null; return;
+    }
+    if (model) { // the model's foot, moved from the app fly's own resting place for it
+      const F = model.feet[i ^ 1], down = F.load > 0; L.foot.copy(fly.localToWorld(tmpA.copy(L.rest).add(tmpB.set(F.move[1], 0, F.move[0]).multiplyScalar(PHYS_K)))); L.foot.y = L.groundY + (down ? 0 : Math.max(0, F.move[2] * PHYS_K)); L.step = null;
+      if (down && !L.down) recordContact(L); L.down = down; return;
     }
     const restW = restWorld(L); if (EXP[experiment].laptop) L.groundY = restW.y;
     if (L.step) {
@@ -2201,12 +2245,12 @@ function animateFly(dt) {
   st.flinch = Math.max(0, st.flinch - dt * 2.2);
   st.buzz = st.airborne ? 1 : Math.max(0, st.buzz - dt * 0.9);
   st.proboscis = Math.max(0, st.proboscis - dt * 0.8);
-  const bob = st.walking ? Math.sin(st.gaitPhase * 2) * 0.04 : 0;
+  const bob = model ? model.z * PHYS_K : st.walking ? Math.sin(st.gaitPhase * 2) * 0.04 : 0;
   const lift = bob - st.flinch * 0.32 + (st.airborne ? -0.3 : 0);
   body.position.y = lift;
   const tNow = performance.now() / 1000, yawRate = st.prevYaw == null ? 0 : Math.atan2(Math.sin(st.yaw - st.prevYaw), Math.cos(st.yaw - st.prevYaw)) / Math.max(1e-3, dt); st.prevYaw = st.yaw;
   st.bank = (st.bank || 0) + ((st.airborne ? THREE.MathUtils.clamp(-yawRate * 0.12, -0.45, 0.45) : 0) - (st.bank || 0)) * Math.min(1, dt * 5); // bank into turns in flight
-  body.rotation.z = st.flinch * Math.sin(performance.now() / 40) * 0.08 + st.bank + (st.walking ? Math.sin(st.gaitPhase) * 0.035 : 0); // and roll a little with the tripod gait
+  body.rotation.z = st.flinch * Math.sin(performance.now() / 40) * 0.08 + st.bank + (st.walking && !model ? Math.sin(st.gaitPhase) * 0.035 : 0); // and roll a little with the tripod gait
   abdomen.scale.y = 0.72 * (1 + 0.025 * Math.sin(tNow * 2.6)); // breathing
   antennae.forEach(a => { const sd = a.userData.side, busy = st.airborne ? 1.6 : st.walking ? 1 : 0.6; a.rotation.x = Math.PI / 2 - 0.5 + Math.sin(tNow * 3.1 * busy + sd) * 0.09 * busy + (st.airborne ? 0.25 : 0); a.rotation.z = sd * (0.12 + Math.sin(tNow * 2.3 + sd * 2) * 0.07); });
   const pitch = st.pitchOverride != null ? st.pitchOverride : st.airborne ? Math.max(-0.6, Math.min(0.5, -st.vel.y * 0.04)) : 0; // Writing pitches nose-up to put the abdomen tip on the glass
@@ -3268,7 +3312,7 @@ const sHeight = l => sHist(l, 'h', () => { const p = shLast(); return p ? (p.h /
 const clsS = (l, key, v, ymax, color) => ({ l, v, d: id => classLine(id, [{ name: l, color, get: q => q[key] }], { ymin: 0, ymax, compact: true }) });
 const clsLast = () => cls.hist[cls.hist.length - 1];
 const STRIPS = {
-  1: [{ l: 'Tarsal adhesion', v: () => lastSample(s => Math.round(s.adhesion) + ' µN'), d: id => lineChart(id, [{ name: 'Adhesion', color: CH.blue, get: s => s.adhesion, area: 'rgba(0,33,165,0.08)' }], { ymin: 0, ymax: 80, unit: 'µN', compact: true }) },
+  1: [{ l: 'Tarsal adhesion', v: () => lastSample(s => Math.round(s.adhesion) + ' µN'), d: id => lineChart(id, [{ name: 'Adhesion', color: CH.blue, get: s => s.model === physicsOn() ? s.adhesion : null, area: 'rgba(0,33,165,0.08)' }], { ymin: 0, ymax: 80, unit: 'µN', compact: true }) },
     sContrast, sEye, sDopa, sDw(1), sDiv(1)],
   2: [sHeight('Height above glass'), sSpeed('Airspeed'), sHist('Wings beating', 'air', () => flyState.buzz > 0 ? 'beating' : 'folded', { ymax: 1 }, '#f2a900'),
     sOffset(2, 'Landing error'), sDiv(2), sDopa],
@@ -3380,7 +3424,7 @@ const pct = x => x == null ? '–' : Math.round(x * 100) + '%';
 function scenarioCard() {
   const e = experiment, st = flyState, p = shLast(), T = trialsOf(e), acc = T.length ? T.filter(x => x.correct).length / T.length : null;
   if (e === 1) return ['Gait · tripod stepping', `<div class="feet">${legs.map((L, i) => `<span><i class="${!L.step && Math.abs(L.foot.y - L.groundY) < 0.05 ? 'on' : ''}"></i>${LEG_NAMES[i]}</span>`).join('')}</div>` +
-    kv([['Walking speed', p ? (p.speed / BL).toFixed(1) + ' body lengths/s' : '–'], ['Legs swinging now', legs.filter(L => L.step).length], ['Presses', T.length], ['Mean press offset', T.length ? Math.round(meanOf(T.map(x => x.offset))) + ' px' : '–']])];
+    kv([['Walking speed', p ? (p.speed / BL).toFixed(1) + ' body lengths/s' : '–'], ['Legs swinging now', physicsOn() ? phys.now.feet.filter(F => !F.load).length : legs.filter(L => L.step).length], ['Presses', T.length], ['Mean press offset', T.length ? Math.round(meanOf(T.map(x => x.offset))) + ' px' : '–']])];
   if (e === 2) return ['Flight', kv([['Height above glass', p ? (p.h / BL).toFixed(1) + ' body lengths' : '–'], ['Airspeed', p ? (p.speed / BL).toFixed(1) + ' body lengths/s' : '–'], ['Wings', st.buzz > 0 ? (butterfly ? 'flapping, about 4 Hz' : 'beating, about 200 Hz') : butterfly ? 'closed over the back' : 'folded'], ['Doing', PHASE_TEXT[agent.phase] || agent.phase], ['Landings', T.length], ['Mean landing error', T.length ? Math.round(meanOf(T.map(x => x.offset))) + ' px' : '–'], ['Landed on the right tile', pct(acc)]])];
   if (e === 3) { const max = LAYOUTS.list.height - SH; return ['Touch · fly-sized phone', kv([['Scroll position', `${Math.round(game.scrollY)} of ${max} px`], ['Forelegs', agent.phase === 'scroll' ? 'swiping' : agent.phase === 'tap' ? 'one pressing' : 'holding the edge'], ['Taps', T.length], ['Right answers', pct(acc)], ['Mean tap offset', T.length ? Math.round(meanOf(T.map(x => x.offset))) + ' px' : '–']])]; }
   if (e === 4) return ['Spelling', `<div class="chips">${spell.letters.map((ch, i) => i < spell.typed.length ? `<span class="chip ${KINDS[partAtLetter(i)]}" style="padding:0 10px">${ch}</span>` : `<span class="chip empty" style="padding:0 8px">·</span>`).join('')}</div>` +
@@ -5991,7 +6035,7 @@ function setExperiment(n) {
   $('gripPill').textContent = n === 20 ? 'Perched on the scoreboard' : n === 19 ? 'Forelegs on the D-pad' : n === 18 ? 'Both forelegs on the joystick' : n === 17 ? 'A foreleg taps each key' : n === 16 ? 'Abdomen tip and a hind leg press keys' : n === 15 ? 'A foreleg taps the globe' : n === 14 ? 'Both forelegs grip the page' : n === 13 ? 'A foreleg carries each tile' : n === 12 ? 'A foreleg pinches the holograms' : n === 11 ? 'Six feet on the ball' : n === 10 ? 'Abdomen tip on the glass' : n === 9 ? 'Hovering · a foreleg taps the glass' : n === 8 ? 'One wing out to sing' : n === 7 ? '12 ♀ · 12 ♂' : n === 3 ? 'Forelegs holding the phone' : n === 4 ? 'Tarsal pads on the keys' : n >= 5 ? 'Foreleg on the trackpad' : n === 2 ? 'Lands on six tarsal pads' : 'Tarsal pads gripping glass';
   document.querySelectorAll('[data-cam="phone"]').forEach(b => { b.textContent = cfg.maze ? 'Top view' : cfg.console ? 'TV' : cfg.arcade ? 'Screen' : cfg.retro ? 'Screen' : cfg.math ? 'Calculators' : cfg.geo ? 'Globe' : cfg.paper ? 'Book' : cfg.scrabble ? 'Board' : cfg.ar ? 'Headset' : cfg.vrRig ? 'Laptop' : cfg.tablet ? 'Tablet' : cfg.classroom ? 'Classroom' : cfg.laptop ? 'Laptop' : 'Phone'; });
   const wasClass = classroom.visible; classroom.visible = !!cfg.classroom; fly.visible = !cfg.classroom;
-  syncLearner(); $('pathsBtn').hidden = $('heatBtn').hidden = !!cfg.classroom || n >= 8; $('soundBtn').hidden = n !== 8 && n !== 9 && n !== 14 && n !== 18 && n !== 19 && n !== 20; ripples.forEach(r => { r.t = 1; r.m.visible = false; }); flyState.songExt = flyState.songAmp = 0; flyState.pitchOverride = null; $('seasonBtn').hidden = $('overlayBtn').hidden = $('visionBtn').hidden = !cfg.classroom; $('eyeLabel').hidden = !!cfg.classroom || n === 11; $('eyeBtn').hidden = !!cfg.classroom || n === 11; $('vision').hidden = !(cfg.classroom && visionOn);
+  syncLearner(); phys.base = null; syncBody(); $('pathsBtn').hidden = $('heatBtn').hidden = !!cfg.classroom || n >= 8; $('soundBtn').hidden = n !== 8 && n !== 9 && n !== 14 && n !== 18 && n !== 19 && n !== 20; ripples.forEach(r => { r.t = 1; r.m.visible = false; }); flyState.songExt = flyState.songAmp = 0; flyState.pitchOverride = null; $('seasonBtn').hidden = $('overlayBtn').hidden = $('visionBtn').hidden = !cfg.classroom; $('eyeLabel').hidden = !!cfg.classroom || n === 11; $('eyeBtn').hidden = !!cfg.classroom || n === 11; $('vision').hidden = !(cfg.classroom && visionOn);
   $('stWords').nextElementSibling.textContent = n === 20 ? 'words built' : n === 19 ? 'words built' : n === 18 ? 'words built' : n === 17 ? 'words built' : n === 16 ? 'problems right' : cfg.classroom ? 'items done' : n === 8 ? 'words said right' : n === 9 ? 'stories read' : n === 15 ? 'countries right' : n === 14 ? 'pages read' : n === 13 ? 'words played' : n === 10 || n === 11 ? 'answers right' : 'words built'; $('stTaps').nextElementSibling.textContent = n === 9 ? 'words read' : n === 12 ? 'blocks placed' : n === 13 ? 'points' : n === 14 ? 'words read' : n === 15 ? 'questions' : n === 10 || n === 11 ? 'answers written' : 'answers';
   $('memHead').textContent = n === 20 ? 'The eight caterpillars · right leaves' : n === 19 ? 'Word-part memory · shared with Experiments 1 to 4' : n === 18 ? 'Word-part memory · shared with Experiments 1 to 4' : n === 17 ? 'Word-part memory · shared with Experiments 1 to 4' : n === 16 ? 'Problem-type memory · the insect, then the caterpillar' : cfg.classroom ? 'Tablemates · lesson progress' : n === 8 ? 'Letter-sound memory · Kenyon cell to MBON weights' : n === 9 ? 'Vocabulary memory · Kenyon cell to MBON weights' : n === 10 ? 'Greek root memory · Kenyon cell to MBON weights' : 'Word part memory · Kenyon cell to MBON weights';
   document.querySelectorAll('#brainPanel [data-rp]').forEach(el => { el.hidden = !el.dataset.rp.split(' ').includes(String(n)); }); requestAnimationFrame(() => { sizeCharts(); resize(); renderScenario(true); }); // right panel sections for this scenario
@@ -6444,8 +6488,9 @@ const tvA = new THREE.Vector3(), tvB = new THREE.Vector3();
 function sampleTelemetry(now) {
   if (now - tele.last < 100) return; tele.last = now;
   const st = flyState;
-  const contacts = st.airborne ? 0 : legs.filter(L => Math.abs(L.foot.y - L.groundY) < 0.05).length;
-  const adhesion = contacts * 11.7 * (0.92 + 0.16 * Math.random());
+  const model = physicsOn() ? phys.now.feet : null;
+  const contacts = model ? model.filter(F => F.load > 0).length : st.airborne ? 0 : legs.filter(L => Math.abs(L.foot.y - L.groundY) < 0.05).length;
+  const adhesion = model ? model.reduce((a, F) => a + F.adhesion, 0) : contacts * 11.7 * (0.92 + 0.16 * Math.random());
   eyeCam.getWorldPosition(tvA); eyeCam.getWorldDirection(tvB);
   const gy = screenTopY(); let gaze = null, onScreen = false;
   if (tvB.y < -1e-3) { const k = (gy - tvA.y) / tvB.y; if (k > 0 && k < 400) { const P = tvA.clone().addScaledVector(tvB, k); const [px, py] = worldToPx(P); gaze = [px, py]; onScreen = px >= 0 && px < SW && py >= 0 && py < SH; } }
@@ -6458,9 +6503,9 @@ function sampleTelemetry(now) {
     const mean = s / n; contrast = Math.sqrt(Math.max(0, s2 / n - mean * mean)) / 128;
   }
   let torque = 0; legs.forEach(L => { if (L.prev) torque += L.foot.distanceTo(L.prev); L.prev = (L.prev || new THREE.Vector3()).copy(L.foot); });
-  torque = Math.min(59, torque * 40);
+  torque = model ? model.reduce((a, F) => a + F.torque.reduce((b, x) => b + Math.abs(x), 0), 0) : Math.min(59, torque * 40);
   if (agent.phase === 'look' || agent.phase === 'hover') tele.contrastLook += (contrast - tele.contrastLook) * 0.08;
-  const smp = { t: now / 1000, adhesion, contrast, torque, dist, gaze, onScreen, headYaw: st.headYaw, dopa: game.dopamine, act: Float32Array.from(act), phase: agent.phase, exp: experiment, airborne: st.airborne, contacts };
+  const smp = { t: now / 1000, adhesion, contrast, torque, dist, gaze, onScreen, headYaw: st.headYaw, dopa: game.dopamine, act: Float32Array.from(act), phase: agent.phase, exp: experiment, airborne: st.airborne, contacts, model: !!model };
   tele.samples.push(smp); if (tele.samples.length > 900) tele.samples.shift();
   { let b = brainAcc.get(experiment); if (!b) brainAcc.set(experiment, b = { s: new Float64Array(GROUPS.length), n: 0 }); GROUPS.forEach((g, i) => { b.s[i] += Math.max(...g.ids.map(k => act[k])); }); b.n++; }
   if (now - partAt > 2000 && game.memory.size) { partAt = now; partHist.push({ t: now / 1000, m: Object.fromEntries(game.memory) }); if (partHist.length > 400) partHist.shift(); }
@@ -6469,7 +6514,7 @@ function sampleTelemetry(now) {
 // A toy mLSTM cell driven by the fly's sensory stream: the exact stabilised update from the specification, on 8 features.
 function xlstmStep(s) {
   const X = tele.xl, d = X.d;
-  const k = new Float32Array([s.contrast, s.gaze ? s.gaze[0] / SW : 0.5, s.gaze ? s.gaze[1] / SH : 0.5, Math.min(1, s.dist / 20), (s.headYaw + 0.3) / 0.6, s.dopa, s.contacts / 6, Math.min(1, s.torque / 30)]);
+  const k = new Float32Array([s.contrast, s.gaze ? s.gaze[0] / SW : 0.5, s.gaze ? s.gaze[1] / SH : 0.5, Math.min(1, s.dist / 20), (s.headYaw + 0.3) / 0.6, s.dopa, s.contacts / 6, Math.min(1, s.torque / (s.model ? 600 : 30))]);
   const need = game.placed; const v = new Float32Array(d); v[need] = 1; v[3] = memoryOf(cur().parts[Math.min(need, 2)]); v[4] = s.airborne ? 1 : 0; v[5] = s.phase === 'tap' || s.phase === 'land' ? 1 : 0; v[6] = s.contrast; v[7] = s.dopa;
   const iT = 2.5 * (s.dopa - 0.5) + 1.5 * s.contrast, fT = 1.6 + 0.8 * (1 - s.contrast);   // pre-activations
   const logF = -Math.log(1 + Math.exp(-fT)), logI = iT;                                  // log sigmoid(f), exponential input gate
@@ -6492,6 +6537,7 @@ function frame(now) {
   const raw = Math.min(0.05, (now - last) / 1000); last = now;
   const dt = playing ? raw * speed : 0;
   if (dt > 0) {
+    stepPhysics(dt);
     if (experiment === 7) { for (let rem = dt; rem > 1e-6; rem -= 0.025) stepClassroom(Math.min(rem, 0.025), now); poseClassroom(now); }
     else for (let rem = dt; rem > 1e-6; rem -= 0.025) { const h = Math.min(rem, 0.025); stepAgent(h, now); animateFly(h); }
     if (catGroup.visible) catStep(dt, now);
@@ -6725,11 +6771,12 @@ function drawDashboards(now, force) {
   $t('sLevel', `${tele.ddt.level} of 6`); $t('sResets', tele.ddt.resets);
   { const o = chart('cAcc'); if (o.w) { const pts = T.slice(-40).map((x, i, arr) => { const win = arr.slice(Math.max(0, i - 9), i + 1); return { v: win.filter(y => y.correct).length / win.length, color: x.correct ? CH.green : CH.red, label: `${x.needed} → ${x.chosen}: ${x.correct ? 'correct' : 'wrong'} · rolling ${Math.round(100 * win.filter(y => y.correct).length / win.length)}%` }; }); barChart('cAcc', pts, { ymax: 1, positive: true, empty: 'Rolling accuracy appears after the first answers' }); } }
   // ---- dashboard 1 ----
-  if (last) { $t('kAdh', Math.round(last.adhesion)); $t('kAdhSub', `${last.contacts} of 6 pads on the glass`); $t('kCon', last.contrast.toFixed(2)); $t('kTor', last.torque.toFixed(1)); $t('kDist', last.dist.toFixed(1) + ' mm'); }
+  if (last) { $t('kAdh', Math.round(last.adhesion)); $t('kAdhSub', `${last.contacts} of 6 pads on the glass`); $t('kCon', last.contrast.toFixed(2)); $t('kTor', last.model ? Math.round(last.torque) : last.torque.toFixed(1)); $t('kDist', last.dist.toFixed(1) + ' mm'); }
   const inBand = S.length ? Math.round(100 * S.filter(s => s.dist >= 1 && s.dist <= 10).length / S.length) : 0; $t('kBand', inBand + '%');
-  lineChart('cAdh', [{ name: 'Adhesion', color: CH.blue, get: s => s.adhesion, area: 'rgba(0,33,165,0.08)' }], { ymin: 0, ymax: 80, unit: 'µN' });
+  const model = physicsOn(); if (model && phys.now.cost) $t('kAdhNote', `Measured in MuJoCo: the pull of each gripping foot of the flybody model, at most 9.85 µN a foot. The physics takes this computer ${phys.now.cost.toFixed(0)} ms a simulated second, off the main thread.`);
+  lineChart('cAdh', [{ name: 'Adhesion', color: CH.blue, get: s => s.model === model ? s.adhesion : null, area: 'rgba(0,33,165,0.08)' }], { ymin: 0, ymax: 80, unit: 'µN' });
   lineChart('cCon', [{ name: 'Contrast', color: CH.blue, get: s => s.onScreen ? s.contrast : null }], { ymin: 0, ymax: 1 });
-  lineChart('cTor', [{ name: 'Torque proxy', color: CH.blue, get: s => s.torque }], { ymin: 0, ymax: 60 });
+  lineChart('cTor', [{ name: model ? 'Leg torque' : 'Torque proxy', color: CH.blue, get: s => s.model === model ? s.torque : null }], { ymin: 0, ymax: model ? 600 : 60 });
   lineChart('cDist', [{ name: 'Eye to glass', color: CH.blue, get: s => Math.min(30, s.dist) }], { ymin: 0, ymax: 30, unit: 'mm', band: [1, 10], bandLabel: '1 to 10 mm acuity band' });
   { const o = chart('cGaze'); if (o.w) { const { ctx, w, h } = o; ctx.clearRect(0, 0, w, h); const sc2 = Math.min((h - 8) / SH, (w - 8) / SW); const ox = (w - SW * sc2) / 2, oy = 4; ctx.fillStyle = '#fbfaf8'; ctx.strokeStyle = CH.grid; ctx.beginPath(); ctx.roundRect(ox, oy, SW * sc2, SH * sc2, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#002657'; ctx.fillRect(ox, oy, SW * sc2, 64 * sc2); layout().tiles.forEach(r => { ctx.fillStyle = 'rgba(0,38,87,0.25)'; ctx.fillRect(ox + r[0] * sc2, oy + (r[1] - (layout().tapY ? game.scrollY : 0)) * sc2, (r[2] - r[0]) * sc2, (r[3] - r[1]) * sc2); }); ctx.lineWidth = 1.5; ctx.strokeStyle = CH.blue; ctx.beginPath(); gazeTrail.forEach((g, i) => { const x = ox + g.x * sc2, y = oy + g.y * sc2; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); gazeTrail.filter(g => g.look).slice(-60).forEach(g => { ctx.fillStyle = 'rgba(242,169,0,0.6)'; ctx.beginPath(); ctx.arc(ox + g.x * sc2, oy + g.y * sc2, 2.5, 0, Math.PI * 2); ctx.fill(); }); label(o, ox + SW * sc2 + 8, oy + 12, 'amber: reading', 'left'); label(o, ox + SW * sc2 + 8, oy + 28, 'blue: gaze path', 'left'); } }
   { const o = chart('cAcuity'); if (o.w) { const { ctx, w, h } = o; ctx.clearRect(0, 0, w, h); const sc2 = Math.min((h - 4) / SH, (w - 4) / SW); const ox = (w - SW * sc2) / 2; ctx.fillStyle = '#f4f2ee'; ctx.fillRect(ox, 2, SW * sc2, SH * sc2); ctx.drawImage(acuityHeat, ox, 2, SW * sc2, SH * sc2); label(o, ox + SW * sc2 + 8, 14, 'Gaze while inside the band', 'left'); label(o, ox + SW * sc2 + 8, 30, `${acuityCount} samples`, 'left'); } }

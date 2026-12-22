@@ -30,6 +30,7 @@ try {
 
   await view('simulate'); where = 'learner switch'; await p.evaluate(() => document.querySelector('[data-exp="1"]').click()); await p.click('#learnerBtn'); await p.click('[data-speed="4"]'); const before = await p.evaluate(() => __lab.pupil.answers);
   check(await p.waitForFunction(n => __lab.pupil.answers >= n + 2, before, { timeout: 90000 }).then(() => true, () => false), 'the taught fly answers on the phone'); if (shots) await p.screenshot({ path: path.join(shots, 'simulate-eye.png') });
+  await p.click('#bodyBtn'); check(await p.waitForFunction(() => document.getElementById('physPill').textContent.startsWith('MuJoCo') && document.getElementById('kTorTitle').textContent === 'Leg joint torque', null, { timeout: 60000 }).then(() => true, () => false), 'the physics body loads');
   await view('dash'); const [file] = await Promise.all([p.waitForEvent('download', { timeout: 20000 }), p.click('#xaSave')]), saved = parseJSONL(fs.readFileSync(await file.path(), 'utf8'));
   check(saved.length > 0 && saved.every(s => s.actor && s.verb && s.object), `Save statements writes a file of ${saved.length} statements`);
   await p.setViewportSize({ width: 390, height: 844 }); for (const v of ['home', 'dash', 'about', 'lab']) { await view(v); check(!await spills(v), `view ${v} fits a phone screen`); } if (shots) await p.screenshot({ path: path.join(shots, 'lab-phone.png') });

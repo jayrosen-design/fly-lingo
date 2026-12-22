@@ -4,7 +4,7 @@
 
 A browser simulation of a fruit fly learning to build words. A procedural three.js fly reads a prefix + root + suffix task off a smartphone screen and answers by touching word-part tiles or typing letters, in four student experiments: walking across the phone, flying up to read and diving down to land on its answer, holding a fly-sized phone to swipe and tap, and spelling the word key by key on a laptop. Two more experiments put flies on the other side of the desk: a teacher grading those students from a fly-sized laptop, and a district admin proctoring nine webcam sessions with a vision overlay and an assistant called FlyAI. A side panel shows its central nervous system as a point cloud whose regions light up with what the fly is doing, and a dopamine reward signal that strengthens its memory of each word part.
 
-It is the interactive front end of the Embodied Drosophila Literacy Simulation (EDLS) described in the project's technical requirement document. Everything here is simulated and runs client side with no build step; the connectome controller, MuJoCo body and the store that telemetry is sent to are the planned back end (see [Where this sits in the EDLS](#where-this-sits-in-the-edls)).
+It is the interactive front end of the Embodied Drosophila Literacy Simulation (EDLS) described in the project's technical requirement document. Everything here is simulated and runs client side with no build step; the connectome controller and the store that telemetry is sent to are the planned back end, and a MuJoCo physics body so far carries only the walk in Experiment 1 (see [Where this sits in the EDLS](#where-this-sits-in-the-edls)).
 
 ![The fly walking across the phone screen onto the re- tile, with the live metrics on the left and the brain panel on the right](docs/screenshots/overview.png)
 
@@ -35,7 +35,7 @@ npm install && npx playwright install chromium   # once
 npm test                                         # unit tests, then the page itself in headless Chromium
 ```
 
-- **`npm test`** exits with an error if anything fails. After the unit tests, `answers.mjs` has the fly answer in Walking, Flying and Touch and checks that the page outlines the word it chose, in the right colour, and records it. Then the smoke test opens every view, starts all twenty experiments, teaches a fly in the Reading lab and has it answer on the phone. Any script error, failed request or missing diagram on the way is a failure. `node smoke.mjs --shots ../shots` also saves pictures. `.github/workflows/checks.yml` runs the same steps on every push and pull request.
+- **`npm test`** exits with an error if anything fails. After the unit tests, `answers.mjs` has the fly answer in Walking (posed and on the physics body), Flying and Touch and checks that the page outlines the word it chose, in the right colour, and records it. Then the smoke test opens every view, starts all twenty experiments, teaches a fly in the Reading lab and has it answer on the phone. Any script error, failed request or missing diagram on the way is a failure. `node smoke.mjs --shots ../shots` also saves pictures. `.github/workflows/checks.yml` runs the same steps on every push and pull request.
 - **`node capture.mjs`** films the simulation one frame at a time. It builds a test page from `index.html` (which stays as it is) with a clock that moves only between frames and a seeded `Math.random`, so a slow machine drops nothing and the same command gives the same pictures. This records 30 frames of Walking, then records them again and fails unless every frame is identical:
 
   ```
@@ -117,6 +117,14 @@ The controlled experiment behind the page (40 conditions, 20 simulated flies eac
 
 Everything is simulated; no animal was tested. Methods, full tables and limits are in [`reader/README.md`](reader/README.md).
 
+### Physics body
+
+![Walking with Body set to physics: three feet down, three up, and tarsal adhesion at 30 µN](docs/screenshots/physics-body.png)
+
+In Walking, the Body button swaps the posed gait for the published [flybody](https://github.com/TuragaLab/flybody) model of a fruit fly, stepped by MuJoCo in a worker at 2,500 Hz. It walks at 11 mm/s (at true size) on a tripod gait written by hand, turns on the spot, and stops at the tile. Its sticky feet hold it to a wall or a ceiling; without them it falls. It cannot climb yet, and presses are still posed.
+
+At the 800 Hz the requirement document asks for, it does not walk; from 2,000 Hz up it does. One simulated second takes 0.48 s of one core on a 2.1 GHz server; no laptop has been tried. Tables and limits are in [`body/README.md`](body/README.md).
+
 ### Controls
 
 The **Experiment** dropdown in the header lists all twenty experiments in a vertical, scrollable menu (arrow keys, Home, End and Escape work). Camera views: **Follow** (third person), the experiment's device or scene view, and **On its back**, which rides just above the fly's or butterfly's thorax, looking forward over its head and eyes at what it is doing; in the classroom it rides on the followed fly. The **Hide fly-eye view** pill hides the compound-eye inset and is remembered. In butterfly mode a species picker beside the logos dresses every butterfly in every scene: Blue Morpho with the six Gainesville species mixed in the classroom (the default), or any one of Blue Morpho, Zebra Longwing, Gulf Fritillary, Monarch, Eastern Tiger Swallowtail, Cloudless Sulphur and Common Buckeye everywhere.
@@ -182,7 +190,7 @@ The left panel docks the most related dashboard. The right panel and the bottom 
 
 Everything is computed from the live session, except the calibrated Wright map. Where a quantity stands in for a sensor or model the app does not yet have, the card says so.
 
-1. **Kinematic and sensorimotor.** Tarsal adhesion (pads in contact, about 12 µN each), ommatidial contrast sampled from the real screen texture where the head camera's axis meets the glass, a joint-torque proxy from foot speeds, the microsaccadic gaze path drawn on a miniature screen, and viewing distance against the 1 to 10 mm acuity band with an acuity heatmap of where the fly looked while inside it.
+1. **Kinematic and sensorimotor.** Tarsal adhesion (a stand-in of about 12 µN for each pad in contact; measured in µN when Walking runs on the [physics body](#physics-body)), ommatidial contrast sampled from the real screen texture where the head camera's axis meets the glass, joint torque (a proxy from foot speeds; measured in nN·m on the physics body), the microsaccadic gaze path drawn on a miniature screen, and viewing distance against the 1 to 10 mm acuity band with an acuity heatmap of where the fly looked while inside it.
 2. **Connectomic and neurophysiological.** Live afferent, intrinsic and efferent activity as a directed graph coloured by neurotransmitter class; the PAM rule Δw = η(R − V) per answer, which is now the rule the fly's memory actually uses; short-term versus long-term memory traces; a region-to-region connectivity matrix with a MaleCNS v1.0 / FlyWire FAFB toggle (the FAFB view greys out the nerve-cord rows the dataset lacks); a table of which region groups each experiment drives, from the session's mean activity; and a motivation trace of dopamine against every right and wrong answer.
 3. **Psychometric and cognitive diagnosis.** The Q-matrix from the specification, G-DINA attribute posteriors from session proxies, Half-Life Regression forgetting curves per word part with a configurable P(fail) alert, memory curves for every word part over the session, and a Wright map with the fly's ability θ and its standard error against task difficulties, plus an S-X² misfit flag at 1.5. Those cards follow one fly, so they are stand-ins and say so. In the specification's Q-matrix every task needs both α1 and α4, so no pattern of answers could tell those two apart, whatever the model. The **calibrated Wright map** below them ([picture](docs/screenshots/dashboards-3-calibrated.png)) is a real estimate: 600 simulated readers from the Reading lab sat the same 30 questions, and the browser estimates every question's difficulty and every fly's ability, with standard errors, by marginal maximum likelihood. It compares the plain Rasch model with one that allows for guessing among four choices and flags questions whose S-X² is 1.5 or more per degree of freedom.
 4. **Curriculum adaptation.** A toy mLSTM cell running the specification's stabilised update on keys from the fly's sensory stream (C_t heat grid, m_t and n_t traces), and the Decision Transformer panel: return-to-go target, difficulty level, and path divergence between the fly's actual path and a ghosted optimal path to the correct tile, which resets the curriculum a level when it exceeds 10. Difficulty changes the distractors: from level 3 they share the needed part's kind.
@@ -785,13 +793,14 @@ sequenceDiagram
 
 ## Where this sits in the EDLS
 
-The TRD describes a biologically grounded stack: a MuJoCo `flybody` model (102 DoF, 59 torque channels) driven by a connectome-derived controller (FlyGM on MaleCNS v1.0), with xAPI telemetry flowing through a Science DMZ to a Learning Record Store for G-DINA, Half-Life Regression and Rasch evaluation. This repository implements the interaction layer and a behavioural stand-in for the rest, so the game, camera work, fly-eye optics and brain visualisation can be designed and tested before the heavy components exist. Three pieces are now more than stand-ins: a reader that learns from pixels (its wiring is random, not a connectome), xAPI statements, and item calibration on simulated answers.
+The TRD describes a biologically grounded stack: a MuJoCo `flybody` model (102 DoF, 59 torque channels) driven by a connectome-derived controller (FlyGM on MaleCNS v1.0), with xAPI telemetry flowing through a Science DMZ to a Learning Record Store for G-DINA, Half-Life Regression and Rasch evaluation. This repository implements the interaction layer and a behavioural stand-in for the rest, so the game, camera work, fly-eye optics and brain visualisation can be designed and tested before the heavy components exist. Four pieces are now more than stand-ins: a body that walks under physics in Experiment 1 (its gait is written by hand), a reader that learns from pixels (its wiring is random, not a connectome), xAPI statements, and item calibration on simulated answers.
 
 ```mermaid
 flowchart LR
   subgraph Now["In this repo today"]
     UI["3D language interface<br/>screen · tiles · trial card"]
     FlyP["Procedural fly<br/>IK gait, flight, swipe, tap, buzz, flinch<br/>twenty experiments"]
+    PhysB["Physics body for Walking<br/>MuJoCo flybody in a worker, 2,500 Hz<br/>gait written by hand"]
     Policy["Behavioural policy<br/>memory-weighted tile choice"]
     ReaderN["Neural reader<br/>eye → Kenyon cells → outputs<br/>learns from reward"]
     xAPI["xAPI statements<br/>every answer and foot contact, saved as a file"]
@@ -801,7 +810,7 @@ flowchart LR
     Eye["Fly-eye mosaic<br/>750 ommatidia, 4.5°"]
   end
   subgraph Planned["Planned per the TRD"]
-    MuJoCo["MuJoCo flybody via WebAssembly<br/>800 Hz, adhesion actuators"]
+    MuJoCo["MuJoCo flybody for every experiment<br/>presses, flight, climbing"]
     FlyGM["FlyGM connectome controller<br/>MaleCNS v1.0, PAM reward"]
     xLSTM["xLSTM + TFLA on WebGPU"]
     DMZ["Science DMZ · DTN"]
@@ -813,6 +822,8 @@ flowchart LR
   Policy -. replaced by .-> FlyGM
   ReaderN -. random wiring replaced by .-> FlyGM
   FlyP -. replaced by .-> MuJoCo
+  PhysB -. extended to .-> MuJoCo
+  PhysB -. gait replaced by .-> FlyGM
   BrainViz -. fed by .-> FlyGM
   Eye -. rendered from .-> MuJoCo
   UI --> xAPI -. sent through .-> DMZ --> LRS --> Eval
@@ -831,7 +842,8 @@ Styling uses a University of Florida palette: core blue for actions, dark blue f
 index.html            the app: five views, three.js scene, agent, brain, dashboards, about
 reader/               the neural reader (reader.js), the Reading lab page, its results and methods note
 telemetry/            xAPI statements, item response estimation, the calibrated Wright map
-lib/                  three.js and Mermaid, with their licences
+body/                 the physics body: flybody without its meshes, the gait, its measurements
+lib/                  three.js, Mermaid and MuJoCo, with their licences
 tools/                tests, capture, the reader's experiment (not needed to run the site)
 .github/workflows/    runs the tests on every push
 vercel.json           static deployment settings

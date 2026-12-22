@@ -1,0 +1,815 @@
+<!-- Changed from flybody's fruitfly.xml (github.com/TuragaLab/flybody, Apache License 2.0; licence beside this file): the display meshes are removed,
+     and each body carries the mass and inertia MuJoCo computed from them. Joints, motors, adhesion, contacts and sensors are untouched. -->
+<mujoco model="fruitfly">
+  <compiler autolimits="true" angle="radian"/>
+
+  <option timestep="0.0001" gravity="0 0 -981" density="0.00128" viscosity="0.000185" cone="elliptic" noslip_iterations="3"/>
+
+  <size njmax="300" nconmax="100" nkey="1"/>
+
+  <default>
+    <mesh scale="0.1 0.1 0.1"/>
+    <geom friction="0.5" solref="0.0002 1" solimp="0.95 0.99 0.01"/>
+    <general ctrllimited="true"/>
+    <default class="body">
+      <joint limited="true" solreflimit="0.001 1" armature="1e-06"/>
+      <geom type="mesh" contype="0" conaffinity="0" group="1" material="body" density="0.478"/>
+      <site group="3" size="0.01"/>
+      <default class="collision">
+        <geom type="capsule" contype="1" conaffinity="1" condim="1" group="4" material="blue" density="0"/>
+        <default class="adhesion-collision">
+          <geom material="pink" friction="0.6" margin="0.0005" gap="0.0005"/>
+          <site type="capsule"/>
+        </default>
+        <default class="collision-membrane">
+          <geom group="5"/>
+        </default>
+      </default>
+      <default class="adhesion">
+        <general dyntype="none" dynprm="1"/>
+        <default class="adhesion_claw">
+          <adhesion group="3" ctrlrange="0 1" gain="0.985"/>
+        </default>
+        <default class="adhesion_labrum">
+          <adhesion group="3" ctrlrange="0 1" gain="1"/>
+        </default>
+      </default>
+      <default class="head">
+        <joint stiffness="0.03" damping="0.001"/>
+        <geom density="0.713"/>
+        <general forcerange="-0.1 0.1" biastype="affine" gainprm="0.1" biasprm="0 -0.1"/>
+        <default class="labrum">
+          <general forcerange="-0.01 0.01" biastype="affine" gainprm="0.01" biasprm="0 -0.01"/>
+        </default>
+      </default>
+      <default class="antenna">
+        <joint damping="0.0003"/>
+        <general forcerange="-0.01 0.01" biastype="affine" gainprm="0.01" biasprm="0 -0.01"/>
+        <default class="antenna_extend">
+          <joint axis="1 0 0" range="-0.2 0.5"/>
+        </default>
+        <default class="antenna_twist">
+          <joint axis="0 1 0" range="-0.1 0.09"/>
+        </default>
+        <default class="antenna_abduct">
+          <joint axis="0 0 1" range="-0.4 0.8"/>
+        </default>
+      </default>
+      <default class="wing">
+        <joint stiffness="0.01" damping="0.0005"/>
+        <general ctrlrange="-1 1"/>
+        <default class="yaw">
+          <joint axis="0 0 1" range="-1.5 1.5" springref="1.5"/>
+          <general gainprm="3"/>
+        </default>
+        <default class="roll">
+          <joint axis="1 0 0" range="-1 1.5" springref="0.7"/>
+          <general gainprm="2"/>
+        </default>
+        <default class="pitch">
+          <joint axis="0 1 0" range="-1.27 2.92" springref="-1"/>
+          <general gainprm="1"/>
+        </default>
+        <default class="wing-inertial">
+          <geom type="box" rgba="0 0 0 0" mass="8e-06"/>
+        </default>
+        <default class="wing-fluid">
+          <geom type="ellipsoid" group="3" mass="0"/>
+        </default>
+      </default>
+      <default class="abdomen">
+        <joint group="3" stiffness="0.05" damping="0.01"/>
+        <geom density="0.555"/>
+        <general biastype="affine" gainprm="0.1" biasprm="0 -0.1"/>
+        <default class="abduct_abdomen">
+          <joint axis="0 0 1" range="-0.1 0.1"/>
+        </default>
+        <default class="extend_abdomen">
+          <joint axis="1 0 0" range="-0.15 0.1"/>
+        </default>
+      </default>
+      <default class="haltere">
+        <joint axis="1 0 0" springdamper="0.005 0.1" range="-0.2 0.2"/>
+      </default>
+      <default class="leg">
+        <joint stiffness="0.01" damping="0.01"/>
+        <geom density="1.18"/>
+        <default class="coxa">
+          <general biastype="affine" gainprm="0.8" biasprm="0 -0.8"/>
+          <default class="twist_coxa_T1">
+            <joint axis="0 1 0" range="-0.8 0.8"/>
+            <general ctrlrange="-0.8 0.8"/>
+          </default>
+          <default class="abduct_coxa_T1">
+            <joint axis="0 0 1" range="-1 0.7"/>
+            <general ctrlrange="-1 0.7"/>
+          </default>
+          <default class="extend_coxa_T1">
+            <joint axis="1 0 0" range="-0.2 1.7" springref="0.0584"/>
+            <general ctrlrange="-0.2 1.7"/>
+          </default>
+          <default class="twist_coxa_T2">
+            <joint axis="0 1 0" range="-0.75 0.8" springref="-0.742"/>
+            <general ctrlrange="-0.75 0.8"/>
+          </default>
+          <default class="abduct_coxa_T2">
+            <joint axis="0 0 1" range="-0.5 0.3" springref="-0.292"/>
+            <general ctrlrange="-0.5 0.3"/>
+          </default>
+          <default class="extend_coxa_T2">
+            <joint axis="1 0 0" range="-0.2 0.9" springref="0.408"/>
+            <general ctrlrange="-0.2 0.9"/>
+          </default>
+          <default class="twist_coxa_T3">
+            <joint axis="0 1 0" range="-0.15 0.8" springref="0.00841"/>
+            <general ctrlrange="-0.15 0.8"/>
+          </default>
+          <default class="abduct_coxa_T3">
+            <joint axis="0 0 1" range="-0.9 0.25"/>
+            <general ctrlrange="-0.9 0.25"/>
+          </default>
+          <default class="extend_coxa_T3">
+            <joint axis="1 0 0" range="-0.3 1.3" springref="0.158"/>
+            <general ctrlrange="-0.3 1.3"/>
+          </default>
+        </default>
+        <default class="femur">
+          <general biastype="affine" gainprm="0.8" biasprm="0 -0.8"/>
+          <default class="twist_femur">
+            <joint axis="0 1 0" range="-1 1"/>
+            <general ctrlrange="-1 1"/>
+            <default class="twist_femur_T2">
+              <joint springref="0.608"/>
+            </default>
+            <default class="twist_femur_T3">
+              <joint springref="0.558"/>
+            </default>
+          </default>
+          <default class="extend_femur">
+            <joint axis="1 0 0" range="-0.15 2"/>
+            <general ctrlrange="-0.15 2"/>
+            <default class="extend_femur_T1">
+              <joint springref="-0.142"/>
+            </default>
+            <default class="extend_femur_T2">
+              <joint springref="0.208"/>
+            </default>
+          </default>
+          <default class="extend_femur_T3">
+            <joint axis="1 0 0" range="-0.7 1.5" springref="0.258"/>
+            <general ctrlrange="-0.7 1.5"/>
+          </default>
+        </default>
+        <default class="tibia">
+          <joint damping="0.004"/>
+          <general biastype="affine" gainprm="0.4" biasprm="0 -0.4"/>
+          <default class="extend_tibia">
+            <joint axis="1 0 0" range="-1.35 1.3" springref="-1.29"/>
+            <general ctrlrange="-1.35 1.3"/>
+            <default class="extend_tibia_T2">
+              <joint springref="-1.34"/>
+            </default>
+            <default class="extend_tibia_T3">
+              <joint springref="-0.292"/>
+            </default>
+          </default>
+        </default>
+        <default class="tarsus">
+          <joint axis="1 0 0"/>
+          <general biastype="affine" gainprm="0.4" biasprm="0 -0.4"/>
+          <default class="extend_tarsus_T1">
+            <joint range="-0.7 1.2" springref="-0.242"/>
+            <general ctrlrange="-0.7 1.2"/>
+          </default>
+          <default class="extend_tarsus_T2">
+            <joint range="-1 1.8" springref="0.608"/>
+            <general ctrlrange="-1 1.8"/>
+          </default>
+          <default class="extend_tarsus_T3">
+            <joint range="-0.8 1.2" springref="0.258"/>
+            <general ctrlrange="-0.8 1.2"/>
+          </default>
+          <default class="extend_tarsus">
+            <joint group="3" stiffness="0.1" range="-0.36 0.36" damping="0.002"/>
+            <general ctrlrange="-0.36 0.36"/>
+          </default>
+        </default>
+      </default>
+    </default>
+  </default>
+
+  <visual>
+    <global offwidth="3840" offheight="2160"/>
+    <quality shadowsize="8192" offsamples="24"/>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.8 0.8 0.8" specular="0.1 0.1 0.1"/>
+    <map stiffness="1e+04" stiffnessrot="5e+04" force="2e-05"/>
+    <scale jointwidth="0.01" framewidth="0.01"/>
+  </visual>
+
+  <statistic meansize="0.02"/>
+
+  <asset>
+    <material name="body" shininess="0.6" rgba="0.674 0.35 0.143 1"/>
+    <material name="red" shininess="0.692" rgba="0.8 0.0279 0.00154 1"/>
+    <material name="ocelli" shininess="1" rgba="0.128 0.0488 0.0154 1"/>
+    <material name="black" shininess="0.727" rgba="0 0 0 1"/>
+    <material name="bristle-brown" shininess="0.907" rgba="0 0 0 1"/>
+    <material name="lower" shininess="0.6" rgba="0.799 0.61 0.386 1"/>
+    <material name="brown" shininess="0.6" rgba="0.202 0.0782 0.0262 1"/>
+    <material name="membrane" specular="0.62" shininess="0.907" rgba="0.539 0.686 0.8 0.4"/>
+    <material name="blue" shininess="0.6" rgba="0.2 0.3 1 1"/>
+    <material name="pink" rgba="0.6 0.3 1 1"/>
+  </asset>
+
+  <worldbody>
+    <body name="thorax" childclass="body">
+      <inertial pos="0.0000017749687 3.78096735e-7 0.0000960200401" quat="0.392576428 0.588118821 -0.588118821 -0.392576428" mass="0.00034" diaginertia="3.71989183e-7 3.53625634e-7 2.77390462e-7"/>
+      <freejoint name="free"/>
+      <light name="right" mode="trackcom" pos="0 -1 1" dir="0 1 -1" diffuse="0.3 0.3 0.3"/>
+      <camera name="track1" mode="trackcom" pos="0.6 0.6 0.22" quat="0.312 0.221 0.533 0.754"/>
+      <camera name="track2" mode="trackcom" pos="0 -1.1 0.1" quat="0.707 0.707 0 0"/>
+      <camera name="track3" mode="trackcom" pos="-0.9 -0.9 0.9" quat="0.82 0.425 -0.176 -0.34"/>
+      <camera name="back" mode="track" pos="-0.462 0 0.297" xyaxes="0 -1 0 0.707 0 0.707"/>
+      <camera name="side" mode="track" pos="-0.045 0.424 -0.035" xyaxes="-1 0 0 0 0 1"/>
+      <camera name="bottom" mode="track" pos="0.01 0 -0.516" xyaxes="0 1 0 0.991 0 0.136"/>
+      <camera name="hero" mode="track" pos="0.271 0.27 -0.044" xyaxes="-0.641 0.767 0 -0.045 -0.037 0.998"/>
+      <light name="left" mode="trackcom" pos="0 1 1" dir="0 -1 -1" diffuse="0.3 0.3 0.3"/>
+      <light name="tracking" mode="trackcom" pos="0 0 1"/>
+      <site name="thorax"/>
+      <site name="hover_up_dir" pos="0.0262 0 0.0262" quat="0.915 0 0.403 0"/>
+      <geom name="thorax_collision" class="collision" type="ellipsoid" size="0.0437 0.0437 0.0551" pos="0.00168 0 -0.00262" quat="0 -0.479 0 -0.878"/>
+      <geom name="thorax_collision2" class="collision" type="ellipsoid" size="0.0499 0.028 0.0114" pos="-0.00445 0 0.0219" quat="0 -0.199 0 -0.98"/>
+      <body name="head" childclass="head" pos="0.0567 3.81e-07 -0.00305" quat="0.702 -0.087 0.087 -0.702">
+        <inertial pos="3.12004981e-8 0.0167508153 0.00125101501" quat="0.46514376 0.532579888 0.46514389 0.532579672" mass="0.00012532987" diaginertia="8.22229094e-8 7.10008053e-8 3.82703863e-8"/>
+        <site name="head" pos="0 0.015 0" quat="0 0 0 1"/>
+        <joint name="head_abduct" axis="0 0 1" range="-0.2 0.2"/>
+        <joint name="head_twist" axis="0 1 0" range="-3 3"/>
+        <joint name="head" axis="1 0 0" range="-0.5 0.3"/>
+        <geom name="head_collision" class="collision" type="ellipsoid" size="0.0455 0.0262 0.0324" pos="0 0.0149 0.000875" euler="0.3 0 0"/>
+        <camera name="eye_right" fovy="140" pos="0.0219 0.0131 0" quat="0.474 0.688 -0.344 -0.429"/>
+        <camera name="eye_left" fovy="140" pos="-0.0219 0.0131 0" quat="0.474 0.688 0.344 0.429"/>
+        <body name="rostrum" pos="0 0.0368 -0.0235" quat="2.2e-07 -1.21e-07 0.192 -0.981">
+          <inertial pos="-2.08863423e-8 0.0195829944 -0.000617726935" quat="0.807541852 0.589810272 -1.50137978e-7 8.54830117e-8" mass="0.0000143419042" diaginertia="2.43600108e-9 1.95715371e-9 1.70759236e-9"/>
+          <joint name="rostrum" axis="1 0 0" range="-1.24 0.183" springref="0.8"/>
+          <geom name="rostrum_collision_right" class="collision" size="0.0035" fromto="0.00613 0.0324 0 0.0114 0.0245 -0.0236"/>
+          <geom name="rostrum_collision_left" class="collision" size="0.0035" fromto="-0.00613 0.0324 0 -0.0114 0.0245 -0.0236"/>
+          <geom name="rostrum_collision" class="collision" type="ellipsoid" size="0.0131 0.0219 0.0131" pos="0 0.0175 0.00263" euler="0.1 0 0"/>
+          <body name="haustellum" pos="0 0.0377 0" quat="2.33e-07 -1.56e-07 -0.347 0.938">
+            <inertial pos="4.60898926e-8 0.0123668828 -0.00122277991" quat="0.632955523 0.774188159 0 0" mass="0.00000318392749" diaginertia="1.82624553e-10 1.80555259e-10 1.00581796e-10"/>
+            <joint name="haustellum_abduct" axis="0 0 1" range="-0.0873 0.0873"/>
+            <joint name="haustellum" axis="1 0 0" range="-1.59 0.7" springref="0.8"/>
+            <geom name="haustellum_collision" class="collision" type="capsule" size="0.00788 0.00788" pos="0 0.0123 -0.000948" quat="0.633 0.774 0 0"/>
+            <body name="labrum_left" childclass="labrum" pos="-0.00263 0.0182 0" quat="0.741 -0.0142 -0.591 0.319">
+              <inertial pos="-0.000277527756 0.00873148609 -0.00408249398" quat="-0.174471848 -0.714550702 0.0884069121 0.671685258" mass="0.00000208585071" diaginertia="1.17235748e-10 8.87237795e-11 5.27219042e-11"/>
+              <joint name="labrum_left" axis="1 0 0" range="-0.00524 1.05"/>
+              <geom name="labrum_left_lower_collision" class="adhesion-collision" type="ellipsoid" size="0.0035 0.00875 0.0131" pos="-0.000603 0.0106 -0.00438" quat="-0.174 -0.715 0.0876 0.672"/>
+            </body>
+            <body name="labrum_right" childclass="labrum" pos="0.00263 0.0182 0" quat="0.699 0.00274 0.642 -0.316">
+              <inertial pos="0.000674207052 0.00891920744 -0.00399354124" quat="-0.175743954 -0.668386636 -0.0726589833 -0.719092511" mass="0.00000208585122" diaginertia="1.17235751e-10 8.8723806e-11 5.27219111e-11"/>
+              <joint name="labrum_right" axis="1 0 0" range="-0.00524 1.05"/>
+              <geom name="labrum_right_lower_collision" class="adhesion-collision" type="ellipsoid" size="0.0035 0.00875 0.0131" pos="0.00116 0.0106 -0.00414" quat="-0.175 -0.668 -0.0724 -0.719"/>
+            </body>
+          </body>
+        </body>
+        <body name="antenna_left" pos="-0.00795 0.0378 0.0129" quat="0.785 -0.59 -0.0128 0.192">
+          <inertial pos="-0.00333117516 0.0119523537 0.00242794484" quat="-0.196382788 0.616329985 -0.387973823 -0.656542049" mass="0.00000144075791" diaginertia="1.3237831e-10 9.34818404e-11 5.08420665e-11"/>
+          <joint name="antenna_abduct_left" class="antenna_abduct"/>
+          <joint name="antenna_twist_left" class="antenna_twist"/>
+          <joint name="antenna_left" class="antenna_extend"/>
+          <geom name="antenna_left_collision" class="collision" type="capsule" size="0.00481 0.00875" pos="0 0.0114 0.00263" quat="0.634 -0.773 0 0"/>
+        </body>
+        <body name="antenna_right" pos="0.00861 0.038 0.0129" quat="0.59 0.785 -0.192 -0.0128">
+          <inertial pos="0.0028304998 -0.0119521369 -0.00242779871" quat="-0.656541227 0.387974205 0.616330339 0.196383672" mass="0.00000144076188" diaginertia="1.32379163e-10 9.34826675e-11 5.08421514e-11"/>
+          <joint name="antenna_abduct_right" class="antenna_abduct"/>
+          <joint name="antenna_twist_right" class="antenna_twist"/>
+          <joint name="antenna_right" class="antenna_extend"/>
+          <geom name="antenna_right_collision" class="collision" type="capsule" size="0.00481 0.00875" pos="-0.000616 -0.0114 -0.00231" quat="0.782 0.623 -0.0258 -0.0164"/>
+        </body>
+      </body>
+      <body name="wing_left" childclass="wing" pos="-0.00694 0.0432 0.0091" quat="0 -0.403 0 -0.915">
+        <inertial pos="0.0263 -0.148 -0.0289" quat="-0.684844216 -0.633855814 0.264939733 -0.242944736" mass="0.000008" diaginertia="4.27520267e-8 3.46566667e-8 8.09669333e-9"/>
+        <joint name="wing_yaw_left" class="yaw"/>
+        <joint name="wing_roll_left" class="roll"/>
+        <joint name="wing_pitch_left" class="pitch"/>
+        <geom name="wing_left_brown_collision" class="collision" type="ellipsoid" size="0.00219 0.0175 0.114" pos="0.00186 -0.11 -0.00166" quat="-0.673 -0.647 0.26 -0.248"/>
+        <geom name="wing_left_membrane_collision" class="collision-membrane" type="ellipsoid" size="0.00306 0.0551 0.114" pos="0.0263 -0.148 -0.0289" quat="-0.685 -0.634 0.265 -0.243"/>
+        <geom name="wing_left_fluid" class="wing-fluid" size="0.0005 0.0551 0.114" pos="0.0263 -0.148 -0.0289" quat="-0.685 -0.634 0.265 -0.243"/>
+      </body>
+      <body name="wing_right" childclass="wing" pos="-0.00694 -0.0432 0.0091" quat="0 0.915 0 -0.403">
+        <inertial pos="-0.0263 0.148 0.0289" quat="0.242944736 0.264939733 0.633855814 -0.684844216" mass="0.000008" diaginertia="4.27520267e-8 3.46566667e-8 8.09669333e-9"/>
+        <joint name="wing_yaw_right" class="yaw"/>
+        <joint name="wing_roll_right" class="roll"/>
+        <joint name="wing_pitch_right" class="pitch"/>
+        <geom name="wing_right_brown_collision" class="collision" type="ellipsoid" size="0.00219 0.0175 0.114" pos="-0.00186 0.11 0.00166" quat="0.248 0.26 0.647 -0.673"/>
+        <geom name="wing_right_membrane_collision" class="collision-membrane" type="ellipsoid" size="0.00306 0.0551 0.114" pos="-0.0263 0.148 0.0289" quat="0.243 0.265 0.634 -0.685"/>
+        <geom name="wing_right_fluid" class="wing-fluid" size="0.0005 0.0551 0.114" pos="-0.0263 0.148 0.0289" quat="0.243 0.265 0.634 -0.685"/>
+      </body>
+      <body name="abdomen" childclass="abdomen" pos="-0.0447 -0.000555 0.00428" quat="-0.704 -0.0859 -0.0853 -0.7">
+        <inertial pos="-0.000171676251 0.00643543758 -0.0095513719" quat="0.589853753 0.386238378 0.574961779 0.415104105" mass="0.0000157666981" diaginertia="6.89405327e-9 4.38910049e-9 2.99039033e-9"/>
+        <joint name="abdomen_abduct" class="abduct_abdomen"/>
+        <joint name="abdomen" class="extend_abdomen"/>
+        <geom name="abdomen_collision" class="collision" type="cylinder" size="0.0281 0.0102 0" pos="-0.000187 0.00646 -0.0146" quat="0.0104 -0.0205 0.824 0.566"/>
+        <body name="abdomen_2" pos="0 0.0119 0" quat="0.981 -0.192 -0.000269 0.00144">
+          <inertial pos="-0.00016311616 0.0165747859 -0.0138979792" quat="0.483710014 0.515667236 0.499193041 0.50091739" mass="0.0000555757646" diaginertia="3.99455479e-8 2.43151341e-8 2.31270722e-8"/>
+          <joint name="abdomen_abduct_2" class="abduct_abdomen"/>
+          <joint name="abdomen_2" class="extend_abdomen"/>
+          <geom name="abdomen_2_collision" class="collision" type="cylinder" size="0.0367 0.0142 0" pos="-0.000182 0.0166 -0.0177" quat="-0.0111 0.0103 0.695 0.719"/>
+          <body name="abdomen_3" pos="0 0.0212 0" quat="0.996 -0.0909 6.69e-05 0.000525">
+            <inertial pos="-0.0000162070168 0.0198973107 -0.0144790127" quat="0.670396116 -0.205690731 -0.332598446 0.630585954" mass="0.0000882948912" diaginertia="7.24243624e-8 4.77529975e-8 4.67766292e-8"/>
+            <joint name="abdomen_abduct_3" class="abduct_abdomen"/>
+            <joint name="abdomen_3" class="extend_abdomen"/>
+            <geom name="abdomen_3_collision" class="collision" type="cylinder" size="0.0389 0.0194 0" pos="3.29e-05 0.0198 -0.0174" quat="0.71 -0.591 0.239 0.3"/>
+            <body name="abdomen_4" pos="0 0.0313 0" quat="0.999 -0.0332 0.000147 -0.000229">
+              <inertial pos="-0.0000527581342 0.0149156079 -0.0141386359" quat="0.463781464 0.527844143 0.436867851 0.56163493" mass="0.0000821151979" diaginertia="7.01196763e-8 4.37514767e-8 4.33557833e-8"/>
+              <joint name="abdomen_abduct_4" class="abduct_abdomen"/>
+              <joint name="abdomen_4" class="extend_abdomen"/>
+              <geom name="abdomen_4_collision" class="collision" type="cylinder" size="0.0396 0.0176 0" pos="9.67e-05 0.015 -0.0192" quat="0.0186 -0.0235 0.637 0.77"/>
+              <body name="abdomen_5" pos="0 0.0262 0" quat="0.999 -0.0368 -4.72e-05 -0.000327">
+                <inertial pos="0.000345627612 0.0104729613 -0.0140667896" quat="0.459570125 0.537941399 0.422255991 0.566669418" mass="0.0000644139913" diaginertia="4.70708694e-8 2.9803597e-8 2.82521393e-8"/>
+                <joint name="abdomen_abduct_5" class="abduct_abdomen"/>
+                <joint name="abdomen_5" class="extend_abdomen"/>
+                <geom name="abdomen_5_collision" class="collision" type="cylinder" size="0.0371 0.016 0" pos="0.000282 0.0105 -0.0187" quat="0.0262 -0.0206 0.624 0.781"/>
+                <body name="abdomen_6" pos="0 0.0213 0" quat="0.998 -0.0662 0.000156 -0.000351">
+                  <inertial pos="-0.000120167254 0.00939345546 -0.0132648814" quat="0.416477777 0.571282865 0.420924297 0.568335187" mass="0.000042752835" diaginertia="2.38015744e-8 1.59013884e-8 1.35703283e-8"/>
+                  <joint name="abdomen_abduct_6" class="abduct_abdomen"/>
+                  <joint name="abdomen_6" class="extend_abdomen"/>
+                  <geom name="abdomen_6_collision" class="collision" type="cylinder" size="0.0334 0.0141 0" pos="-0.000157 0.00942 -0.017" quat="-0.00292 0.00201 0.592 0.806"/>
+                  <body name="abdomen_7" pos="0 0.0182 0" quat="0.995 -0.102 -1.79e-06 -0.000187">
+                    <inertial pos="-0.0000934323204 0.013495588 -0.0109949907" quat="0.678102012 0.161177062 -0.137430263 0.70378444" mass="0.0000312857154" diaginertia="9.19804718e-9 7.3222081e-9 7.09386301e-9"/>
+                    <joint name="abdomen_abduct_7" class="abduct_abdomen"/>
+                    <joint name="abdomen_7" class="extend_abdomen"/>
+                    <geom name="abdomen_7_collision" class="collision" type="sphere" size="0.0262" pos="-3.83e-05 0.0134 -0.0108"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="haltere_left" childclass="haltere" pos="-0.0386 0.0247 -0.00866" quat="0.291 -0.204 0.826 0.439">
+        <inertial pos="0.000500916684 0.0171888742 0.00112267434" quat="-0.671069807 0.700809392 -0.160160661 -0.181328631" mass="8.21704264e-7" diaginertia="5.49187269e-11 5.13738765e-11 9.27829902e-12"/>
+        <joint name="haltere_left"/>
+      </body>
+      <body name="haltere_right" childclass="haltere" pos="-0.0386 -0.0247 -0.00866" quat="-0.438 -0.829 0.206 -0.28">
+        <inertial pos="-0.000447176031 0.0175127362 0.00113189512" quat="0.159597658 -0.144614724 0.704144522 0.676605987" mass="8.21703548e-7" diaginertia="5.49186446e-11 5.13737997e-11 9.27828442e-12"/>
+        <joint name="haltere_right"/>
+      </body>
+      <body name="coxa_T1_left" childclass="leg" pos="0.0317 0.0209 -0.0272" quat="-0.532 0.787 -0.311 -0.0229">
+        <inertial pos="0.00000491569141 0.0256961288 -0.000403643106" quat="-0.417443773 -0.383218311 -0.531481137 0.629612757" mass="0.00000575633824" diaginertia="6.26929909e-10 6.13583076e-10 1.31244993e-10"/>
+        <joint name="coxa_abduct_T1_left" class="abduct_coxa_T1"/>
+        <joint name="coxa_twist_T1_left" class="twist_coxa_T1"/>
+        <joint name="coxa_T1_left" class="extend_coxa_T1"/>
+        <geom name="coxa_T1_left_collision" class="collision" type="ellipsoid" size="0.00679 0.00752 0.0208" pos="-2.04e-05 0.0261 -0.000454" quat="-0.417 -0.383 -0.532 0.63"/>
+        <body name="femur_T1_left" pos="0 0.0437 0" quat="0 0 0.252 0.968">
+          <inertial pos="0.00214920722 0.0333461854 0.0027763612" quat="0.66668057 -0.676028496 0.225976571 0.217846456" mass="0.00000786965786" diaginertia="2.86666279e-9 2.85289974e-9 1.19179563e-10"/>
+          <joint name="femur_twist_T1_left" class="twist_femur"/>
+          <joint name="femur_T1_left" class="extend_femur_T1"/>
+          <geom name="femur_T1_left_collision" class="collision" size="0.005" fromto="0.00263 0.00263 0.00438 0 0.0662 0"/>
+          <body name="tibia_T1_left" pos="0 0.0697 0" quat="0.186 0.162 0.677 -0.694">
+            <inertial pos="-0.000534018853 -0.0287913433 -0.000585054261" quat="-0.686520636 0.726417032 -0.0155652099 -0.0276665166" mass="0.00000197683593" diaginertia="4.29620185e-10 4.27986033e-10 1.15655244e-11"/>
+            <joint name="tibia_T1_left" class="extend_tibia"/>
+            <geom name="tibia_T1_left_collision" class="collision" size="0.00362" fromto="0 0 0 0 -0.051 0.00175"/>
+            <body name="tarsus_T1_left" pos="0 -0.051 0.00175" quat="0.039 0.998 0.00674 0.0474">
+              <inertial pos="-0.000483356625 0.013096278 0.00111799967" quat="-0.529960443 -0.546774592 -0.454811148 0.461872595" mass="2.66827878e-7" diaginertia="1.12903651e-11 1.12804505e-11 4.94399253e-13"/>
+              <joint name="tarsus_T1_left" class="extend_tarsus_T1"/>
+              <geom name="tarsus_T1_left_collision" class="collision" size="0.00204" fromto="0 0 0 -0.000165 0.0235 0.00174"/>
+              <site name="tarsus_T1_left"/>
+              <body name="tarsus2_T1_left" pos="-0.000165 0.0235 0.00174">
+                <inertial pos="-0.0000669973902 0.00798634705 -0.000209143423" quat="0.492307474 0.499570195 0.508956481 -0.499025322" mass="1.04493819e-7" diaginertia="1.73833321e-12 1.73571124e-12 1.17619645e-13"/>
+                <joint name="tarsus2_T1_left" class="extend_tarsus"/>
+                <geom name="tarsus2_T1_left_collision" class="collision" size="0.00159" fromto="0 0 0 0.000113 0.0136 0.000556"/>
+                <body name="tarsus3_T1_left" pos="0.000113 0.0136 0.000556">
+                  <inertial pos="-0.000232232392 0.00555588057 -0.000676653867" quat="-0.531155354 -0.503010993 -0.480453211 0.483754735" mass="6.37197743e-8" diaginertia="4.86923588e-13 4.8575919e-13 6.27103354e-14"/>
+                  <joint name="tarsus3_T1_left" class="extend_tarsus"/>
+                  <geom name="tarsus3_T1_left_collision" class="collision" size="0.00149" fromto="0 0 0 -0.000255 0.00909 0.0002"/>
+                  <body name="tarsus4_T1_left" pos="-0.000255 0.00909 0.0002">
+                    <inertial pos="-0.000208069928 0.00479209665 -0.000714550622" quat="0.52078657 0.429659773 0.498649017 -0.54362026" mass="4.97735742e-8" diaginertia="2.48526808e-13 2.47254648e-13 4.81862878e-14"/>
+                    <joint name="tarsus4_T1_left" class="extend_tarsus"/>
+                    <geom name="tarsus4_T1_left_collision" class="collision" size="0.00148" fromto="0 0 0 -7.12e-05 0.00906 -0.00081"/>
+                    <body name="claw_T1_left" pos="-7.12e-05 0.00906 -0.00081">
+                      <inertial pos="-0.000545732952 0.00497310771 0.00000109912755" quat="-0.458641212 -0.418688671 -0.55524912 0.553214652" mass="9.32942435e-8" diaginertia="9.133317e-13 8.56983336e-13 1.69614753e-13"/>
+                      <joint name="tarsus5_T1_left" class="extend_tarsus"/>
+                      <geom name="tarsal_claw_T1_left_collision" class="adhesion-collision" type="capsule" size="0.00199" fromto="0 0 0 -7.12e-05 0.00906 -0.00081"/>
+                      <site name="claw_T1_left" class="adhesion-collision" size="0.00219" fromto="0 0 0 -7.84e-05 0.00997 -0.000891"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="coxa_T1_right" childclass="leg" pos="0.0317 -0.0209 -0.0272" quat="0.319 0.011 -0.543 -0.777">
+        <inertial pos="0.0007126369 -0.0259526923 0.0014655471" quat="-0.507560618 0.628126762 0.446703609 0.385090736" mass="0.00000575634898" diaginertia="6.26931539e-10 6.13584584e-10 1.31245455e-10"/>
+        <joint name="coxa_abduct_T1_right" class="abduct_coxa_T1"/>
+        <joint name="coxa_twist_T1_right" class="twist_coxa_T1"/>
+        <joint name="coxa_T1_right" class="extend_coxa_T1"/>
+        <geom name="coxa_T1_right_collision" class="collision" type="ellipsoid" size="0.00679 0.00752 0.0208" pos="0.00061 -0.026 0.00153" quat="-0.508 0.628 0.447 0.385"/>
+        <body name="femur_T1_right" pos="0 -0.0436 0" quat="0 0 0.261 0.965">
+          <inertial pos="-0.00219118872 -0.0332351496 -0.00264615923" quat="0.231669554 -0.239058159 -0.671538438 -0.66197926" mass="0.0000078745948" diaginertia="2.8692089e-9 2.85528671e-9 1.19331923e-10"/>
+          <joint name="femur_twist_T1_right" class="twist_femur"/>
+          <joint name="femur_T1_right" class="extend_femur_T1"/>
+          <geom name="femur_T1_right_collision" class="collision" size="0.005" fromto="-0.00263 -0.00263 -0.00438 0 -0.0663 0"/>
+          <body name="tibia_T1_right" pos="0 -0.0698 0" quat="0.163 0.148 0.688 -0.692">
+            <inertial pos="-0.0000730892261 0.0285581731 0.000265391773" quat="-0.732375196 -0.680421446 -0.0246683719 0.00668575857" mass="0.00000197545926" diaginertia="4.29012951e-10 4.2739148e-10 1.15532556e-11"/>
+            <joint name="tibia_T1_right" class="extend_tibia"/>
+            <geom name="tibia_T1_right_collision" class="collision" size="0.00362" fromto="0 0 0 0 0.0515 -0.00175"/>
+            <body name="tarsus_T1_right" pos="0 0.0515 -0.00175" quat="-0.0745 -0.995 0.0133 0.0704">
+              <inertial pos="-0.000275701316 -0.0124737175 -0.000691281494" quat="-0.530393666 0.515894337 0.451934142 0.498288193" mass="2.66828305e-7" diaginertia="1.1290417e-11 1.12805016e-11 4.94399841e-13"/>
+              <joint name="tarsus_T1_right" class="extend_tarsus_T1"/>
+              <geom name="tarsus_T1_right_collision" class="collision" size="0.00204" fromto="0 0 0 -0.000965 -0.0227 -0.00161"/>
+              <site name="tarsus_T1_right"/>
+              <body name="tarsus2_T1_right" pos="-0.000965 -0.0227 -0.00161">
+                <inertial pos="0.000349939685 -0.00806559621 -0.000316414257" quat="0.587341951 -0.537010522 -0.415853026 -0.440131108" mass="1.04493686e-7" diaginertia="1.73833224e-12 1.73570988e-12 1.1761903e-13"/>
+                <joint name="tarsus2_T1_right" class="extend_tarsus"/>
+                <geom name="tarsus2_T1_right_collision" class="collision" size="0.00159" fromto="0 0 0 0.000143 -0.0136 -0.00168"/>
+                <body name="tarsus3_T1_right" pos="0.000143 -0.0136 -0.00168">
+                  <inertial pos="0.000355477925 -0.00548258305 0.000471595728" quat="-0.567569212 0.517856525 0.461686579 0.443323033" mass="6.37198148e-8" diaginertia="4.86923674e-13 4.85759308e-13 6.27104056e-14"/>
+                  <joint name="tarsus3_T1_right" class="extend_tarsus"/>
+                  <geom name="tarsus3_T1_right_collision" class="collision" size="0.00149" fromto="0 0 0 0.000437 -0.00899 -0.00063"/>
+                  <body name="tarsus4_T1_right" pos="0.000437 -0.00899 -0.00063">
+                    <inertial pos="0.000503707684 -0.00488457204 -0.000072124864" quat="0.58607423 -0.56582404 -0.454604263 -0.360132083" mass="4.97733261e-8" diaginertia="2.48526316e-13 2.47254058e-13 4.81857395e-14"/>
+                    <joint name="tarsus4_T1_right" class="extend_tarsus"/>
+                    <geom name="tarsus4_T1_right_collision" class="collision" size="0.00148" fromto="0 0 0 0.000765 -0.00899 0.000134"/>
+                    <body name="claw_T1_right" pos="0.000765 -0.00899 0.000134">
+                      <inertial pos="0.00056204003 -0.00503028525 -0.000480060611" quat="-0.634381571 0.573890626 0.386390532 0.344836091" mass="9.32946342e-8" diaginertia="9.13334833e-13 8.5698663e-13 1.6961549e-13"/>
+                      <joint name="tarsus5_T1_right" class="extend_tarsus"/>
+                      <geom name="tarsal_claw_T1_right_collision" class="adhesion-collision" type="capsule" size="0.00199" fromto="0 0 0 0.000765 -0.00899 0.000134"/>
+                      <site name="claw_T1_right" class="adhesion-collision" size="0.00219" fromto="0 0 0 0.000841 -0.00988 0.000148"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="coxa_T2_left" childclass="leg" pos="-0.0144 0.0241 -0.0425" quat="-0.371 0.917 -0.126 -0.0722">
+        <inertial pos="0.000451966521 0.0180798958 -0.00274852109" quat="-0.641437636 -0.460313416 -0.464025551 0.401683466" mass="0.00000236008915" diaginertia="1.27418587e-10 1.13623902e-10 5.19109042e-11"/>
+        <joint name="coxa_abduct_T2_left" class="abduct_coxa_T2"/>
+        <joint name="coxa_twist_T2_left" class="twist_coxa_T2"/>
+        <joint name="coxa_T2_left" class="extend_coxa_T2"/>
+        <geom name="coxa_T2_left_collision" class="collision" type="ellipsoid" size="0.00788 0.007 0.0149" pos="0.000349 0.0143 -0.00216" quat="0.707 -0.707 0 0"/>
+        <body name="femur_T2_left" pos="0 0.0281 0" quat="0 0 0.128 0.992">
+          <inertial pos="-0.00134243482 0.040544583 0.00228672875" quat="0.668230942 -0.690683175 -0.20180431 -0.188942267" mass="0.00000800233072" diaginertia="4.16894292e-9 4.15434173e-9 1.06852874e-10"/>
+          <joint name="femur_twist_T2_left" class="twist_femur_T2"/>
+          <joint name="femur_T2_left" class="extend_femur_T2"/>
+          <geom name="femur_T2_left_collision" class="collision" size="0.00469" fromto="0 0.00263 0.00438 0 0.0789 0"/>
+          <body name="tibia_T2_left" pos="0 0.083 0" quat="0.107 0.0834 0.656 -0.742">
+            <inertial pos="0.0000341358701 -0.0336434793 -0.000863015777" quat="-0.0284853392 0.0182449849 0.722896669 0.690127606" mass="0.00000262153514" diaginertia="1.0964118e-9 1.09488314e-9 1.45093606e-11"/>
+            <joint name="tibia_T2_left" class="extend_tibia_T2"/>
+            <geom name="tibia_T2_left_collision" class="collision" size="0.00352" fromto="0 0 0 0 -0.0668 0.00175"/>
+            <body name="tarsus_T2_left" pos="0 -0.0668 0.00175" quat="-0.148 0.978 -0.0216 -0.143">
+              <inertial pos="-0.0000645537948 0.0166656016 0.0000233728034" quat="-0.357538873 0.349656657 0.599805957 0.624611071" mass="4.87065831e-7" diaginertia="5.06971912e-11 5.06783781e-11 9.37492298e-13"/>
+              <joint name="tarsus_T2_left" class="extend_tarsus_T2"/>
+              <geom name="tarsus_T2_left_collision" class="collision" size="0.00208" fromto="0 0 0 0.000471 0.0342 0.00136"/>
+              <site name="tarsus_T2_left"/>
+              <body name="tarsus2_T2_left" pos="0.000471 0.0342 0.00136">
+                <inertial pos="-0.000155428534 0.0100424879 -0.0000307262493" quat="0.520368738 -0.512060484 -0.475813438 -0.490522181" mass="1.36230783e-7" diaginertia="3.37707519e-12 3.37300173e-12 1.58256006e-13"/>
+                <joint name="tarsus2_T2_left" class="extend_tarsus"/>
+                <geom name="tarsus2_T2_left_collision" class="collision" size="0.00162" fromto="0 0 0 2.42e-05 0.0178 0.000203"/>
+                <body name="tarsus3_T2_left" pos="2.42e-05 0.0178 0.000203">
+                  <inertial pos="-0.000131972079 0.005833057 -0.000545436573" quat="-0.495866882 0.503903413 0.502609435 0.497575262" mass="6.80681885e-8" diaginertia="6.03452478e-13 6.01760946e-13 6.67308074e-14"/>
+                  <joint name="tarsus3_T2_left" class="extend_tarsus"/>
+                  <geom name="tarsus3_T2_left_collision" class="collision" size="0.00149" fromto="0 0 0 -3.11e-05 0.00991 0.000292"/>
+                  <body name="tarsus4_T2_left" pos="-3.11e-05 0.00991 0.000292">
+                    <inertial pos="0.00000263201596 0.00521329156 -0.000426538481" quat="0.518731731 -0.554424426 -0.480687176 -0.438714926" mass="5.5094794e-8" diaginertia="3.19090521e-13 3.15952482e-13 5.21428264e-14"/>
+                    <joint name="tarsus4_T2_left" class="extend_tarsus"/>
+                    <geom name="tarsus4_T2_left_collision" class="collision" size="0.00146" fromto="0 0 0 3.6e-05 0.00991 -0.000254"/>
+                    <body name="claw_T2_left" pos="3.6e-05 0.00991 -0.000254">
+                      <inertial pos="0.000016065336 0.00510416685 0.000590705694" quat="-0.583194652 0.528116582 0.408481467 0.46273077" mass="9.946097e-8" diaginertia="1.04585705e-12 9.87818196e-13 1.81821611e-13"/>
+                      <joint name="tarsus5_T2_left" class="extend_tarsus"/>
+                      <geom name="tarsal_claw_T2_left_collision" class="adhesion-collision" type="capsule" size="0.002" fromto="0 0 0 3.6e-05 0.00991 -0.000254"/>
+                      <site name="claw_T2_left" class="adhesion-collision" size="0.0022" fromto="0 0 0 3.96e-05 0.0109 -0.00028"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="coxa_T2_right" childclass="leg" pos="-0.0144 -0.0241 -0.0425" quat="0.126 -0.0709 -0.374 -0.916">
+        <inertial pos="-0.00037357354 -0.0180654099 0.00256037152" quat="-0.402497891 -0.462488743 0.458235388 -0.643521514" mass="0.00000236008993" diaginertia="1.27418677e-10 1.13624124e-10 5.19108532e-11"/>
+        <joint name="coxa_abduct_T2_right" class="abduct_coxa_T2"/>
+        <joint name="coxa_twist_T2_right" class="twist_coxa_T2"/>
+        <joint name="coxa_T2_right" class="extend_coxa_T2"/>
+        <geom name="coxa_T2_right_collision" class="collision" type="ellipsoid" size="0.00788 0.007 0.0149" pos="-0.000335 -0.0143 0.00206" quat="0.707 0.707 0 0"/>
+        <body name="femur_T2_right" pos="0 -0.0282 0" quat="0 0 0.134 0.991">
+          <inertial pos="0.00137113689 -0.0405245004 -0.00196786855" quat="-0.186836511 0.202536587 -0.693405969 -0.665777149" mass="0.00000800584159" diaginertia="4.1737798e-9 4.15919008e-9 1.06874167e-10"/>
+          <joint name="femur_twist_T2_right" class="twist_femur_T2"/>
+          <joint name="femur_T2_right" class="extend_femur_T2"/>
+          <geom name="femur_T2_right_collision" class="collision" size="0.00469" fromto="0 -0.00263 -0.00438 0 -0.0798 0"/>
+          <body name="tibia_T2_right" pos="0 -0.084 0" quat="0.0902 0.103 0.659 -0.739">
+            <inertial pos="-0.000318252376 0.0330813393 -0.000258178578" quat="-0.72034572 -0.693581046 -0.006552353 -0.00210767704" mass="0.00000262232814" diaginertia="1.09694293e-9 1.0954069e-9 1.4518611e-11"/>
+            <joint name="tibia_T2_right" class="extend_tibia_T2"/>
+            <geom name="tibia_T2_right_collision" class="collision" size="0.00353" fromto="0 0 0 0 0.0665 -0.00175"/>
+            <body name="tarsus_T2_right" pos="0 0.0665 -0.00175" quat="0.15 -0.982 0.0172 0.113">
+              <inertial pos="0.0000603520989 -0.0164716271 0.000547572008" quat="-0.626693691 0.599332187 -0.346929282 -0.357345801" mass="4.87069884e-7" diaginertia="5.06977821e-11 5.0678966e-11 9.37507746e-13"/>
+              <joint name="tarsus_T2_right" class="extend_tarsus_T2"/>
+              <geom name="tarsus_T2_right_collision" class="collision" size="0.00208" fromto="0 0 0 -0.000367 -0.0339 -0.00103"/>
+              <site name="tarsus_T2_right"/>
+              <body name="tarsus2_T2_right" pos="-0.000367 -0.0339 -0.00103">
+                <inertial pos="0.000162921719 -0.0101425479 0.000466472578" quat="0.492674021 -0.476105231 0.509349146 0.520729838" mass="1.36232189e-7" diaginertia="3.37710785e-12 3.37303383e-12 1.5825937e-13"/>
+                <joint name="tarsus2_T2_right" class="extend_tarsus"/>
+                <geom name="tarsus2_T2_right_collision" class="collision" size="0.00162" fromto="0 0 0 1.72e-05 -0.0177 -0.000553"/>
+                <body name="tarsus3_T2_right" pos="1.72e-05 -0.0177 -0.000553">
+                  <inertial pos="0.0000554291517 -0.00633095285 -0.000086300766" quat="-0.499790047 0.502801407 -0.501225213 -0.496159188" mass="6.80686915e-8" diaginertia="6.03457294e-13 6.0176537e-13 6.67317592e-14"/>
+                  <joint name="tarsus3_T2_right" class="extend_tarsus"/>
+                  <geom name="tarsus3_T2_right_collision" class="collision" size="0.00149" fromto="0 0 0 5.07e-05 -0.00988 -0.000293"/>
+                  <body name="tarsus4_T2_right" pos="5.07e-05 -0.00988 -0.000293">
+                    <inertial pos="0.000030317734 -0.00571036177 0.000748017446" quat="0.441003668 -0.48111471 0.551826521 0.51916461" mass="5.50951795e-8" diaginertia="3.19093404e-13 3.15955157e-13 5.21435203e-14"/>
+                    <joint name="tarsus4_T2_right" class="extend_tarsus"/>
+                    <geom name="tarsus4_T2_right_collision" class="collision" size="0.00146" fromto="0 0 0 -9.66e-05 -0.00988 0.000252"/>
+                    <body name="claw_T2_right" pos="-9.66e-05 -0.00988 0.000252">
+                      <inertial pos="0.0000315754384 -0.00559617217 -0.00131928728" quat="-0.46474354 0.408990353 -0.525337349 -0.58374738" mass="9.946179e-8" diaginertia="1.04586898e-12 9.87828277e-13 1.81824721e-13"/>
+                      <joint name="tarsus5_T2_right" class="extend_tarsus"/>
+                      <geom name="tarsal_claw_T2_right_collision" class="adhesion-collision" type="capsule" size="0.002" fromto="0 0 0 -9.66e-05 -0.00988 0.000252"/>
+                      <site name="claw_T2_right" class="adhesion-collision" size="0.0022" fromto="0 0 0 -0.000106 -0.0109 0.000277"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="coxa_T3_left" childclass="leg" pos="-0.0377 0.0192 -0.0402" quat="0.681 -0.529 -0.0882 0.498">
+        <inertial pos="-0.00346837225 0.0133373803 -0.00687051659" quat="0.383750501 0.0573610405 0.513412584 -0.765410205" mass="0.00000299346744" diaginertia="1.46486965e-10 1.2956824e-10 7.14704556e-11"/>
+        <joint name="coxa_abduct_T3_left" class="abduct_coxa_T3"/>
+        <joint name="coxa_twist_T3_left" class="twist_coxa_T3"/>
+        <joint name="coxa_T3_left" class="extend_coxa_T3"/>
+        <geom name="coxa_T3_left_collision" class="collision" type="ellipsoid" size="0.007 0.00875 0.0166" pos="-0.00348 0.0116 -0.00687" quat="0.603 -0.786 -0.135 0"/>
+        <body name="femur_T3_left" pos="-0.00398 0.0232 -0.00668" quat="0 0 -0.668 -0.744">
+          <inertial pos="-0.00247585453 0.0331883603 0.00115605651" quat="0.670507292 -0.704534381 -0.178033141 -0.149517482" mass="0.000010745586" diaginertia="5.34756589e-9 5.3251923e-9 1.9263273e-10"/>
+          <joint name="femur_twist_T3_left" class="twist_femur_T3"/>
+          <joint name="femur_T3_left" class="extend_femur_T3"/>
+          <geom name="femur_T3_left_collision" class="collision" size="0.00544" fromto="-0.00263 0.00263 0.00438 -0.00263 0.0766 1.52e-07"/>
+          <body name="tibia_T3_left" pos="0 0.0779 1.6e-07" quat="-0.117 -0.104 -0.711 0.685">
+            <inertial pos="0.000162203591 -0.0367613171 -0.00182999157" quat="0.127692579 -0.111442975 -0.712713405 -0.68067222" mass="0.00000364000785" diaginertia="1.56843172e-9 1.56235999e-9 2.96288873e-11"/>
+            <joint name="tibia_T3_left" class="extend_tibia_T3"/>
+            <geom name="tibia_T3_left_collision" class="collision" size="0.00365" fromto="0 -0.003 -0.005 0 -0.0715 0.00175"/>
+            <body name="tarsus_T3_left" pos="0 -0.0715 0.00175" quat="-0.23 0.963 -0.033 -0.138">
+              <inertial pos="0.0000313411455 0.0153470385 0.00046067698" quat="0.00877878948 -0.0079987216 -0.692144519 -0.721661221" mass="6.34076957e-7" diaginertia="6.75527122e-11 6.72216057e-11 1.55900864e-12"/>
+              <joint name="tarsus_T3_left" class="extend_tarsus_T3"/>
+              <geom name="tarsus_T3_left_collision" class="collision" size="0.00234" fromto="0 0 0 0.00027 0.0337 0.00102"/>
+              <site name="tarsus_T3_left"/>
+              <body name="tarsus2_T3_left" pos="0.00027 0.0337 0.00102">
+                <inertial pos="-0.000180237364 0.0101343159 0.00138696257" quat="-0.460704838 0.43821262 0.531389795 0.559772844" mass="1.74093974e-7" diaginertia="5.68502079e-12 5.68073345e-12 2.18337477e-13"/>
+                <joint name="tarsus2_T3_left" class="extend_tarsus"/>
+                <geom name="tarsus2_T3_left_collision" class="collision" size="0.00168" fromto="0 0 0 -7.97e-05 0.0197 0.00158"/>
+                <body name="tarsus3_T3_left" pos="-7.97e-05 0.0197 0.00158">
+                  <inertial pos="-0.0000812354524 0.00573908725 -0.000172578709" quat="0.436447649 -0.460091481 -0.55784124 -0.535389979" mass="7.25392396e-8" diaginertia="7.73660933e-13 7.71690757e-13 6.79080504e-14"/>
+                  <joint name="tarsus3_T3_left" class="extend_tarsus"/>
+                  <geom name="tarsus3_T3_left_collision" class="collision" size="0.00145" fromto="0 0 0 8e-05 0.0111 -2.78e-05"/>
+                  <body name="tarsus4_T3_left" pos="8e-05 0.0111 -2.78e-05">
+                    <inertial pos="-0.000142778225 0.00509261593 -0.000667039164" quat="-0.454116512 0.519994636 0.542666554 0.478431587" mass="5.9428832e-8" diaginertia="4.07716525e-13 4.0218152e-13 5.5730883e-14"/>
+                    <joint name="tarsus4_T3_left" class="extend_tarsus"/>
+                    <geom name="tarsus4_T3_left_collision" class="collision" size="0.00145" fromto="0 0 0 0.000222 0.0111 -0.00108"/>
+                    <body name="claw_T3_left" pos="0.000222 0.0111 -0.00108">
+                      <inertial pos="-0.000416668872 0.00548703067 0.0000227884649" quat="0.49918964 -0.515148284 -0.503073804 -0.482025618" mass="9.69841803e-8" diaginertia="1.28862674e-12 1.23085368e-12 1.60523712e-13"/>
+                      <joint name="tarsus5_T3_left" class="extend_tarsus"/>
+                      <geom name="tarsal_claw_T3_left_collision" class="adhesion-collision" type="capsule" size="0.0019" fromto="0 0 0 0.000222 0.0111 -0.00108"/>
+                      <site name="claw_T3_left" class="adhesion-collision" size="0.00209" fromto="0 0 0 0.000244 0.0122 -0.00118"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="coxa_T3_right" childclass="leg" pos="-0.0377 -0.0192 -0.0402" quat="-0.0854 -0.505 -0.673 -0.534">
+        <inertial pos="0.00336391149 -0.0134654325 0.00678975754" quat="0.0649869763 -0.37522344 0.766563144 0.517073504" mass="0.00000299347121" diaginertia="1.46487299e-10 1.29568521e-10 7.14706273e-11"/>
+        <joint name="coxa_abduct_T3_right" class="abduct_coxa_T3"/>
+        <joint name="coxa_twist_T3_right" class="twist_coxa_T3"/>
+        <joint name="coxa_T3_right" class="extend_coxa_T3"/>
+        <geom name="coxa_T3_right_collision" class="collision" type="ellipsoid" size="0.007 0.00875 0.0166" pos="0.00338 -0.0117 0.00678" quat="0.797 0.596 0.0983 0"/>
+        <body name="femur_T3_right" pos="0.00383 -0.0232 0.0066" quat="0 0 0.661 0.751">
+          <inertial pos="0.00267774257 -0.0333044233 -0.00124284744" quat="0.157501179 -0.183507828 0.700697167 0.671224058" mass="0.0000107492896" diaginertia="5.35334399e-9 5.33103e-9 1.92654808e-10"/>
+          <joint name="femur_twist_T3_right" class="twist_femur_T3"/>
+          <joint name="femur_T3_right" class="extend_femur_T3"/>
+          <geom name="femur_T3_right_collision" class="collision" size="0.00544" fromto="0.00263 -0.00263 -0.00438 0.00263 -0.0758 1.87e-07"/>
+          <body name="tibia_T3_right" pos="0 -0.077 1.96e-07" quat="-0.121 -0.111 -0.708 0.686">
+            <inertial pos="-0.000168828227 0.0374590098 0.00281961259" quat="-0.110314282 -0.128869449 0.675357299 -0.717715782" mass="0.00000363845577" diaginertia="1.56695759e-9 1.56091724e-9 2.95962804e-11"/>
+            <joint name="tibia_T3_right" class="extend_tibia_T3"/>
+            <geom name="tibia_T3_right_collision" class="collision" size="0.00365" fromto="0 0.003 0.005 0 0.0721 -0.00175"/>
+            <body name="tarsus_T3_right" pos="0 0.0721 -0.00175" quat="0.223 -0.965 0.0313 0.136">
+              <inertial pos="-0.000593504243 -0.0153690358 -0.000432258032" quat="0.0068901868 0.00686640529 -0.721508369 0.692337382" mass="6.34079545e-7" diaginertia="6.75530947e-11 6.72219892e-11 1.5590162e-12"/>
+              <joint name="tarsus_T3_right" class="extend_tarsus_T3"/>
+              <geom name="tarsus_T3_right_collision" class="collision" size="0.00234" fromto="0 0 0 -0.00073 -0.0338 -0.00122"/>
+              <site name="tarsus_T3_right"/>
+              <body name="tarsus2_T3_right" pos="-0.00073 -0.0338 -0.00122">
+                <inertial pos="0.0000383298345 -0.0101567924 -0.000367889097" quat="0.532094113 0.560996933 0.45914287 -0.437431274" mass="1.74094443e-7" diaginertia="5.68506389e-12 5.68077732e-12 2.18338463e-13"/>
+                <joint name="tarsus2_T3_right" class="extend_tarsus"/>
+                <geom name="tarsus2_T3_right_collision" class="collision" size="0.00168" fromto="0 0 0 0.000185 -0.0197 -0.00157"/>
+                <body name="tarsus3_T3_right" pos="0.000185 -0.0197 -0.00157">
+                  <inertial pos="-0.000192283443 -0.00576184962 0.000191380719" quat="-0.5583513 -0.536772052 -0.434881054 0.45934525" mass="7.25389922e-8" diaginertia="7.73658386e-13 7.71688284e-13 6.79076348e-14"/>
+                  <joint name="tarsus3_T3_right" class="extend_tarsus"/>
+                  <geom name="tarsus3_T3_right_collision" class="collision" size="0.00145" fromto="0 0 0 1.98e-05 -0.011 1.95e-05"/>
+                  <body name="tarsus4_T3_right" pos="1.98e-05 -0.011 1.95e-05">
+                    <inertial pos="-0.000249574009 -0.00511543578 0.000682700338" quat="0.543098305 0.480013652 0.452678652 -0.51933916" mass="5.94290059e-8" diaginertia="4.0771814e-13 4.02183208e-13 5.57311813e-14"/>
+                    <joint name="tarsus4_T3_right" class="extend_tarsus"/>
+                    <geom name="tarsus4_T3_right_collision" class="collision" size="0.00145" fromto="0 0 0 4.3e-05 -0.011 0.00125"/>
+                    <body name="claw_T3_right" pos="4.3e-05 -0.011 0.00125">
+                      <inertial pos="-0.000255668222 -0.00551015091 -0.0000117062159" quat="-0.503616218 -0.483635774 -0.497821107 0.514432978" mass="9.69843473e-8" diaginertia="1.28863519e-12 1.23086115e-12 1.60525078e-13"/>
+                      <joint name="tarsus5_T3_right" class="extend_tarsus"/>
+                      <geom name="tarsal_claw_T3_right_collision" class="adhesion-collision" type="capsule" size="0.0019" fromto="0 0 0 4.3e-05 -0.011 0.00125"/>
+                      <site name="claw_T3_right" class="adhesion-collision" size="0.00209" fromto="0 0 0 4.73e-05 -0.0121 0.00138"/>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude name="abdomen_abdomen_3" body1="abdomen" body2="abdomen_3"/>
+    <exclude name="abdomen_2_abdomen_4" body1="abdomen_2" body2="abdomen_4"/>
+    <exclude name="abdomen_3_abdomen_5" body1="abdomen_3" body2="abdomen_5"/>
+    <exclude name="abdomen_4_abdomen_6" body1="abdomen_4" body2="abdomen_6"/>
+    <exclude name="abdomen_5_abdomen_7" body1="abdomen_5" body2="abdomen_7"/>
+    <exclude name="wing_left_abdomen" body1="wing_left" body2="abdomen"/>
+    <exclude name="wing_left_abdomen_2" body1="wing_left" body2="abdomen_2"/>
+    <exclude name="wing_left_abdomen_3" body1="wing_left" body2="abdomen_3"/>
+    <exclude name="wing_right_abdomen" body1="wing_right" body2="abdomen"/>
+    <exclude name="wing_right_abdomen_2" body1="wing_right" body2="abdomen_2"/>
+    <exclude name="wing_right_abdomen_3" body1="wing_right" body2="abdomen_3"/>
+    <exclude name="wing_left_wing_right" body1="wing_left" body2="wing_right"/>
+    <exclude name="coxa_T1_left_coxa_T1_right" body1="coxa_T1_left" body2="coxa_T1_right"/>
+    <exclude name="coxa_T1_left_femur_T1_right" body1="coxa_T1_left" body2="femur_T1_right"/>
+    <exclude name="femur_T1_left_coxa_T1_right" body1="femur_T1_left" body2="coxa_T1_right"/>
+    <exclude name="femur_T1_left_femur_T1_right" body1="femur_T1_left" body2="femur_T1_right"/>
+    <exclude name="coxa_T2_left_coxa_T2_right" body1="coxa_T2_left" body2="coxa_T2_right"/>
+    <exclude name="coxa_T2_left_femur_T2_right" body1="coxa_T2_left" body2="femur_T2_right"/>
+    <exclude name="femur_T2_left_coxa_T2_right" body1="femur_T2_left" body2="coxa_T2_right"/>
+    <exclude name="femur_T2_left_femur_T2_right" body1="femur_T2_left" body2="femur_T2_right"/>
+    <exclude name="coxa_T3_left_coxa_T3_right" body1="coxa_T3_left" body2="coxa_T3_right"/>
+    <exclude name="coxa_T3_left_femur_T3_right" body1="coxa_T3_left" body2="femur_T3_right"/>
+    <exclude name="femur_T3_left_coxa_T3_right" body1="femur_T3_left" body2="coxa_T3_right"/>
+    <exclude name="femur_T3_left_femur_T3_right" body1="femur_T3_left" body2="femur_T3_right"/>
+    <exclude name="rostrum_labrum_left" body1="rostrum" body2="labrum_left"/>
+    <exclude name="rostrum_labrum_right" body1="rostrum" body2="labrum_right"/>
+  </contact>
+
+  <tendon>
+    <fixed name="abduct_abdomen">
+      <joint joint="abdomen_abduct" coef="1"/>
+      <joint joint="abdomen_abduct_2" coef="1"/>
+      <joint joint="abdomen_abduct_3" coef="1"/>
+      <joint joint="abdomen_abduct_4" coef="1"/>
+      <joint joint="abdomen_abduct_5" coef="1"/>
+      <joint joint="abdomen_abduct_6" coef="1"/>
+      <joint joint="abdomen_abduct_7" coef="1"/>
+    </fixed>
+    <fixed name="abdomen">
+      <joint joint="abdomen" coef="1"/>
+      <joint joint="abdomen_2" coef="1"/>
+      <joint joint="abdomen_3" coef="1"/>
+      <joint joint="abdomen_4" coef="1"/>
+      <joint joint="abdomen_5" coef="1"/>
+      <joint joint="abdomen_6" coef="1"/>
+      <joint joint="abdomen_7" coef="1"/>
+    </fixed>
+    <fixed name="tarsus2_T1_left" class="extend_tarsus">
+      <joint joint="tarsus2_T1_left" coef="1"/>
+      <joint joint="tarsus3_T1_left" coef="0.5"/>
+      <joint joint="tarsus4_T1_left" coef="0.5"/>
+      <joint joint="tarsus5_T1_left" coef="0.5"/>
+    </fixed>
+    <fixed name="tarsus2_T1_right" class="extend_tarsus">
+      <joint joint="tarsus2_T1_right" coef="1"/>
+      <joint joint="tarsus3_T1_right" coef="0.5"/>
+      <joint joint="tarsus4_T1_right" coef="0.5"/>
+      <joint joint="tarsus5_T1_right" coef="0.5"/>
+    </fixed>
+    <fixed name="tarsus2_T2_left" class="extend_tarsus">
+      <joint joint="tarsus2_T2_left" coef="1"/>
+      <joint joint="tarsus3_T2_left" coef="0.5"/>
+      <joint joint="tarsus4_T2_left" coef="0.5"/>
+      <joint joint="tarsus5_T2_left" coef="0.5"/>
+    </fixed>
+    <fixed name="tarsus2_T2_right" class="extend_tarsus">
+      <joint joint="tarsus2_T2_right" coef="1"/>
+      <joint joint="tarsus3_T2_right" coef="0.5"/>
+      <joint joint="tarsus4_T2_right" coef="0.5"/>
+      <joint joint="tarsus5_T2_right" coef="0.5"/>
+    </fixed>
+    <fixed name="tarsus2_T3_left" class="extend_tarsus">
+      <joint joint="tarsus2_T3_left" coef="1"/>
+      <joint joint="tarsus3_T3_left" coef="0.5"/>
+      <joint joint="tarsus4_T3_left" coef="0.5"/>
+      <joint joint="tarsus5_T3_left" coef="0.5"/>
+    </fixed>
+    <fixed name="tarsus2_T3_right" class="extend_tarsus">
+      <joint joint="tarsus2_T3_right" coef="1"/>
+      <joint joint="tarsus3_T3_right" coef="0.5"/>
+      <joint joint="tarsus4_T3_right" coef="0.5"/>
+      <joint joint="tarsus5_T3_right" coef="0.5"/>
+    </fixed>
+  </tendon>
+
+  <actuator>
+    <general name="head_abduct" class="head" ctrlrange="-0.2 0.2" joint="head_abduct"/>
+    <general name="head_twist" class="head" ctrlrange="-3 3" joint="head_twist"/>
+    <general name="head" class="head" ctrlrange="-0.5 0.3" joint="head"/>
+    <general name="rostrum" class="head" ctrlrange="-1.24 0.183" joint="rostrum"/>
+    <general name="haustellum_abduct" class="head" ctrlrange="-0.0873 0.0873" joint="haustellum_abduct"/>
+    <general name="haustellum" class="head" ctrlrange="-1.59 0.7" joint="haustellum"/>
+    <general name="labrum_left" class="labrum" ctrlrange="-0.00524 1.05" joint="labrum_left"/>
+    <general name="labrum_right" class="labrum" ctrlrange="-0.00524 1.05" joint="labrum_right"/>
+    <general name="antenna_abduct_left" class="antenna_abduct" ctrlrange="-0.4 0.8" joint="antenna_abduct_left"/>
+    <general name="antenna_twist_left" class="antenna_twist" ctrlrange="-0.1 0.09" joint="antenna_twist_left"/>
+    <general name="antenna_left" class="antenna_extend" ctrlrange="-0.2 0.5" joint="antenna_left"/>
+    <general name="antenna_abduct_right" class="antenna_abduct" ctrlrange="-0.4 0.8" joint="antenna_abduct_right"/>
+    <general name="antenna_twist_right" class="antenna_twist" ctrlrange="-0.1 0.09" joint="antenna_twist_right"/>
+    <general name="antenna_right" class="antenna_extend" ctrlrange="-0.2 0.5" joint="antenna_right"/>
+    <general name="wing_yaw_left" class="yaw" joint="wing_yaw_left"/>
+    <general name="wing_roll_left" class="roll" joint="wing_roll_left"/>
+    <general name="wing_pitch_left" class="pitch" joint="wing_pitch_left"/>
+    <general name="wing_yaw_right" class="yaw" joint="wing_yaw_right"/>
+    <general name="wing_roll_right" class="roll" joint="wing_roll_right"/>
+    <general name="wing_pitch_right" class="pitch" joint="wing_pitch_right"/>
+    <general name="abdomen_abduct" class="abduct_abdomen" ctrlrange="-0.7 0.7" tendon="abduct_abdomen"/>
+    <general name="abdomen" class="extend_abdomen" ctrlrange="-1.05 0.7" tendon="abdomen"/>
+    <general name="coxa_abduct_T1_left" class="abduct_coxa_T1" joint="coxa_abduct_T1_left"/>
+    <general name="coxa_twist_T1_left" class="twist_coxa_T1" joint="coxa_twist_T1_left"/>
+    <general name="coxa_T1_left" class="extend_coxa_T1" joint="coxa_T1_left"/>
+    <general name="femur_twist_T1_left" class="twist_femur" joint="femur_twist_T1_left"/>
+    <general name="femur_T1_left" class="extend_femur_T1" joint="femur_T1_left"/>
+    <general name="tibia_T1_left" class="extend_tibia" joint="tibia_T1_left"/>
+    <general name="tarsus_T1_left" class="extend_tarsus_T1" joint="tarsus_T1_left"/>
+    <general name="tarsus2_T1_left" class="extend_tarsus" ctrlrange="-0.9 0.9" tendon="tarsus2_T1_left"/>
+    <general name="coxa_abduct_T1_right" class="abduct_coxa_T1" joint="coxa_abduct_T1_right"/>
+    <general name="coxa_twist_T1_right" class="twist_coxa_T1" joint="coxa_twist_T1_right"/>
+    <general name="coxa_T1_right" class="extend_coxa_T1" joint="coxa_T1_right"/>
+    <general name="femur_twist_T1_right" class="twist_femur" joint="femur_twist_T1_right"/>
+    <general name="femur_T1_right" class="extend_femur_T1" joint="femur_T1_right"/>
+    <general name="tibia_T1_right" class="extend_tibia" joint="tibia_T1_right"/>
+    <general name="tarsus_T1_right" class="extend_tarsus_T1" joint="tarsus_T1_right"/>
+    <general name="tarsus2_T1_right" class="extend_tarsus" ctrlrange="-0.9 0.9" tendon="tarsus2_T1_right"/>
+    <general name="coxa_abduct_T2_left" class="abduct_coxa_T2" joint="coxa_abduct_T2_left"/>
+    <general name="coxa_twist_T2_left" class="twist_coxa_T2" joint="coxa_twist_T2_left"/>
+    <general name="coxa_T2_left" class="extend_coxa_T2" joint="coxa_T2_left"/>
+    <general name="femur_twist_T2_left" class="twist_femur_T2" joint="femur_twist_T2_left"/>
+    <general name="femur_T2_left" class="extend_femur_T2" joint="femur_T2_left"/>
+    <general name="tibia_T2_left" class="extend_tibia_T2" joint="tibia_T2_left"/>
+    <general name="tarsus_T2_left" class="extend_tarsus_T2" joint="tarsus_T2_left"/>
+    <general name="tarsus2_T2_left" class="extend_tarsus" ctrlrange="-0.9 0.9" tendon="tarsus2_T2_left"/>
+    <general name="coxa_abduct_T2_right" class="abduct_coxa_T2" joint="coxa_abduct_T2_right"/>
+    <general name="coxa_twist_T2_right" class="twist_coxa_T2" joint="coxa_twist_T2_right"/>
+    <general name="coxa_T2_right" class="extend_coxa_T2" joint="coxa_T2_right"/>
+    <general name="femur_twist_T2_right" class="twist_femur_T2" joint="femur_twist_T2_right"/>
+    <general name="femur_T2_right" class="extend_femur_T2" joint="femur_T2_right"/>
+    <general name="tibia_T2_right" class="extend_tibia_T2" joint="tibia_T2_right"/>
+    <general name="tarsus_T2_right" class="extend_tarsus_T2" joint="tarsus_T2_right"/>
+    <general name="tarsus2_T2_right" class="extend_tarsus" ctrlrange="-0.9 0.9" tendon="tarsus2_T2_right"/>
+    <general name="coxa_abduct_T3_left" class="abduct_coxa_T3" joint="coxa_abduct_T3_left"/>
+    <general name="coxa_twist_T3_left" class="twist_coxa_T3" joint="coxa_twist_T3_left"/>
+    <general name="coxa_T3_left" class="extend_coxa_T3" joint="coxa_T3_left"/>
+    <general name="femur_twist_T3_left" class="twist_femur_T3" joint="femur_twist_T3_left"/>
+    <general name="femur_T3_left" class="extend_femur_T3" joint="femur_T3_left"/>
+    <general name="tibia_T3_left" class="extend_tibia_T3" joint="tibia_T3_left"/>
+    <general name="tarsus_T3_left" class="extend_tarsus_T3" joint="tarsus_T3_left"/>
+    <general name="tarsus2_T3_left" class="extend_tarsus" ctrlrange="-0.9 0.9" tendon="tarsus2_T3_left"/>
+    <general name="coxa_abduct_T3_right" class="abduct_coxa_T3" joint="coxa_abduct_T3_right"/>
+    <general name="coxa_twist_T3_right" class="twist_coxa_T3" joint="coxa_twist_T3_right"/>
+    <general name="coxa_T3_right" class="extend_coxa_T3" joint="coxa_T3_right"/>
+    <general name="femur_twist_T3_right" class="twist_femur_T3" joint="femur_twist_T3_right"/>
+    <general name="femur_T3_right" class="extend_femur_T3" joint="femur_T3_right"/>
+    <general name="tibia_T3_right" class="extend_tibia_T3" joint="tibia_T3_right"/>
+    <general name="tarsus_T3_right" class="extend_tarsus_T3" joint="tarsus_T3_right"/>
+    <general name="tarsus2_T3_right" class="extend_tarsus" ctrlrange="-0.9 0.9" tendon="tarsus2_T3_right"/>
+    <adhesion name="adhere_labrum_left" class="adhesion_labrum" body="labrum_left"/>
+    <adhesion name="adhere_labrum_right" class="adhesion_labrum" body="labrum_right"/>
+    <adhesion name="adhere_claw_T1_left" class="adhesion_claw" body="claw_T1_left"/>
+    <adhesion name="adhere_claw_T1_right" class="adhesion_claw" body="claw_T1_right"/>
+    <adhesion name="adhere_claw_T2_left" class="adhesion_claw" body="claw_T2_left"/>
+    <adhesion name="adhere_claw_T2_right" class="adhesion_claw" body="claw_T2_right"/>
+    <adhesion name="adhere_claw_T3_left" class="adhesion_claw" body="claw_T3_left"/>
+    <adhesion name="adhere_claw_T3_right" class="adhesion_claw" body="claw_T3_right"/>
+  </actuator>
+
+  <sensor>
+    <accelerometer name="accelerometer" site="thorax"/>
+    <gyro name="gyro" site="thorax"/>
+    <velocimeter name="velocimeter" site="thorax"/>
+    <force name="force_tarsus_T1_left" site="tarsus_T1_left"/>
+    <force name="force_tarsus_T1_right" site="tarsus_T1_right"/>
+    <force name="force_tarsus_T2_left" site="tarsus_T2_left"/>
+    <force name="force_tarsus_T2_right" site="tarsus_T2_right"/>
+    <force name="force_tarsus_T3_left" site="tarsus_T3_left"/>
+    <force name="force_tarsus_T3_right" site="tarsus_T3_right"/>
+    <touch name="touch_claw_T1_left" site="claw_T1_left"/>
+    <touch name="touch_claw_T1_right" site="claw_T1_right"/>
+    <touch name="touch_claw_T2_left" site="claw_T2_left"/>
+    <touch name="touch_claw_T2_right" site="claw_T2_right"/>
+    <touch name="touch_claw_T3_left" site="claw_T3_left"/>
+    <touch name="touch_claw_T3_right" site="claw_T3_right"/>
+  </sensor>
+
+</mujoco>

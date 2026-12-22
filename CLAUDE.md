@@ -8,7 +8,7 @@
 
 ## What this project is
 
-Fruit Fly Lingo is the interaction layer of the Embodied Drosophila Literacy Simulation (EDLS). It is a static page (`index.html`, with plain ES modules beside it in `reader/` and `telemetry/`, and three.js and Mermaid served from `lib/`; no build step) deployed on Vercel from this repository, `jayrosen-design/fly-lingo`, branch `main`.
+Fruit Fly Lingo is the interaction layer of the Embodied Drosophila Literacy Simulation (EDLS). It is a static page (`index.html`, with plain ES modules beside it in `reader/`, `telemetry/` and `body/`, and three.js, Mermaid and MuJoCo served from `lib/`; no build step) deployed on Vercel from this repository, `jayrosen-design/fly-lingo`, branch `main`.
 
 - A procedural fruit fly with six IK legs, wings and a head-mounted compound-eye camera learns English morphology (prefix + root + suffix) on the screens people learn on.
 - Twenty experiments share one brain model and curriculum. One entry each:
@@ -45,7 +45,8 @@ Fruit Fly Lingo is the interaction layer of the Embodied Drosophila Literacy Sim
 - Styling uses a University of Florida palette (core blue, dark blue, alachua, gator, bottlebrush) with Neulis Sans and Liebling and system fallbacks. Do not name the reading program the design tokens came from in the app or README.
 - Neural reader (`reader/reader.js`, no dependencies, the same file in the page and in Node): tile pixels, 750 ommatidia, change-only ON and OFF channels, 2,000 Kenyon cells, one output neuron per meaning, Δw = η(R − V) per synapse. The Learner button (`eyeLearner`, Experiments 1 to 3) lets it answer on the phone; the memory rule `P = 0.35 + 0.6 m` stays the default because the poster, trailer and README publish it. Results are in `reader/results.json`, methods in `reader/README.md`, whose tables `tools/results-table.mjs` writes. If the model changes, run the experiment again before quoting numbers.
 - Telemetry: every answer goes through `recordTrial` (the student), `recordOther` (classroom flies, maze caterpillars), every foot on the phone in Experiments 1 to 3 through `recordContact`; each becomes an xAPI statement in `statements` (`telemetry/xapi.js`). Nothing is sent anywhere. `telemetry/psychometrics.js` holds the estimators; the 1.5 misfit flag is S-X² divided by its degrees of freedom.
-- Planned back end per the EDLS requirement document: MuJoCo `flybody` via WebAssembly at 800 Hz, the Fly-connectomic Graph Model on MaleCNS v1.0, xLSTM with TFLA on WebGPU, xAPI telemetry through a Science DMZ to a Learning Record Store.
+- Physics body (Walking only, `#bodyBtn`): `body/worker.js` steps flybody (`fruitfly-light.xml`, no meshes) in MuJoCo at 2,500 Hz; `body/walker.js` holds the hand-written tripod gait, `drive.stride` and `drive.turn` in cm a step; `stepPhysics` and `walkPhysics` in index.html steer it and draw its walk on the app's fly (`PHYS_K` units a mm). Presses stay posed. Run `node tools/body-check.mjs` after changing the gait and update `body/README.md`.
+- Planned back end per the EDLS requirement document: flybody for the other experiments, the Fly-connectomic Graph Model on MaleCNS v1.0, xLSTM with TFLA on WebGPU, xAPI telemetry through a Science DMZ to a Learning Record Store.
 
 ## Data
 
