@@ -591,12 +591,13 @@ pre.mermaid svg{max-width:none;height:auto}
         <article class="card span6"><header><h3>Wright map, this session</h3><span class="sub">a stand-in from one fly · one logit scale</span></header><canvas class="chart tall" id="cWright" aria-label="Wright map: fly ability with standard error against task difficulties"></canvas><div id="fitFlags" style="display:flex;flex-direction:column;gap:6px"></div><p class="sub">θ from the logit of overall accuracy with its standard error; β per task from the logit of that task's failure rate. S-X² is approximated from observed against expected success per difficulty level and flagged at 1.5 or above.</p></article>
         <article class="card span12"><header><h3>Memory for each word part</h3><span class="sub">every part the fly has met, over the session</span></header><canvas class="chart tall" id="cPartMem" aria-label="Memory weight for every word part over time"></canvas><div class="legend"><span><i style="background:#0021a5"></i>strongest parts</span><span><i style="background:#b06f00"></i>weakest part</span><span><i style="background:#a9b6e3"></i>the rest</span></div><p class="sub">Every part starts at 0.2. A right answer moves its memory 22% of the way to 1; a wrong one takes a little away. Sampled every two seconds.</p></article>
         <article class="card span12"><header><h3>Wright map, calibrated</h3><span class="sub">600 simulated readers · 30 questions · one logit scale</span></header><div id="calibration"><p class="sub">Measuring…</p></div><p class="sub">The other cards here follow one fly in one session. This one is a real calibration of simulated answers: 600 neural readers from the Reading lab, with different amounts of practice and viewing distances, sat the same four-choice test. Difficulties and abilities are estimated in your browser by marginal maximum likelihood. All of it is simulated.</p></article>
+        <article class="card span12"><header><h3>Stored answers</h3><span class="sub">a saved statement file, measured the same way</span></header><label class="sub" for="stFile">Open a file from <strong>Save statements</strong> on the Session card, or a Learning Record Store export with one statement a line. It stays in this browser. <input type="file" id="stFile" accept=".jsonl,.ndjson,.json"></label><div id="stored" aria-live="polite"></div></article>
       </section>
 
       <h3 class="sec" id="d-curriculum">Dashboard 4 · Curriculum adaptation and sequence policy</h3>
       <section class="grid" id="d-curriculum-sec" data-dockable>
-        <article class="card span6"><header><h3>xLSTM memory analytics</h3><span class="sub">mLSTM state, 8 features</span></header><div class="two"><canvas class="chart sq" id="cCt" aria-label="Matrix memory C_t as a heat grid"></canvas><div style="display:flex;flex-direction:column;gap:8px"><canvas class="chart" id="cMt" aria-label="Stabiliser state m_t over time"></canvas><canvas class="chart" id="cNt" aria-label="Normaliser norm over time"></canvas></div></div><p class="sub">C_t = f_t C_{t−1} + i_t v_t k_tᵀ with the stabiliser m_t and normaliser n_t, run on keys from the fly's sensory stream and values from the task state. A toy cell, not the trained model; TFLA kernels apply once inference moves to WebGPU.</p></article>
-        <article class="card span6"><header><h3>Decision Transformer</h3><span class="sub">return-to-go and policy divergence</span></header><div class="kv"><span>Return-to-go target (dopamine)</span><b id="dRtg">0.58</b><span>Achieved (dopamine now)</span><b id="dAch">0.50</b><span>Difficulty level</span><b id="dLevel">1 of 6</b><span>Correct streak</span><b id="dStreak">0</b></div><canvas class="chart" id="cDiv" aria-label="Path divergence per answer with the reset threshold"></canvas><p class="sub">Divergence is the mean distance between the fly's actual path and the ghosted optimal path to the correct tile (shown dashed in the arena with paths on). Above 10 the curriculum resets a level.</p><ul class="events" id="events"></ul></article>
+        <article class="card span6"><header><h3>xLSTM memory analytics</h3><span class="sub" id="xlState">loading the trained memory</span></header><div class="two"><canvas class="chart sq" id="cCt" aria-label="Matrix memory C_t as a heat grid"></canvas><div style="display:flex;flex-direction:column;gap:8px"><canvas class="chart" id="cMt" aria-label="Stabiliser state m_t over time"></canvas><canvas class="chart" id="cNt" aria-label="Normaliser norm over time"></canvas></div></div><div class="kv"><span>Last first try</span><b id="xlLast">–</b><span>This session</span><b id="xlFit">–</b></div><p class="sub">C_t = f_t C_{t−1} + i_t v_t k_tᵀ, with the stabiliser m_t and normaliser n_t. In Walking, Flying and Touch it reads the fly’s first try at every word part and says beforehand how likely that try is to be right. It learned from 9,000 lessons given to flies that read with their own eye, and foresees their answers about as well as a plain count of right and wrong answers does. The memory rule starts above chance, so for that fly its first guesses run low.</p></article>
+        <article class="card span6"><header><h3>Decision Transformer</h3><span class="sub" id="dState">a trained model picks the level of every word</span></header><label class="sub" for="ddtAim">What the teacher aims for <select id="ddtAim"><option value="learning">Learning</option><option value="dopamine">Dopamine</option></select></label><div class="kv"><span>Return-to-go, latest</span><b id="dRtg">0</b><span>Dopamine this lesson, Σ(R − V)</span><b id="dAch">0</b><span>Difficulty level</span><b id="dLevel">1 of 6</b><span>Word of the lesson</span><b id="dTurn">1 of 96</b></div><canvas class="chart" id="cSize" aria-label="How likely the teacher was to pick each of the six levels for this word"></canvas><canvas class="chart" id="cDiv" aria-label="Path divergence per answer with the reset threshold"></canvas><p class="sub">The return-to-go is what the teacher is asked for: how much more the next few words should bring than a size picked at random. The teacher that aims for dopamine stays on the easiest level, and in <a href="https://github.com/jayrosen-design/fly-lingo/blob/main/tutor/README.md" target="_blank" rel="noopener">our test</a> its flies read worse.</p><p class="sub">Divergence is the mean distance between the fly's actual path and the ghosted optimal path to the correct tile (shown dashed in the arena with paths on). Above 10 the difficulty resets to level 1 for the rest of the word; then the teacher chooses again.</p><ul class="events" id="events"></ul></article>
       </section>
 
       <h3 class="sec" id="d-teacher">Dashboard 5 · Teacher navigation</h3>
@@ -872,7 +873,7 @@ pre.mermaid svg{max-width:none;height:auto}
         <figure><img loading="lazy" src="docs/screenshots/dashboards-1.png" alt="Session and kinematic dashboards"><figcaption><strong>1 · Kinematic and sensorimotor.</strong> Tarsal adhesion, contrast sampled from the screen texture where the head camera looks, joint torque, the microsaccadic gaze path, viewing distance against the 1 to 10 mm band and an acuity heatmap.</figcaption></figure>
         <figure><img loading="lazy" src="docs/screenshots/dashboards-3.png" alt="Psychometric dashboards"><figcaption><strong>3 · Psychometric.</strong> The Q-matrix, G-DINA posteriors, Half-Life Regression curves with a P(fail) alert, and a Wright map with θ ± SE against task difficulties and S-X² flags. These follow one fly and are stand-ins.</figcaption></figure>
         <figure><img loading="lazy" src="docs/screenshots/dashboards-3-calibrated.png" alt="Calibrated Wright map: 600 flies by ability on the left, 30 questions by difficulty with intervals on the right"><figcaption><strong>3 · Calibrated Wright map.</strong> 600 simulated readers sat the same 30 questions. Difficulties and abilities are estimated in the browser, with standard errors and misfit flags.</figcaption></figure>
-        <figure><img loading="lazy" src="docs/screenshots/dashboards-4.png" alt="Curriculum dashboards"><figcaption><strong>2 and 4 · Connectomic and curriculum.</strong> Class activity by neurotransmitter, Δw = η(R − V) per answer, STM versus LTM, a connectivity matrix with a dataset toggle; a toy mLSTM state and Decision Transformer divergence that resets difficulty.</figcaption></figure>
+        <figure><img loading="lazy" src="docs/screenshots/dashboards-4.png" alt="Curriculum dashboards"><figcaption><strong>2 and 4 · Connectomic and curriculum.</strong> Class activity by neurotransmitter, Δw = η(R − V) per answer, STM versus LTM, a connectivity matrix with a dataset toggle; a trained mLSTM that says how likely each answer is to be right, and a trained Decision Transformer that picks the level of every word.</figcaption></figure>
       </div>
 
       <h3 class="sec">Technical architecture</h3>
@@ -1100,20 +1101,23 @@ pre.mermaid svg{max-width:none;height:auto}
     ReaderN[&quot;Neural reader&lt;br/&gt;eye → Kenyon cells → outputs&lt;br/&gt;learns from reward&quot;]
     xAPI[&quot;xAPI statements&lt;br/&gt;every answer and foot contact, saved as a file&quot;]
     Rasch[&quot;Rasch · S-X²&lt;br/&gt;estimated from 600 simulated readers&quot;]
-    Review[&quot;Half-lives and P(fail) alerts&lt;br/&gt;tools/analyze-statements.mjs&quot;]
+    Tutor[&quot;Teacher and memory&lt;br/&gt;trained Decision Transformer and mLSTM&quot;]
+    Review[&quot;Stored answers&lt;br/&gt;difficulties, misfit flags, P(fail) alerts&quot;]
     BrainViz[&quot;Stylised CNS point cloud&lt;br/&gt;16 regions, act[]&quot;]
     Eye[&quot;Fly-eye mosaic&lt;br/&gt;750 ommatidia, 4.5°&quot;]
   end
   subgraph Planned[&quot;Planned per the TRD&quot;]
     MuJoCo[&quot;MuJoCo flybody for every experiment&lt;br/&gt;presses, flight, climbing&quot;]
     FlyGM[&quot;FlyGM connectome controller&lt;br/&gt;MaleCNS v1.0, PAM reward&quot;]
-    xLSTM[&quot;xLSTM + TFLA on WebGPU&quot;]
+    xLSTM[&quot;xLSTM memory on WebGPU with TFLA&quot;]
     DMZ[&quot;Science DMZ · DTN&quot;]
     LRS[&quot;Learning Record Store&quot;]
-    Eval[&quot;G-DINA · DDT, and the rest on stored data&quot;]
+    Eval[&quot;G-DINA, and the rest on stored data&quot;]
   end
   Eye --&gt; ReaderN
   ReaderN --&gt;|answers of 600 flies| Rasch
+  ReaderN --&gt;|10,000 lessons| Tutor
+  Tutor --&gt;|level of every word| UI
   Policy -. replaced by .-&gt; FlyGM
   ReaderN -. random wiring replaced by .-&gt; FlyGM
   FlyP -. replaced by .-&gt; MuJoCo
@@ -1123,7 +1127,6 @@ pre.mermaid svg{max-width:none;height:auto}
   Eye -. rendered from .-&gt; MuJoCo
   UI --&gt; xAPI -. sent through .-&gt; DMZ --&gt; LRS --&gt; Eval
   xAPI --&gt;|saved file| Review
-  Eval -. difficulty .-&gt; UI
   FlyGM --&gt; xLSTM
 </pre></article></div>
       <p class="sub" id="archNote">Diagrams render with Mermaid when the library loads; otherwise the source is shown.</p>
@@ -1242,7 +1245,7 @@ pre.mermaid svg{max-width:none;height:auto}
       <h3 class="sec">From this app to the full EDLS</h3>
       <section class="two">
         <article class="card"><h3>In the browser today</h3><p>Procedural body and behaviour, a physics body for Walking, a memory-weighted policy, a stylised brain, the fly-eye mosaic, the curriculum, and the four dashboards running on live telemetry from the scene.</p></article>
-        <article class="card"><h3>Planned per the requirement document</h3><p>The MuJoCo <em>flybody</em> model for every experiment, with presses, flight and climbing (Walking has it now); the Fly-connectomic Graph Model on the MaleCNS v1.0 connectome (166,691 neurons, more than 125 million synapses) as the controller; xLSTM with Tiled Flash Linear Attention on WebGPU; xAPI telemetry through a Science DMZ into a Learning Record Store.</p></article>
+        <article class="card"><h3>Planned per the requirement document</h3><p>The MuJoCo <em>flybody</em> model for every experiment, with presses, flight and climbing (Walking has it now); the Fly-connectomic Graph Model on the MaleCNS v1.0 connectome (166,691 neurons, more than 125 million synapses) as the controller; the xLSTM memory on WebGPU with Tiled Flash Linear Attention (a small one runs in plain JavaScript now); xAPI telemetry through a Science DMZ into a Learning Record Store.</p></article>
       </section>
 
       <h3 class="sec">Research library</h3>
@@ -1321,6 +1324,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { StatementLog, answered, contacted, uuid } from './telemetry/xapi.js';
 import { WORDS, DISTRACTORS } from './curriculum/words.js';
+import { PRINT } from './reader/stimuli.js';
+import { Teacher, TURNS, unpack } from './tutor/tutor.js';
+import { Memory } from './tutor/memory.js';
 import { PWORDS } from './curriculum/phonics.js';
 import { STORY_STYLE, STORIES } from './curriculum/stories.js';
 import { GREEK } from './curriculum/greek.js';
@@ -1387,8 +1393,8 @@ function worldToPx(v) {
 }
 
 // ---------- Telemetry store (read by the dashboards) ----------
-const tele = { clock: 0, asked: 0, samples: [], last: 0, trials: [], events: [], ddt: { level: 1, streak: 0, resets: 0, rtg: 0.58 }, contrastLook: 0.3,
-  xl: { d: 8, C: new Float32Array(64), n: new Float32Array(8), m: 0, mHist: [], nHist: [] } };
+const tele = { clock: 0, asked: 0, samples: [], last: 0, trials: [], events: [], ddt: { level: 1, resets: 0, rtg: 0, paid: 0, history: [], first: [], fly: 'memory rule', chances: null, teacher: null, aim: 'learning', failed: false }, contrastLook: 0.3,
+  xl: { memory: null, failed: false, mHist: [], nHist: [], calls: [] } };
 const TDT = () => performance.now() / 1000;
 // every answer, from every experiment, passes through here: to the dashboards, and out as an xAPI statement (telemetry/xapi.js)
 const session = { registration: uuid(), fly: 'Fly_01' }, statements = new StatementLog();
@@ -1409,20 +1415,52 @@ const game = {
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const cur = () => WORDS[game.wordIdx];
 function memoryOf(part) { if (!game.memory.has(part)) game.memory.set(part, 0.2); return game.memory.get(part); }
+// The neural reader from the Reading lab (reader/) can choose the tile in place of the memory rule in Experiments 1 to 3. It gets the
+// tiles' pixels and the meaning to look for, never which tile is right, and learns from the reward alone.
+let lab = null, eyeLearner = false, eyeAnswer = null;
+const loadLab = () => import('./reader/lab.js').then(m => (lab = m));
+const usesEye = () => eyeLearner && lab && experiment <= 3;
 function buildTiles() {
   const w = cur();
-  const labels = w.parts.slice(game.placed).slice(0, 4);
-  // Decision Transformer difficulty: higher levels draw distractors of the same kind as the needed part
-  const needKind = KINDS[game.placed]; const lvl = tele.ddt.level;
+  const labels = usesEye() ? [w.parts[game.placed]] : w.parts.slice(game.placed).slice(0, 4);
+  // Difficulty. For a fly that reads with its own eye the level is the print size, and every wrong tile is of the needed kind, as in the
+  // lessons the teacher model was trained on. The memory rule cannot see print, so its print stays large and higher levels bring closer wrong tiles.
+  const needKind = KINDS[game.placed]; const lvl = usesEye() ? 6 : tele.ddt.level;
   const same = shuffle(DISTRACTORS.filter(d => !w.parts.includes(d) && kindOf(d) === needKind));
   const other = shuffle(DISTRACTORS.filter(d => !w.parts.includes(d) && kindOf(d) !== needKind));
   const pool = lvl >= 5 ? [...other, ...same] : lvl >= 3 ? [...other.slice(0, 1), ...same.slice(0, 2), ...other.slice(1)].reverse() : [...same, ...other];
   while (labels.length < 4) labels.push(pool.pop());
   shuffle(labels);
   game.tiles = labels.map((label, i) => ({ label, rect: layout().tiles[i], correct: label === w.parts[game.placed] })); game.flash = null;
+  if (usesEye()) lab.expect(labels, PRINT[tele.ddt.level - 1]);
 }
-function nextWord() { game.wordIdx = (game.wordIdx + 1) % WORDS.length; game.placed = 0; game.lesson++; buildTiles(); }
+function nextWord() { // a lesson for the teacher is 96 words, and always starts at the first one
+  const d = tele.ddt, fly = usesEye() ? lab.pupil.fly : 'memory rule'; if (d.fly !== fly) { tele.xl.memory?.restart(); restartTeacher(); d.fly = fly; } // both models follow one fly at a time
+  if (d.history.length >= TURNS) restartTeacher(); game.wordIdx = d.history.length % WORDS.length;
+  game.placed = 0; game.lesson++; d.first = []; teachNext(); buildTiles();
+}
 buildTiles();
+
+// ---------- The teacher: a trained Decoupled Decision Transformer picks the level of every new word in Experiments 1 to 3 ----------
+const FOCUS = 2; // how strictly the level follows the model; set on validation flies (tutor/README.md)
+function restartTeacher() { const d = tele.ddt; d.history = []; d.paid = 0; d.teacher?.restart(); }
+async function hireTeacher() {
+  const d = tele.ddt, aim = d.aim; d.failed = false;
+  try { const model = unpack(await (await fetch(`tutor/${aim}.json`)).json()); if (aim !== d.aim) return; d.teacher = new Teacher(model); d.history.forEach(h => d.teacher.record(h.word, h.level, h.right)); teachNext(); } catch { Object.assign(d, { teacher: null, chances: null, failed: true, level: 1 }); }
+}
+function teachNext() {
+  const d = tele.ddt; if (!d.teacher || d.teacher.full) return;
+  const { wanted } = d.teacher.model, t = d.history.length; d.rtg = wanted['0.9'][t]; // ask for as much as the best tenth of the choices it was trained on
+  const { level, chances } = d.teacher.choose(game.wordIdx, d.rtg, wanted['0.5'][t], Math.random, FOCUS); d.level = level + 1; d.chances = chances;
+}
+
+// the trained mLSTM says how likely each first try is to be right, before it learns how it went
+fetch('tutor/memory.json').then(r => r.json()).then(m => { tele.xl.memory = new Memory(unpack(m)); }).catch(() => { tele.xl.failed = true; });
+function foresee({ needed, correct }, level) {
+  const X = tele.xl, M = X.memory; if (!M) return;
+  const p = M.expect(needed, level); M.record(needed, level, correct); X.calls.push({ p, right: +correct, needed, level });
+  X.mHist.push(Math.max(...M.m)); X.nHist.push(Math.hypot(...M.n)); [X.calls, X.mHist, X.nHist].forEach(h => { if (h.length > 300) h.shift(); });
+}
 
 // ---------- Landing heatmap (content coordinates, one per experiment) ----------
 const heat = {};
@@ -1483,7 +1521,7 @@ function drawScreen(now) {
     sc.fillStyle = C.darkBlue; rrect(x0, y0, x1 - x0, y1 - y0, 10); sc.fill();
     if (game.flash && game.flash.i === i && now - game.flash.t < 700) { sc.strokeStyle = game.flash.ok ? C.gator : C.bottlebrush; sc.lineWidth = 8; sc.stroke(); }
     sc.fillStyle = '#fff'; sc.textAlign = 'center';
-    sc.font = `700 ${t.label.length > 5 ? 34 : 44}px ${DISPLAY}`;
+    sc.font = `700 ${PRINT[usesEye() ? tele.ddt.level - 1 : 0] * (t.label.length > 5 ? 34 / 44 : 1)}px ${DISPLAY}`;
     sc.fillText(t.label, (x0 + x1) / 2, (y0 + y1) / 2);
   });
   // feedback and bottom button (grid layout only; the list scrolls past them)
@@ -1949,11 +1987,6 @@ const PHASE_TEXT = { look: 'Looking at the screen', walk: 'Walking to a tile', t
   r_read: 'Hovering and reading aloud', r_think: 'Thinking about the question', r_fly: 'Flying to the button', r_tap: 'Tapping the screen', r_feedback: 'Checking the answer', r_browse: 'Browsing the library',
   p_look: 'Reading the word', p_listen: 'Listening to the app', p_walk: 'Settling on the mic', p_tap: 'Pressing the mic', p_buzz: 'Holding the mic and singing with one wing', p_react: 'Hearing the score', p_celebrate: 'Word said right', p_back: 'Settling on the mic',
   t_read: 'Reading the screen', t_fly: 'Flying', t_walk: 'Walking', t_arm: 'Steering the cursor with a foreleg', t_press: 'Clicking', t_dip: 'Pressing a key', t_done: 'All students graded', s_celebrate: 'Word spelled', a_watch: 'Watching the nine sessions' };
-// The neural reader from the Reading lab (reader/) can choose the tile in place of the memory rule in Experiments 1 to 3. It gets the
-// tiles' pixels and the meaning to look for, never which tile is right, and learns from the reward alone.
-let lab = null, eyeLearner = false, eyeAnswer = null;
-const loadLab = () => import('./reader/lab.js').then(m => (lab = m));
-const usesEye = () => eyeLearner && lab && experiment <= 3;
 // The physics body (Experiment 1): body/worker.js steps the flybody model; here its walk is drawn on the app's fly.
 const PHYS_K = 1.2; // app units per mm of the model, which matches the two leg spans
 const phys = { on: false, failed: false, worker: null, now: null, busy: true, owed: 0, base: null, drive: { stride: 0, turn: 0, hz: 8 } };
@@ -1965,6 +1998,8 @@ function syncBody() {
   $('kTorTitle').textContent = ready ? 'Leg joint torque' : 'Joint torque proxy'; $('kTorUnit').textContent = ready ? 'nN·m' : '59 channel norm'; $('kTorSub').textContent = ready ? 'summed over the 42 leg joints' : 'summed foot speed across six legs, scaled';
   $('kTorNote').textContent = ready ? 'From MuJoCo: what the motors apply. Between walks the model stands still, so presses are not included.' : 'Stand-in for the 59-dimensional action vector. For torques from physics, set Body to physics in Walking.';
 }
+$('ddtAim').addEventListener('change', e => { tele.ddt.aim = e.target.value; hireTeacher(); });
+hireTeacher();
 $('bodyBtn').addEventListener('click', () => {
   phys.on = !phys.on; phys.failed = false; phys.base = null; plantFeet();
   if (phys.on && !phys.worker) { phys.worker = new Worker('./body/worker.js', { type: 'module' }); phys.worker.onmessage = e => { const first = !phys.now; phys.now = e.data; phys.busy = false; if (first) syncBody(); }; phys.worker.onerror = () => { phys.worker.terminate(); Object.assign(phys, { on: false, failed: true, worker: null, now: null, busy: true }); plantFeet(); syncBody(); }; }
@@ -1988,7 +2023,7 @@ function syncLearner() { const b = $('learnerBtn'); b.hidden = experiment > 3; b
 $('learnerBtn').addEventListener('click', () => { eyeLearner = !eyeLearner; eyeAnswer = null; if (eyeLearner && !lab) loadLab().then(syncLearner, () => { eyeLearner = false; syncLearner(); $('learnerBtn').textContent = 'Learner: memory rule · its eye did not load'; }); syncLearner(); });
 function chooseTile() {
   const needed = cur().parts[game.placed];
-  if (usesEye()) { eyeAnswer = lab.answer(needed, game.tiles.map(t => t.label)); return eyeAnswer.pick; }
+  if (usesEye()) { eyeAnswer = lab.answer(needed, game.tiles.map(t => t.label), PRINT[tele.ddt.level - 1]); return eyeAnswer.pick; }
   const pCorrect = 0.35 + 0.6 * memoryOf(needed);
   const correctIdx = game.tiles.findIndex(t => t.correct);
   if (Math.random() < pCorrect) return correctIdx;
@@ -2012,11 +2047,10 @@ function pathDivergence() {
   return n ? sum / n : 0;
 }
 function ddtUpdate(trial) {
-  const d = tele.ddt;
-  if (trial.divergence > 10) { d.level = Math.max(1, d.level - 1); d.resets++; d.streak = 0; tele.events.unshift({ t: trial.t, kind: 'reset', text: `Curriculum reset: path divergence ${trial.divergence.toFixed(1)} exceeded 10, difficulty back to level ${d.level}` }); }
-  else if (trial.correct) { d.streak++; if (d.streak >= 3 && d.level < 6) { d.level++; d.streak = 0; tele.events.unshift({ t: trial.t, kind: 'up', text: `Three correct in a row, difficulty raised to level ${d.level}` }); } }
-  else d.streak = 0;
-  d.rtg = 0.5 + 0.08 * d.level;
+  const d = tele.ddt; if (d.first[trial.pos] === undefined) { d.first[trial.pos] = +trial.correct; foresee(trial, d.level - 1); } // the models see the first try at each part
+  d.paid += trial.R - trial.V;
+  if (trial.divergence > 10) { d.level = 1; d.resets++; tele.events.unshift({ t: trial.t, kind: 'reset', text: `Curriculum reset: path divergence ${trial.divergence.toFixed(1)} exceeded 10. Back to level 1 for the rest of the word` }); } // the teacher keeps what it knows of the fly
+  if (trial.correct && trial.pos === 2) { const h = { word: game.wordIdx, level: d.level - 1, right: d.first }; d.history.push(h); d.teacher?.record(h.word, h.level, h.right); } // the word is finished
   if (tele.events.length > 30) tele.events.pop();
 }
 function pickTarget() {
@@ -2093,6 +2127,7 @@ function stepAgent(dt, now) {
   const st = flyState; const s = phone.scale.x;
   switch (agent.phase) {
     case 'look': {
+      if (usesEye()) lab.ready();
       st.headYaw = Math.sin(agent.t * 9) * 0.22;
       pulse(0, 0.9); pulse(1, 0.9); pulse(2, 0.5);
       if (experiment === 3 && game.scrollY > 0) { game.scrollY = Math.max(0, game.scrollY - dt * 900); redrawScreen(now); }
@@ -6328,7 +6363,7 @@ let speed = 1, playing = true;
 document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { speed = Number(b.dataset.speed); document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
 $('playBtn').addEventListener('click', () => { playing = !playing; $('playBtn').textContent = playing ? 'Pause' : 'Play'; $('playBtn').setAttribute('aria-pressed', String(playing)); });
 $('resetBtn').addEventListener('click', () => {
-  if (lab) lab.reset(); game.memory.clear(); game.taps = 0; game.correct = 0; game.wordsBuilt = 0; game.dopamine = 0.5; game.placed = 0; game.wordIdx = 0; game.lesson = 1;
+  if (lab) lab.reset(); restartTeacher(); tele.xl.memory?.restart(); tele.xl.calls = []; tele.xl.mHist = []; tele.xl.nHist = []; tele.ddt.first = []; game.memory.clear(); game.taps = 0; game.correct = 0; game.wordsBuilt = 0; game.dopamine = 0.5; game.placed = 0; game.wordIdx = 0; game.lesson = 1;
   for (const e of [1, 2, 3, 4, 5, 6]) heat[e].getContext('2d').clearRect(0, 0, heat[e].width, heat[e].height);
   teacherReset(); adminReset(); classroomReset(); phon.mem.clear(); phon.conf.clear(); phon.history = []; phon.log = []; phon.idx = PWORDS.length - 1; phon.lesson = 1; nextPhonicsWord(); phon.lesson = 1; Object.keys(phon.stats).forEach(k => { phon.stats[k] = 0; }); reading.vocab.clear(); reading.pageLog = []; reading.checkLog = []; reading.log = []; reading.storyLog = []; reading.si = 0; reading.pi = 0; reading.answered = -1; reading.mode = 'library'; reading.opening = true; Object.keys(reading.stats).forEach(k => { reading.stats[k] = 0; }); gq.history = []; gq.log = []; gq.mem.clear(); Object.keys(gq.stats).forEach(k => { gq.stats[k] = 0; }); gq.qi = -1; gq.round = 1; gq.inRound = [0, 0]; gq.q = null; pb.pageLog = []; pb.turnLog = []; pb.log = []; pb.vocab.clear(); pb.reads = 0; Object.keys(pb.stats).forEach(k => { pb.stats[k] = 0; }); pb.spread = 0; scr.wins = [0, 0]; scr.moves = []; scr.log = []; scr.learned = [0, 0]; scr.vocab = [new Set(), new Set()]; scr.over = true; ar.history = []; ar.log = []; Object.keys(ar.stats).forEach(k => { ar.stats[k] = 0; }); if (ar.word) ar.wi--; ar.word = null; vr.history = []; vr.log = []; vr.lesson = 1; Object.keys(vr.stats).forEach(k => { vr.stats[k] = 0; }); wr.mem.clear(); wr.history = []; wr.log = []; wr.qi = 0; wr.lesson = 1; wr.skill = 0.35; Object.keys(wr.stats).forEach(k => { wr.stats[k] = 0; });
   Object.values(trajGroups).forEach(g => { while (g.children.length) { const c = g.children[0]; g.remove(c); c.geometry.dispose(); } });
@@ -6372,20 +6407,7 @@ function sampleTelemetry(now) {
   tele.samples.push(smp); if (tele.samples.length > 900) tele.samples.shift();
   { let b = brainAcc.get(experiment); if (!b) brainAcc.set(experiment, b = { s: new Float64Array(GROUPS.length), n: 0 }); GROUPS.forEach((g, i) => { b.s[i] += Math.max(...g.ids.map(k => act[k])); }); b.n++; }
   if (now - partAt > 2000 && game.memory.size) { partAt = now; partHist.push({ t: now / 1000, m: Object.fromEntries(game.memory) }); if (partHist.length > 400) partHist.shift(); }
-  xlstmStep(smp);
 }
-// A toy mLSTM cell driven by the fly's sensory stream: the exact stabilised update from the specification, on 8 features.
-function xlstmStep(s) {
-  const X = tele.xl, d = X.d;
-  const k = new Float32Array([s.contrast, s.gaze ? s.gaze[0] / SW : 0.5, s.gaze ? s.gaze[1] / SH : 0.5, Math.min(1, s.dist / 20), (s.headYaw + 0.3) / 0.6, s.dopa, s.contacts / 6, Math.min(1, s.torque / (s.model ? 600 : 30))]);
-  const need = game.placed; const v = new Float32Array(d); v[need] = 1; v[3] = memoryOf(cur().parts[Math.min(need, 2)]); v[4] = s.airborne ? 1 : 0; v[5] = s.phase === 'tap' || s.phase === 'land' ? 1 : 0; v[6] = s.contrast; v[7] = s.dopa;
-  const iT = 2.5 * (s.dopa - 0.5) + 1.5 * s.contrast, fT = 1.6 + 0.8 * (1 - s.contrast);   // pre-activations
-  const logF = -Math.log(1 + Math.exp(-fT)), logI = iT;                                  // log sigmoid(f), exponential input gate
-  const m = Math.max(logF + X.m, logI); const fS = Math.exp(logF + X.m - m), iS = Math.exp(logI - m); X.m = m;
-  for (let a = 0; a < d; a++) { X.n[a] = fS * X.n[a] + iS * k[a]; for (let b = 0; b < d; b++) X.C[a * d + b] = fS * X.C[a * d + b] + iS * v[a] * k[b]; }
-  X.mHist.push(m); X.nHist.push(Math.hypot(...X.n)); if (X.mHist.length > 300) { X.mHist.shift(); X.nHist.shift(); }
-}
-
 // ---------- Main loop ----------
 let last = performance.now(), hudAcc = 0, flashRedraw = 0;
 cur().parts.forEach(memoryOf);
@@ -6602,6 +6624,7 @@ const REG_SHORT = ['OL-L', 'OL-R', 'CB', 'MB-L', 'MB-R', 'CX', 'AL-L', 'AL-R', '
 const baseMatrix = (() => { const M = new Float32Array(256); let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 256; i++) M[i] = rnd() * 0.08; FIBRES.forEach(([a, b]) => { M[a * 16 + b] += 0.6; M[b * 16 + a] += 0.35; }); [[0, 1], [3, 4], [6, 7], [8, 9], [3, 8], [4, 9], [6, 10], [7, 10]].forEach(([a, b]) => { M[a * 16 + b] += 0.25; M[b * 16 + a] += 0.25; }); for (let i = 0; i < 16; i++) M[i * 16 + i] = 0.5; return M; })();
 const acuityHeat = document.createElement('canvas'); acuityHeat.width = 78; acuityHeat.height = 169; let acuityCount = 0;
 const gazeTrail = [];
+$('stFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('stored').textContent = 'Measuring…'; try { const { report } = await import('./telemetry/stored.js'); $('stored').innerHTML = report(await f.text(), Number(hlrThr.value)); } catch { $('stored').textContent = 'This file could not be read.'; } });
 $('xaSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([statements.toJSONL()], { type: 'application/x-ndjson' })); a.download = 'fruit-fly-lingo-statements.jsonl'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
 const hlrThr = document.getElementById('hlrThr');
 hlrThr.addEventListener('input', () => { document.getElementById('hlrThrVal').textContent = Number(hlrThr.value).toFixed(2); });
@@ -6704,10 +6727,15 @@ function drawDashboards(now, force) {
         parea(ctx, Sd.map(s => [X(s.t), Y(s.dopa)]), Sd.map(s => [X(s.t), Y(0)]), 'rgba(0,33,165,0.08)'); pline(ctx, Sd.map(s => [X(s.t), Y(s.dopa)]), CH.blue, 2.2);
         tipNear(o, Sd.filter((_, i) => i % 3 === 0).map(s => ({ x: X(s.t), y: 0, t: `dopamine ${s.dopa.toFixed(2)} · ${(t1 - s.t).toFixed(1)} s ago` })), true); } } }
   // ---- dashboard 4 ----
-  heatGrid('cCt', Array.from(tele.xl.C), 8);
+  { const X = tele.xl, M = X.memory, said = X.calls, l = said[said.length - 1];
+    if (M) { const { heads: H, key: d } = M.model, side = Math.sqrt(H); heatGrid('cCt', Array.from({ length: H * d * d }, (_, i) => { const y = Math.floor(i / (side * d)), x = i % (side * d); return M.C[((Math.floor(y / d) * side + Math.floor(x / d)) * d + y % d) * d + x % d]; }), side * d); } // the heads side by side
+    $t('xlState', X.failed ? 'the trained memory did not load' : M ? `trained mLSTM, ${M.model.heads} heads of ${M.model.key} × ${M.model.key}` : 'loading the trained memory');
+    $t('xlLast', l ? `${l.needed}: ${Math.round(l.p * 100)}% likely, ${l.right ? 'right' : 'wrong'}` : '–'); $t('xlFit', said.length ? `${Math.round(100 * said.reduce((s, c) => s + c.p, 0) / said.length)}% expected, ${Math.round(100 * said.reduce((s, c) => s + c.right, 0) / said.length)}% right` : '–'); }
   { const mk = (id, hist, name, ymax) => { const o = chart(id); if (!o.w) return; const { ctx, w, h } = o; const pad = { l: 34, r: 8, t: 8, b: 18 }; frameAxes(o, pad); if (hist.length < 2) return; let mn = Math.min(...hist), mx = Math.max(...hist); if (!(mx > mn)) mx = mn + 1; const X = i => pad.l + (w - pad.l - pad.r) * i / (hist.length - 1), Y = v => pad.t + (h - pad.t - pad.b) * (1 - (v - mn) / (mx - mn)); ctx.strokeStyle = CH.blue; ctx.lineWidth = 2; ctx.beginPath(); hist.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.stroke(); label(o, pad.l - 4, Y(mx), fmt(mx), 'right'); label(o, pad.l - 4, Y(mn), fmt(mn), 'right'); label(o, pad.l, h - 6, name, 'left', CH.ink); };
     mk('cMt', tele.xl.mHist, 'stabiliser m_t'); mk('cNt', tele.xl.nHist, 'normaliser |n_t|'); }
-  $t('dRtg', tele.ddt.rtg.toFixed(2)); $t('dAch', game.dopamine.toFixed(2)); $t('dLevel', `${tele.ddt.level} of 6`); $t('dStreak', tele.ddt.streak);
+  { const d = tele.ddt; $t('dRtg', d.teacher ? (d.rtg * d.teacher.model.unit * (d.aim === 'learning' ? 100 : 1)).toFixed(2) + (d.aim === 'learning' ? ' points' : '') : '–'); $t('dAch', d.paid.toFixed(1)); $t('dLevel', `${d.level} of 6`); $t('dTurn', `${Math.min(TURNS, d.history.length + 1)} of ${TURNS}`); $t('dState', d.failed ? 'the teacher model did not load, so the level stays at 1' : d.teacher ? 'a trained model picks the level of every word' : 'loading the teacher model');
+    barChart('cSize', (d.chances || []).map((v, l) => ({ v, color: l === d.level - 1 ? CH.blue : '#a9b6e3', label: `level ${l + 1}${usesEye() ? `, print ${PRINT[l]} px` : ''}: ${Math.round(v * 100)}%` })), { ymax: 1, positive: true, empty: 'The chance of each level appears once the teacher has loaded' });
+    if (d.chances) { const o = chart('cSize'), bw = (o.w - 52) / 6; d.chances.forEach((_, l) => label(o, 44 + (l + 0.5) * bw, o.h - 6, o.w > 380 ? `level ${l + 1}` : String(l + 1), 'center')); } }
   barChart('cDiv', T.filter(x => x.exp !== 3).slice(-30).map(x => ({ v: x.divergence, color: x.divergence > 10 ? CH.red : CH.blue, label: `${x.needed}: divergence ${x.divergence.toFixed(1)}${x.divergence > 10 ? ' · reset' : ''}` })), { ymax: 14, threshold: 10, positive: true, empty: 'Divergence appears after the first walked or flown answers' });
   document.getElementById('events').innerHTML = tele.events.slice(0, 12).map(e => `<li><time>${Math.round(TDT() - e.t)} s ago</time><span>${e.text}</span></li>`).join('') || '<li class="sub">No curriculum events yet</li>';
   // ---- dashboard 5: teacher navigation ----

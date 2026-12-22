@@ -44,6 +44,7 @@ npm test                                         # unit tests, then the page its
 
   Also `--fps`, `--warmup` (seconds simulated first), `--cam follow|phone|back`, `--seed` and `--size 1280x720`.
 - **`node reader-experiment.mjs`** repeats the Reading lab's experiment and writes `reader/results.json` (about 13 minutes on four cores). `make-cohort.mjs` makes the 600 readers behind the calibrated Wright map, `results-table.mjs` rewrites the tables in the methods note, and `exposure-check.mjs` is the follow-up on random rewards.
+- **`node teacher.mjs`** checks in the page that every level comes from the trained teacher and reaches the phone. `tutor-data.mjs`, `train-tutor.py`, `train-memory.py` and `tutor-experiment.mjs` make the lessons, train the two models and test them (about an hour and a half on four cores; the commands are in [`tutor/README.md`](tutor/README.md)).
 - **`node xapi-volume.mjs 1 2 3`** measures how many xAPI statements a minute of each experiment makes, and **`node analyze-statements.mjs file.jsonl`** reads a saved file of them.
 
 ## Trailer
@@ -193,11 +194,11 @@ Everything is computed from the live session, except the calibrated Wright map. 
 1. **Kinematic and sensorimotor.** Tarsal adhesion (a stand-in of about 12 µN for each pad in contact; on the [physics body](#physics-body), 9.85 µN for each foot that touches while the gait has its grip switched on), ommatidial contrast sampled from the real screen texture where the head camera's axis meets the glass, joint torque (a proxy from foot speeds; in nN·m from the simulated motors on the physics body), the microsaccadic gaze path drawn on a miniature screen, and viewing distance against the 1 to 10 mm acuity band with an acuity heatmap of where the fly looked while inside it.
 2. **Connectomic and neurophysiological.** Live afferent, intrinsic and efferent activity as a directed graph coloured by neurotransmitter class; the PAM rule Δw = η(R − V) per answer, which is now the rule the fly's memory actually uses; short-term versus long-term memory traces; a region-to-region connectivity matrix with a MaleCNS v1.0 / FlyWire FAFB toggle (the FAFB view greys out the nerve-cord rows the dataset lacks); a table of which region groups each experiment drives, from the session's mean activity; and a motivation trace of dopamine against every right and wrong answer.
 3. **Psychometric and cognitive diagnosis.** The Q-matrix from the specification, G-DINA attribute posteriors from session proxies, Half-Life Regression forgetting curves per word part with a configurable P(fail) alert, memory curves for every word part over the session, and a Wright map with the fly's ability θ and its standard error against task difficulties, plus an S-X² misfit flag at 1.5. Those cards follow one fly, so they are stand-ins and say so. In the specification's Q-matrix every task needs both α1 and α4, so no pattern of answers could tell those two apart, whatever the model. The **calibrated Wright map** below them ([picture](docs/screenshots/dashboards-3-calibrated.png)) is a real estimate: 600 simulated readers from the Reading lab sat the same 30 questions, and the browser estimates every question's difficulty and every fly's ability, with standard errors, by marginal maximum likelihood. It compares the plain Rasch model with one that allows for guessing among four choices and flags questions whose S-X² is 1.5 or more per degree of freedom.
-4. **Curriculum adaptation.** A toy mLSTM cell running the specification's stabilised update on keys from the fly's sensory stream (C_t heat grid, m_t and n_t traces), and the Decision Transformer panel: return-to-go target, difficulty level, and path divergence between the fly's actual path and a ghosted optimal path to the correct tile, which resets the curriculum a level when it exceeds 10. Difficulty changes the distractors: from level 3 they share the needed part's kind.
+4. **Curriculum adaptation.** Two small [trained models](tutor/README.md) in Walking, Flying and Touch. A Decision Transformer picks the level of every word, 1 to 6, from the fly's earlier answers. For the fly that reads with its own eye the level is the print size on the phone, from 44 px to 12. The memory rule cannot see print, so there a higher level brings wrong tiles that are closer to the right one, as before. Tested on 160 new simulated flies, the teacher does as well as the best simple rule we found. The version trained to raise dopamine shows the largest print for every word and leaves its flies 8 points worse at reading. An mLSTM with the specification's stabilised update reads every first try and says beforehand how likely it is to be right (C_t heat grid, m_t and n_t traces). When the fly's path strays more than 10 units from the straight line to the right tile, the level drops to 1 for the rest of the word.
 
 ### Telemetry
 
-Every right or wrong answer becomes an xAPI statement (IEEE 9274.1.1): the student's, the 24 classroom flies' and the maze's caterpillars'. So does every foot that lands on the phone in Walking, Flying and Touch. Statements name the insect, the question, the skill it practises, the answer expected and the one given, the reward R, its expectation V and the change in memory, and say that the learner is simulated. Durations count simulated seconds, so a pause adds nothing. They stay in the browser. **Save statements** on the Session card writes the latest 20,000 (the oldest foot contacts go first when it is full, so answers are kept) to a file, one per line, which is also the form a Learning Record Store takes in; none is connected. The unit tests check the statements against a published xAPI validator.
+Every right or wrong answer becomes an xAPI statement (IEEE 9274.1.1): the student's, the 24 classroom flies' and the maze's caterpillars'. So does every foot that lands on the phone in Walking, Flying and Touch. Statements name the insect, the question, the skill it practises, the answer expected and the one given, the reward R, its expectation V and the change in memory, and say that the learner is simulated. Durations count simulated seconds, so a pause adds nothing. They stay in the browser. **Save statements** on the Session card writes the latest 20,000 (the oldest foot contacts go first when it is full, so answers are kept) to a file, one per line, which is also the form a Learning Record Store takes in; none is connected. The **Stored answers** card on the Psychometric dashboard opens such a file and measures it: difficulties, misfit flags and reviews due. It refuses records that are not marked as simulated. The unit tests check the statements against a published xAPI validator.
 
 Measured at normal speed, over three simulated minutes each:
 
@@ -805,20 +806,23 @@ flowchart LR
     ReaderN["Neural reader<br/>eye → Kenyon cells → outputs<br/>learns from reward"]
     xAPI["xAPI statements<br/>every answer and foot contact, saved as a file"]
     Rasch["Rasch · S-X²<br/>estimated from 600 simulated readers"]
-    Review["Half-lives and P(fail) alerts<br/>tools/analyze-statements.mjs"]
+    Tutor["Teacher and memory<br/>trained Decision Transformer and mLSTM"]
+    Review["Stored answers<br/>difficulties, misfit flags, P(fail) alerts"]
     BrainViz["Stylised CNS point cloud<br/>16 regions, act[]"]
     Eye["Fly-eye mosaic<br/>750 ommatidia, 4.5°"]
   end
   subgraph Planned["Planned per the TRD"]
     MuJoCo["MuJoCo flybody for every experiment<br/>presses, flight, climbing"]
     FlyGM["FlyGM connectome controller<br/>MaleCNS v1.0, PAM reward"]
-    xLSTM["xLSTM + TFLA on WebGPU"]
+    xLSTM["xLSTM memory on WebGPU with TFLA"]
     DMZ["Science DMZ · DTN"]
     LRS["Learning Record Store"]
-    Eval["G-DINA · DDT, and the rest on stored data"]
+    Eval["G-DINA, and the rest on stored data"]
   end
   Eye --> ReaderN
   ReaderN -->|answers of 600 flies| Rasch
+  ReaderN -->|10,000 lessons| Tutor
+  Tutor -->|level of every word| UI
   Policy -. replaced by .-> FlyGM
   ReaderN -. random wiring replaced by .-> FlyGM
   FlyP -. replaced by .-> MuJoCo
@@ -828,7 +832,6 @@ flowchart LR
   Eye -. rendered from .-> MuJoCo
   UI --> xAPI -. sent through .-> DMZ --> LRS --> Eval
   xAPI -->|saved file| Review
-  Eval -. difficulty .-> UI
   FlyGM --> xLSTM
 ```
 
@@ -842,6 +845,7 @@ Styling uses a University of Florida palette: core blue for actions, dark blue f
 index.html            the app: five views, three.js scene, agent, brain, dashboards, about
 curriculum/           what the flies learn: word parts, phonics words, stories, Greek roots, trivia, Scrabble words
 reader/               the neural reader (reader.js), the Reading lab page, its results and methods note
+tutor/                the trained teacher and memory, their weights, results and methods note
 telemetry/            xAPI statements, item response estimation, the calibrated Wright map
 body/                 the physics body: flybody without its meshes, the gait, its measurements
 lib/                  three.js, Mermaid and MuJoCo, with their licences

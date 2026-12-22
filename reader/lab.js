@@ -13,6 +13,11 @@ const image = (label, size = PRINT[0]) => { const k = `${size}|${label}`; let im
 export const pupil = { fly: null, seed: 0, settings: { distance: DEFAULTS.distance, sweep: DEFAULTS.sweep, kcs: DEFAULTS.kcs, dopamine: true }, answers: 0, history: [] };
 export function hatch() { const s = pupil.settings; pupil.seed++; pupil.fly = new Reader({ distance: s.distance, sweep: s.sweep, kcs: s.kcs }, pupil.seed); pupil.order = rng(pupil.seed * 31 + 7); pupil.answers = 0; pupil.history = []; }
 hatch();
+// The eye's view of a new tile takes about a tenth of a second to work out. `expect` names the tiles of the coming question and each `ready`
+// call prepares one, so that the page does not stop when the fly decides.
+let coming = [];
+export function expect(labels, size) { coming = labels.map(l => [l, size]); }
+export function ready() { if (coming.length) pupil.fly.eye.sample(image(...coming.pop()), 0, 0); }
 // one answer: `labels` are the tiles on offer, `size` their print; the caller may delay the reward, as the walking fly does
 export function answer(goal, labels, size) { const { pick, values, codes } = pupil.fly.choose(goal, labels.map(l => image(l, size))); return { fly: pupil.fly, goal, labels, pick, values, code: codes[pick], codes }; }
 export function reward(a, right) {

@@ -1,7 +1,7 @@
 // IEEE 9274.1.1 (xAPI) statements for the simulated flies: Actor, Verb, Object, with millisecond timestamps.
 // Pure module with no DOM, shared by the page and the tools. Statements stay in this browser until someone saves them: nothing is sent.
 export const SITE = 'https://fly-lingo.vercel.app';
-const EXT = `${SITE}/xapi/ext`;
+export const EXT = `${SITE}/xapi/ext`;
 export const VERBS = {
   answered: { id: 'http://adlnet.gov/expapi/verbs/answered', display: { 'en-US': 'answered' } },
   contacted: { id: `${SITE}/xapi/verbs/contacted`, display: { 'en-US': 'contacted' } },
