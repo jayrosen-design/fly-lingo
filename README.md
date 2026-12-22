@@ -210,7 +210,7 @@ Measured at normal speed, over three simulated minutes each:
 
 | Experiment | Answers a minute | Foot contacts a minute | KB a minute |
 | --- | --- | --- | --- |
-| Walking | 11 | 1,045 | 1,101 |
+| Walking | 15 | 721 | 770 |
 | Classroom | 274 | 0 | 361 |
 | Flying | 9.3 | 56 | 70 |
 | Touch | 17 | 37 | 61 |
