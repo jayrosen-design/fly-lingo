@@ -9,7 +9,8 @@
 //     are assumptions; those papers and Juusola et al. give 2 to 11 inputs, 7 on average, and 4.0° to 8.1°.
 //   · learning is the project's rule Δw = η(R − V), η = 0.22, applied to the synapses of the active Kenyon cells only.
 //   · In a real fly only about 8% of Kenyon cells are mainly visual (Ganguly et al. 2024). Here all of them are, unless `kcs` is lowered.
-//   · Nothing here is wired from a connectome: the wiring is random.
+//   · The wiring is random unless `fields` holds the wiring traced from a real fly's eye to its visual Kenyon cells (tools/eye-wiring.py).
+//     Then every cell answers on every head movement, and compares its input with its own usual level.
 
 export const DEFAULTS = {
   spacing: 4.5,      // degrees between neighbouring ommatidia
@@ -26,6 +27,7 @@ export const DEFAULTS = {
   active: 0.05,      // fraction of Kenyon cells left active by inhibition
   eta: 0.22,         // learning rate of Δw = η(R − V)
   temperature: 0.08, // softness of the choice between tiles
+  fields: null,      // traced wiring: for each cell, a weight for ON and for OFF at every ommatidium; sets `kcs`, and replaces the random claws
   direct: false,     // true skips the Kenyon cells and learns straight from the ON and OFF channels
 };
 
@@ -93,16 +95,21 @@ export class Eye {
 }
 
 // ---------- the circuit ----------
+// the traced wiring as stored, one signed byte per weight, with every cell's weights adding up to 1 in size
+export function unpackFields(bytes, ommatidia = DEFAULTS.ommatidia) {
+  const row = 2 * ommatidia, f = Float32Array.from(new Int8Array(bytes)); for (let a = 0; a < f.length; a += row) { let s = 0; for (let j = 0; j < row; j++) s += Math.abs(f[a + j]); for (let j = 0; j < row; j++) f[a + j] /= s; }
+  return f;
+}
 export class Reader {
   constructor(options = {}, seed = 1) {
-    const p = this.p = { ...DEFAULTS, ...options };
+    const p = this.p = { ...DEFAULTS, ...options }; if (p.fields) p.kcs = p.fields.length / (2 * p.ommatidia);
     this.seed = seed; this.wiring = rng(seed * 7919 + 13); this.rand = rng(seed * 104729 + 71);
     this.eye = new Eye(p); this.path = glimpsePath(p.glimpses, p.sweep);
     this.perGlimpse = p.ommatidia * 2; this.channels = new Float32Array(this.perGlimpse * p.glimpses);
     this.raw = this.path.map(() => new Float32Array(p.ommatidia));   // luminance on each glimpse, kept for display
     // each Kenyon cell listens to `claws` random channels: any place, ON or OFF, any glimpse
     this.claws = new Uint32Array(p.kcs * p.claws); for (let i = 0; i < this.claws.length; i++) this.claws[i] = this.wiring.int(this.channels.length);
-    this.drive = new Float32Array(p.kcs); this.outputs = new Map();   // meaning → synapse weights from every Kenyon cell
+    this.drive = new Float32Array(p.kcs); this.usual = new Float32Array(p.kcs); this.tiles = 0; this.outputs = new Map();   // meaning → synapse weights from every Kenyon cell
     this.taps = 0;
     this.grain = Float32Array.from({ length: 1 << 16 }, () => p.noise * this.rand.normal());   // photoreceptor noise, read from a random place on every glimpse
   }
@@ -129,6 +136,7 @@ export class Reader {
   encode() {
     const { p, claws, drive, channels } = this;
     if (p.direct) { let q = 0; for (const v of channels) q += v * v; const f = 1 / Math.sqrt(q || 1); return { idx: this.all ||= Uint32Array.from(channels, (_, i) => i), val: Float32Array.from(channels, v => v * f) }; }
+    if (p.fields) return this.encodeTraced();
     for (let k = 0, a = 0; k < p.kcs; k++) { let s = 0; for (let j = 0; j < p.claws; j++) s += channels[claws[a++]]; drive[k] = s; }
     const keep = Math.max(1, Math.round(p.active * p.kcs));
     if (keep >= p.kcs) { let q = 0; for (let k = 0; k < p.kcs; k++) q += drive[k] * drive[k]; const f = 1 / Math.sqrt(q || 1); return { idx: Uint32Array.from(drive, (_, k) => k), val: Float32Array.from(drive, v => v * f) }; }
@@ -136,6 +144,19 @@ export class Reader {
     for (let k = 0; k < p.kcs && n < keep; k++) if (drive[k] > bar) idx[n++] = k;
     for (let k = 0; k < p.kcs && n < keep; k++) if (drive[k] === bar) idx[n++] = k;
     return { idx, val: new Float32Array(keep).fill(1 / Math.sqrt(keep)) };
+  }
+  // Traced wiring: on each head movement the few cells furthest above their own usual input fire, and the code counts how often each did.
+  encodeTraced() {
+    const { p, channels, usual } = this, w = p.fields, keep = Math.max(1, Math.round(p.active * p.kcs)), n = this.perGlimpse, share = 1 / Math.min(++this.tiles, 500), val = new Float32Array(p.kcs), sorted = this.sorted ||= new Float32Array(p.kcs);
+    const drives = this.drives ||= Array.from({ length: p.glimpses }, () => new Float32Array(p.kcs));
+    const at = this.at ||= new Uint32Array(n), v = this.v ||= new Float32Array(n);
+    drives.forEach((d, g) => {
+      let m = 0; for (let j = 0; j < n; j++) { const c = channels[g * n + j]; if (c) { at[m] = j; v[m++] = c; } }   // at every ommatidium one of the two is zero
+      for (let k = 0, a = 0; k < p.kcs; k++, a += n) { let s = 0; for (let j = 0; j < m; j++) s += w[a + at[j]] * v[j]; d[k] = s; }
+    });
+    for (let k = 0; k < p.kcs; k++) { let s = 0; for (const d of drives) s += d[k]; usual[k] += share * (s / p.glimpses - usual[k]); }
+    for (const d of drives) { for (let k = 0; k < p.kcs; k++) d[k] -= usual[k]; sorted.set(d); sorted.sort(); const bar = sorted[p.kcs - keep]; for (let k = 0; k < p.kcs; k++) if (d[k] >= bar) val[k]++; }
+    let q = 0; for (const v of val) q += v * v; const idx = Uint32Array.from(val.keys()).filter(k => val[k]), f = 1 / Math.sqrt(q); return { idx, val: Float32Array.from(idx, k => val[k] * f) };
   }
   value(meaning, code) { const w = this.weights(meaning); let v = 0; for (let i = 0; i < code.idx.length; i++) v += w[code.idx[i]] * code.val[i]; return v; }
 

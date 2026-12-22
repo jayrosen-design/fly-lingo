@@ -18,7 +18,7 @@
 .lab-says{min-height:44px;font-size:14px;line-height:22px}
 .lab-ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
 .lab-ctl label,.lab-ctl .grp{display:flex;flex-direction:column;gap:4px;font:700 13px/18px var(--display)}
-.lab-ctl input[type=range]{width:180px;accent-color:#0021a5}.lab-ctl input[type=text]{height:40px;padding:0 12px;border:1px solid var(--border-control);border-radius:10px;font:700 18px/1 var(--display);width:160px;color:inherit;background:var(--surface-card)}
+.lab-ctl input[type=range]{width:180px;accent-color:#0021a5}.lab-ctl select{height:40px;padding:0 12px;border:1px solid var(--border-control);border-radius:10px;font:400 15px/1 var(--body,inherit);color:inherit;background:var(--surface-card)}.lab-ctl input[type=text]{height:40px;padding:0 12px;border:1px solid var(--border-control);border-radius:10px;font:700 18px/1 var(--display);width:160px;color:inherit;background:var(--surface-card)}
 .lab-ctl .check{flex-direction:row;align-items:center;gap:8px;min-height:40px}.lab-ctl .check input{width:18px;height:18px;accent-color:#0021a5}
 .lab-card{background:var(--surface-card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .lab-figs{display:grid;grid-template-columns:1fr 1fr;gap:20px}.lab-figs .wide{grid-column:1/-1}

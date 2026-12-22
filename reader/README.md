@@ -1,12 +1,12 @@
 # Can a fly learn to read from what its own eye sees?
 
-Methods, results and limits of the neural reader. The live version is the app's **Reading lab**. Every number here comes from `results.json`, written by one command:
+Methods, results and limits of the neural reader. The live version is the app's **Reading lab**. The numbers come from `results.json` and `wiring-results.json`, each written by one command:
 
 ```
-cd tools && node reader-experiment.mjs
+cd tools && node reader-experiment.mjs && node wiring-experiment.mjs
 ```
 
-It takes about 13 minutes on four cores. Everything is simulated. No animal was tested, and nothing here is a finding about real flies.
+They take about 13 and 20 minutes on four cores. Everything is simulated. No animal was tested, and nothing here is a finding about real flies.
 
 ## Why this exists
 
@@ -109,11 +109,62 @@ Two follow-up runs, made after the main experiment (`tools/followups.mjs`, 8 new
 
 Point 5 is what critics (Vokey & Jamieson 2014) said of baboons trained to tell words from nonwords (Grainger et al. 2012): familiarity with whole patterns can look like reading. In Ehri's phases of learning to read, using salient visual cues instead of letters is *pre-alphabetic*. That comparison is an analogy.
 
+## Wired as in a real fly
+
+The Reading lab can hatch a fly whose Kenyon cells listen to the eye as a real fly's do. `tools/eye-wiring.py` traces that wiring in MaleCNS v1.0, a published map of every neuron and synapse in one male fly ([Berg et al., 2026](https://male-cns.janelia.org/), CC-BY).
+
+<!-- wiring -->
+| | Right side | Left side |
+| --- | --- | --- |
+| Visual Kenyon cells: γd, α/βp | 172: 107, 65 | 163: 99, 64 |
+| Share of all Kenyon cells there | 8.4% | 8.1% |
+| Ommatidia of the reader, of 750, that have a real column | 749 | 748 |
+| Cells of four types with a published column, for which the trace finds that column or one beside it | 97% to 100% by type | 96% to 100% by type |
+| Neurons on the way, and connections between them | 82,659, 5,420,787 | 82,470, 5,045,218 |
+| Share of the traced weight that falls inside the reader's eye | 90% | 89% |
+| Synapses onto these cells from PAM neurons, and from PPL1 neurons, which signal punishment | 6,268, 1,949 | 5,943, 2,523 |
+<!-- /wiring -->
+
+**The cells.** The two types of Kenyon cell known to carry mostly vision, γd and α/βp (Ganguly et al. 2024): about 8% of them.
+
+**The path.** It starts at the cells that come once for every column of the eye and signal brighter (Mi1) or darker (Tm1, Tm2, Tm9). It runs through every neuron of the same optic lobe, the visual projection neurons and the central brain, but not from one Kenyon cell to another. Each step multiplies by the share of a neuron's synapses that the connection holds, with a minus sign for GABA, glutamate and histamine. All paths of up to eight steps are added up; more steps change almost nothing. The result is one weight for brighter and one for darker at each ommatidium, for each cell.
+
+**The eye.** The map numbers the columns on a hexagonal grid, so they fit the reader's own grid without stretching.
+
+**Two things differ from the random circuit.** The cells answer at every head movement, where a random cell listens to one fixed movement. And each cell compares its input with its own usual level, because real cells differ so much in how strongly vision drives them. A model by Abdelrahman et al. (2021) gives a reason to expect that: memory suffers when Kenyon cells differ in excitability, and recovers when their average activity is evened out. The controls get both changes too.
+
+**What is not from the map:** the change-detecting signals, how each neuron responds, the 5% that fire, and the outputs. A real fly's Kenyon cells reach a few dozen kinds of output neuron, not one per meaning. PAM dopamine neurons, which signal reward, do contact these cells.
+
+### Results of the wirings
+
+<!-- wirings -->
+Share of right answers after 1,200 practice answers, mean and 95% interval over 20 flies. Guessing is 25%.
+
+| Wiring from eye to memory | At 5 mm | At 12 mm |
+| --- | --- | --- |
+| Real fly, right side, 172 cells | 99.3% (99.0–99.5) | 84.8% (83.8–85.8) |
+| Real fly, left side, 163 cells | 98.9% (98.5–99.2) | 80.6% (79.3–81.7) |
+| Places scattered, each cell its own way | 99.4% (99.2–99.6) | 85.5% (84.3–86.7) |
+| Places scattered, all cells alike | 98.8% (98.5–99.2) | 75.7% (73.9–77.5) |
+| 172 cells with six random places each | 99.5% (99.3–99.7) | 90.2% (89.0–91.3) |
+| Real, right side: input compared with zero, not with the cell’s usual level | – | 68.1% (67.1–69.2) |
+| Real, right side: random rewards | – | 26.5% (25.0–28.4) |
+| Real, right side: no dopamine | – | 25.2% (24.3–26.0) |
+<!-- /wirings -->
+
+- **The real wiring can read.** With 172 cells it matches the lab's 2,000 random cells at 5 mm, and nearly at 12 mm (table above).
+- **It reads no better than random wiring.** At 12 mm as many cells with six random places each do better, by about 5 points on the right side and 10 on the left. Nor does it learn sooner: in the first 100 answers every wiring is right 27% to 29% of the time.
+- **Its order helps, its overlap hurts.** Move every place about at random, the same way for all cells, and accuracy falls by about 9 points. Probably that is because neighbouring ommatidia see similar things, so a cell that adds them up hears more signal and less noise. Move them differently for each cell and the loss is made good, probably because the cells no longer resemble each other. These reasons are read from the controls; neither was measured on its own.
+- **The usual level matters most.** When cells compare their input with zero instead, accuracy drops by about 17 points, probably because the most strongly driven cells then fire at everything.
+- **It needs reward.** Without dopamine, or with random rewards, it stays at or near guessing.
+
+This is one fly. Its two sides differ by 4 points, about as much as some of the effects, and the intervals cover noise, lessons and, for the controls, the random moves, not other animals. The trace is linear: it says which cells could hear from where, not how they respond. Its exploration (seeds 1001 and 1002) used a slightly different set of cells, those with at least 10 direct synapses from visual projection neurons.
+
 ## Limits
 
 - Each tile is shown alone, straight below the eye. Finding words on a page is not modelled. In Simulate, the walking fly's reader also gets this ideal view, not the view from where the 3D fly stands.
-- Wiring is random, not taken from a connectome. In the connectome, visual Kenyon cells take 1 to 7 inputs, many of them from cells that pool a large part of the view, and some input types are strongly over-represented (Ganguly et al. 2024). Here every input is a point in the picture and all are equally likely.
-- All Kenyon cells are treated as visual. In the fly, most carry smell.
+- In the main experiment the wiring is random, not taken from a connectome ([Wired as in a real fly](#wired-as-in-a-real-fly) tests one that is). In the connectome, visual Kenyon cells take 1 to 7 inputs, many of them from cells that pool a large part of the view, and some input types are strongly over-represented (Ganguly et al. 2024). Here every input is a point in the picture and all are equally likely.
+- The 2,000 cells are all treated as visual. In the fly, most carry smell.
 - The learning rule is an abstraction. In the fly, dopamine mostly weakens synapses, compartment by compartment; here one signed error strengthens or weakens each active synapse of one output neuron per meaning.
 - “Read” here means picking a familiar shape for a label. There is no sound, no meaning beyond the label, and no building of words.
 - Each meaning has its own synapses, so letters learned in one word cannot help with another. People who read are not limited this way.
@@ -134,16 +185,17 @@ The model also assumes that ability follows a bell curve. 54 of the 600 flies an
 
 Found by searching, and read only as abstracts and summaries, so check the papers before citing. None of them teaches a fly to choose written word parts from what its own eye would see, as far as this search showed.
 
-- **A fly connectome on human-designed tasks.** Cho, Kang and Kim (2026, [arXiv 2610.10014](https://arxiv.org/abs/2610.10014)) keep the wiring of MaleCNS v1.0 fixed and train a network on it to do addition and a small language task with a 100-word lexicon. The reader here has random wiring and one layer that learns, but it starts from pixels.
+- **A fly connectome on human-designed tasks.** Cho, Kang and Kim (2026, [arXiv 2610.10014](https://arxiv.org/abs/2610.10014)) keep the wiring of MaleCNS v1.0 fixed and train a network on it to do addition and a small language task with a 100-word lexicon. The reader here takes only the path from the eye to the visual Kenyon cells from the same connectome, and one layer learns, but it starts from pixels.
 - **How much is in the wiring.** Guan et al. (2026, [arXiv 2609.38665](https://arxiv.org/abs/2609.38665)) ask the same kind of question about walking.
 - **The mushroom body as an algorithm for words.** Liang et al. (2021, [arXiv 2101.06887](https://arxiv.org/abs/2101.06887)) use its sparse random code to learn word embeddings from text. Their input is words as symbols, not as pictures.
 - **Hobby projects** have trained mushroom-body models on pictures of letters: [FruitFlyBrain_AlphabetTrainings](https://github.com/AscendedStarr/FruitFlyBrain_AlphabetTrainings) and [hae](https://github.com/anupamme/hae). Neither is peer reviewed.
 
 ## Sources
 
+- Abdelrahman, N. Y., Vasilaki, E., & Lin, A. C. (2021). Compensatory variability in network parameters enhances memory performance in the *Drosophila* mushroom body. *PNAS, 118*(49), e2102158118. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8670477/
 - Caron, S. J. C., Ruta, V., Abbott, L. F., & Axel, R. (2013). Random convergence of olfactory inputs in the *Drosophila* mushroom body. *Nature*. https://doi.org/10.1038/nature12063
 - Ehri, L. C. (1995). Phases of development in learning to read words by sight. *Journal of Research in Reading, 18*(2), 116–125.
-- Ganguly, I., et al. (2024). *Nature Communications, 15*, 5698. https://doi.org/10.1038/s41467-024-49616-z
+- Ganguly, I., et al. (2024). Diversity of visual inputs to Kenyon cells of the *Drosophila* mushroom body. *Nature Communications, 15*, 5698. https://doi.org/10.1038/s41467-024-49616-z
 - Grainger, J., Dufau, S., Montant, M., Ziegler, J. C., & Fagot, J. (2012). Orthographic processing in baboons (*Papio papio*). *Science, 336*, 245–248. https://doi.org/10.1126/science.1218152
 - Juusola, M., et al. (2017). Microsaccadic sampling of moving image information provides *Drosophila* hyperacute vision. *eLife, 6*, e26117. https://doi.org/10.7554/eLife.26117
 - Lin, A. C., Bygrave, A. M., de Calignon, A., Lee, T., & Miesenböck, G. (2014). *Nature Neuroscience, 17*, 559–568.

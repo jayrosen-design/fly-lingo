@@ -43,7 +43,7 @@ npm test                                         # unit tests, then the page its
   ```
 
   Also `--fps`, `--warmup` (seconds simulated first), `--cam follow|phone|back`, `--seed` and `--size 1280x720`.
-- **`node reader-experiment.mjs`** repeats the Reading lab's experiment and writes `reader/results.json` (about 13 minutes on four cores). `make-cohort.mjs` makes the 600 readers behind the calibrated Wright map, `results-table.mjs` rewrites the tables in the methods note, and `exposure-check.mjs` is the follow-up on random rewards.
+- **`node reader-experiment.mjs`** repeats the Reading lab's experiment and writes `reader/results.json` (about 13 minutes on four cores). `wiring-experiment.mjs` does the same for a real fly's wiring against random wiring (about 20 minutes), and `eye-wiring.py` traces that wiring from the published connectome files. `make-cohort.mjs` makes the 600 readers behind the calibrated Wright map, `results-table.mjs` rewrites the tables in the methods note, and `exposure-check.mjs` is the follow-up on random rewards.
 - **`node teacher.mjs`** checks in the page that every level comes from the trained teacher and reaches the phone. `tutor-data.mjs`, `train-tutor.py`, `train-memory.py` and `tutor-experiment.mjs` make the lessons, train the two models and test them (about an hour and a half on four cores; the commands are in [`tutor/README.md`](tutor/README.md)).
 - **`node xapi-volume.mjs 1 2 3`** measures how many xAPI statements a minute of each experiment makes, and **`node analyze-statements.mjs file.jsonl`** reads a saved file of them.
 
@@ -107,14 +107,17 @@ The app is one page with five views, switched by the tabs in the header and by h
 
 In most of the app the fly does not read. It knows which tile is right and flips a coin weighted by a memory number. The Reading lab (`#lab`) asks whether it can do without that help. Its neural reader gets the pixels of four tiles, seen through a model of the compound eye, the meaning to look for, and a reward for the tile it picks. A tile passes through 750 ommatidia during six small head movements, then change-detecting ON and OFF channels, then 2,000 Kenyon cells of which the strongest 5% stay active, then one output neuron per meaning. Learning is the project's own rule, Δw = η(R − V), on the synapses of the active cells.
 
-You can teach a fly in the page, move the phone away, still its head, take out its Kenyon cells or its dopamine, and type your own word to fool it. In Walking, Flying and Touch, the **Learner** button hands the fly on the phone the same reader; the memory rule stays the default.
+You can teach a fly in the page, move the phone away, still its head, give it a real fly's wiring from eye to memory, take out its dopamine, and type your own word to fool it. In Walking, Flying and Touch, the **Learner** button hands the fly on the phone the same reader; the memory rule stays the default.
 
-The controlled experiment behind the page (40 conditions, 20 simulated flies each, guessing 25%) found:
+The controlled experiments behind the page (53 conditions, 20 simulated flies each, guessing 25%) found:
 
 - **It learns, up close.** 99% right at 5 mm after 1,200 answers, 86% at 12 mm, close to guessing at 40 mm.
 - **A still head reads nothing** when the eye signals only change: 25% at 12 mm against 86% with head movements of 2.25°. That follows from the assumption; with an eye that holds its image, moving and still flies score the same. Movement did not give sight finer than the facet spacing, which the requirement document expects.
 - **The mushroom body layer did not help.** 86% with it and 92% with the eye wired straight to the output, on this small task. With four times the practice the gap shrinks to about 2 points.
+- **A real fly's wiring can read, but no better than random wiring.** With the path from the eye to its 172 visual memory cells traced in the MaleCNS connectome, it reads 99% at 5 mm and 85% at 12 mm. As many cells wired at random read 90%.
 - **It knows shapes, not letters.** Taught in one font, it scores 29% in a monospaced one and 39% in capitals. A blank bar as long as the word scores 46%. Part of that is width: a serif font goes from 72% to 90% when its words are made as wide as the trained ones.
+
+![Eight maps of what a real fly's visual memory cells look at, and bars of how well each wiring reads at 12 mm](docs/screenshots/real-wiring.png)
 
 Everything is simulated; no animal was tested. Methods, full tables and limits are in [`reader/README.md`](reader/README.md).
 
@@ -198,7 +201,7 @@ The left panel docks the most related dashboard. The right panel and the bottom 
 Everything is computed from the live session, except the calibrated Wright map. Where a quantity stands in for a sensor or model the app does not yet have, the card says so.
 
 1. **Kinematic and sensorimotor.** Tarsal adhesion (a stand-in of about 12 µN for each pad in contact; on the [physics body](#physics-body), 9.85 µN for each foot that touches while the gait has its grip switched on), ommatidial contrast sampled from the real screen texture where the head camera's axis meets the glass, joint torque (a proxy from foot speeds; in nN·m from the simulated motors on the physics body), the microsaccadic gaze path drawn on a miniature screen, and viewing distance against the 1 to 10 mm acuity band with an acuity heatmap of where the fly looked while inside it. In Walking it also shows the learned steering: what each ommatidium sees of the chosen word, and how it changes the stride, the turn and the press.
-2. **Connectomic and neurophysiological.** Live afferent, intrinsic and efferent activity as a directed graph coloured by neurotransmitter class; the PAM rule Δw = η(R − V) per answer, which is now the rule the fly's memory actually uses; short-term versus long-term memory traces; a region-to-region connectivity matrix of 122.5 million real synapses, counted from MaleCNS v1.0 by `tools/region-matrix.py` (the FlyWire FAFB view shows the same counts without the nerve cord, which that dataset lacks); a table of which region groups each experiment drives, from the session's mean activity; the walking controller's leg-by-leg firing, with a menu that silences groups of its neurons; and a motivation trace of dopamine against every right and wrong answer.
+2. **Connectomic and neurophysiological.** Live afferent, intrinsic and efferent activity as a directed graph coloured by neurotransmitter class; the PAM rule Δw = η(R − V) per answer, which is now the rule the fly's memory actually uses, with every synapse it changed drawn while the neural reader is the learner; short-term versus long-term memory traces; a region-to-region connectivity matrix of 122.5 million real synapses, counted from MaleCNS v1.0 by `tools/region-matrix.py` (the FlyWire FAFB view shows the same counts without the nerve cord, which that dataset lacks); a table of which region groups each experiment drives, from the session's mean activity; the walking controller's leg-by-leg firing, with a menu that silences groups of its neurons; and a motivation trace of dopamine against every right and wrong answer.
 3. **Psychometric and cognitive diagnosis.** The Q-matrix from the specification, G-DINA attribute posteriors from session proxies, Half-Life Regression forgetting curves per word part with a configurable P(fail) alert, memory curves for every word part over the session, and a Wright map with the fly's ability θ and its standard error against task difficulties, plus an S-X² misfit flag at 1.5. Those cards follow one fly, so they are stand-ins and say so. In the specification's Q-matrix every task needs both α1 and α4, so no pattern of answers could tell those two apart, whatever the model. The **calibrated Wright map** below them ([picture](docs/screenshots/dashboards-3-calibrated.png)) is a real estimate: 600 simulated readers from the Reading lab sat the same 30 questions, and the browser estimates every question's difficulty and every fly's ability, with standard errors, by marginal maximum likelihood. It compares the plain Rasch model with one that allows for guessing among four choices and flags questions whose S-X² is 1.5 or more per degree of freedom.
 4. **Curriculum adaptation.** Two small [trained models](tutor/README.md) in Walking, Flying and Touch. A Decision Transformer picks the level of every word, 1 to 6, from the fly's earlier answers. For the fly that reads with its own eye the level is the print size on the phone, from 44 px to 12. The memory rule cannot see print, so there a higher level brings wrong tiles that are closer to the right one, as before. Tested on 160 new simulated flies, the teacher does as well as the best simple rule we found. The version trained to raise dopamine shows the largest print for every word and leaves its flies 8 points worse at reading. An mLSTM with the specification's stabilised update reads every first try and says beforehand how likely it is to be right (C_t heat grid, m_t and n_t traces). When the fly's path strays more than 10 units from the straight line to the right tile, the level drops to 1 for the rest of the word.
 
@@ -620,7 +623,7 @@ flowchart TB
 
     subgraph Reader["Neural reader · reader/reader.js"]
       ReaderEye["Eye<br/>tile pixels → 750 ommatidia → brighter and darker changes"]
-      Kenyon["2,000 Kenyon cells<br/>six random inputs each, strongest 5% active"]
+      Kenyon["Kenyon cells, strongest 5% active<br/>2,000 wired at random, or 172 as in a real fly"]
       Outputs["One output neuron per meaning<br/>Δw = η(R − V) on the active synapses"]
       ReaderEye --> Kenyon --> Outputs
     end
@@ -801,7 +804,7 @@ sequenceDiagram
 
 ## Where this sits in the EDLS
 
-The TRD describes a biologically grounded stack: a MuJoCo `flybody` model (102 DoF, 59 torque channels) driven by a connectome-derived controller (FlyGM on MaleCNS v1.0), with xAPI telemetry flowing through a Science DMZ to a Learning Record Store for G-DINA, Half-Life Regression and Rasch evaluation. This repository implements the interaction layer and a behavioural stand-in for the rest, so the game, camera work, fly-eye optics and brain visualisation can be designed and tested before the heavy components exist. Six pieces are now more than stand-ins: a body that walks and presses under physics in Experiment 1, steering learned from reward through the fly's eye (Experiment 1), a leg controller wired from the MaleCNS connectome (trained to copy a gait written by hand), a reader that learns from pixels (its wiring is random, not a connectome), xAPI statements, and item calibration on simulated answers.
+The TRD describes a biologically grounded stack: a MuJoCo `flybody` model (102 DoF, 59 torque channels) driven by a connectome-derived controller (FlyGM on MaleCNS v1.0), with xAPI telemetry flowing through a Science DMZ to a Learning Record Store for G-DINA, Half-Life Regression and Rasch evaluation. This repository implements the interaction layer and a behavioural stand-in for the rest, so the game, camera work, fly-eye optics and brain visualisation can be designed and tested before the heavy components exist. Six pieces are now more than stand-ins: a body that walks and presses under physics in Experiment 1, steering learned from reward through the fly's eye (Experiment 1), a leg controller wired from the MaleCNS connectome (trained to copy a gait written by hand), a reader that learns from pixels (its memory cells wired to the eye at random, or as in the MaleCNS connectome; its outputs are ours), xAPI statements, and item calibration on simulated answers.
 
 ```mermaid
 flowchart LR
@@ -833,7 +836,7 @@ flowchart LR
   ReaderN -->|10,000 lessons| Tutor
   Tutor -->|level of every word| UI
   Policy -. replaced by .-> FlyGM
-  ReaderN -. random wiring replaced by .-> FlyGM
+  ReaderN -. output wiring replaced by .-> FlyGM
   FlyP -. replaced by .-> MuJoCo
   PhysB -. extended to .-> MuJoCo
   Eye --> Steer
@@ -857,7 +860,7 @@ Styling uses a University of Florida palette: core blue for actions, dark blue f
 ```
 index.html            the app: five views, three.js scene, agent, brain, dashboards, about
 curriculum/           what the flies learn: word parts, phonics words, stories, Greek roots, trivia, Scrabble words
-reader/               the neural reader (reader.js), the Reading lab page, its results and methods note
+reader/               the neural reader (reader.js), the traced wiring from eye to memory, the Reading lab page, results and methods note
 tutor/                the trained teacher and memory, their weights, results and methods note
 telemetry/            xAPI statements, item response estimation, the calibrated Wright map
 body/                 the physics body: flybody without its meshes, the gait, the connectome controller, the learned steering, their measurements

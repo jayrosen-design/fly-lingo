@@ -1,6 +1,6 @@
 // The Reading lab: watch the neural reader learn, try to fool it, and read the experiment's results.
 // Loaded the first time the view opens. The circuit is reader.js, exactly as tools/reader-experiment.mjs runs it.
-import { Reader, DEFAULTS, rng } from './reader.js';
+import { Reader, DEFAULTS, rng, unpackFields } from './reader.js';
 import { PARTS, GOALS, GLOSS, PRINT, tileImage, kindOf } from './stimuli.js';
 
 const FAMILY = '"neulis-sans","Trebuchet MS","Segoe UI",system-ui,sans-serif', $ = id => document.getElementById(id);
@@ -10,8 +10,10 @@ const pct = v => `${v >= 0.995 && v < 1 ? (v * 100).toFixed(1) : Math.round(v * 
 // ---------- the fly being taught, shared with the Simulate view ----------
 const canvas = document.createElement('canvas'), images = new Map();
 const image = (label, size = PRINT[0]) => { const k = `${size}|${label}`; let im = images.get(k); if (!im) images.set(k, im = tileImage(canvas, label, { family: FAMILY, size })); return im; };
-export const pupil = { fly: null, seed: 0, settings: { distance: DEFAULTS.distance, sweep: DEFAULTS.sweep, kcs: DEFAULTS.kcs, dopamine: true }, answers: 0, history: [] };
-export function hatch() { const s = pupil.settings; pupil.seed++; pupil.fly = new Reader({ distance: s.distance, sweep: s.sweep, kcs: s.kcs }, pupil.seed); pupil.order = rng(pupil.seed * 31 + 7); pupil.answers = 0; pupil.history = []; }
+export const pupil = { fly: null, seed: 0, settings: { distance: DEFAULTS.distance, sweep: DEFAULTS.sweep, kcs: DEFAULTS.kcs, real: false, dopamine: true }, answers: 0, history: [], last: null };
+let fields = null;   // the wiring traced from a real fly, once it has loaded
+export let bodies = null;   // where those cells' bodies sit in the brain panel
+export function hatch() { const s = pupil.settings; pupil.seed++; pupil.fly = new Reader({ distance: s.distance, sweep: s.sweep, kcs: s.kcs, fields: s.real ? fields : null }, pupil.seed); pupil.order = rng(pupil.seed * 31 + 7); pupil.answers = 0; pupil.history = []; pupil.last = null; }
 hatch();
 // The eye's view of a new tile takes about a tenth of a second to work out. `expect` names the tiles of the coming question and each `ready`
 // call prepares one, so that the page does not stop when the fly decides.
@@ -22,6 +24,7 @@ export function ready() { if (coming.length) pupil.fly.eye.sample(image(...comin
 export function answer(goal, labels, size) { const { pick, values, codes } = pupil.fly.choose(goal, labels.map(l => image(l, size))); return { fly: pupil.fly, goal, labels, pick, values, code: codes[pick], codes }; }
 export function reward(a, right) {
   const out = pupil.settings.dopamine ? pupil.fly.learn(a.goal, a.code, right ? 1 : 0) : { V: a.values[a.pick], surprise: (right ? 1 : 0) - a.values[a.pick] };
+  pupil.last = { goal: a.goal, code: a.code, learned: pupil.settings.dopamine };   // for the dopamine card on Dashboard 2
   pupil.answers++; pupil.history.push(right ? 1 : 0); return { ...out, eta: pupil.settings.dopamine ? pupil.fly.p.eta : 0, after: i => pupil.fly.value(a.goal, a.codes[i]) };
 }
 export const recent = (n = 50) => { const h = pupil.history.slice(-n); return h.length ? h.reduce((a, b) => a + b, 0) / h.length : null; };
@@ -69,9 +72,9 @@ const HTML = `
       <label>Eye to screen <span id="labDistOut"></span><input type="range" id="labDist" min="2" max="40" step="1"></label>
       <label class="check"><input type="checkbox" id="labMove" checked>Head moves</label>
       <label class="check"><input type="checkbox" id="labDopa" checked>Dopamine</label>
-      <label class="check"><input type="checkbox" id="labFew">Only the 8% of cells that are visual in a real fly</label>
+      <label>Memory cells<select id="labCells"><option value="2000">2,000, wired at random</option><option value="160">160, wired at random</option><option value="real">172, wired as in a real fly</option></select></label>
     </div>
-    <p class="muted">Changing the distance, the head or the cells hatches a new, untaught fly. Dopamine can be switched on and off while it learns. The fly you teach here can walk the phone: in Simulate, set the learner to “Its own eye”.</p>
+    <p class="muted">The real wiring is traced from the eye to the visual memory cells in MaleCNS v1.0, a map of one fly’s nervous system. Changing the distance, the head or the cells hatches a new, untaught fly. Dopamine can be switched on and off while it learns. The fly you teach here can walk the phone: in Simulate, set the learner to “Its own eye”.</p>
   </section>
 
   <section class="lab-card">
@@ -93,7 +96,7 @@ const HTML = `
       <ul>
         <li><strong>Eye.</strong> 750 ommatidia, 4.5° apart, each blurring over 5°. The phone is drawn to scale, so a letter stroke is about 1 mm wide.</li>
         <li><strong>Early vision.</strong> Each point signals how its contrast changed since the last head movement, compared with its neighbours, split into brighter and darker.</li>
-        <li><strong>Mushroom body.</strong> 2,000 Kenyon cells listen to six random signals each. Inhibition leaves the strongest 5% active.</li>
+        <li><strong>Mushroom body.</strong> 2,000 Kenyon cells listen to six random signals each. Inhibition leaves the strongest 5% active. With the real wiring there are 172 cells, each listening to the places a real one does.</li>
         <li><strong>Learning.</strong> Each meaning has one output neuron. After an answer, dopamine carries the surprise R − V, and only the synapses of active cells change: Δw = η(R − V), η = 0.22. It is the rule the rest of the app uses, now at every synapse.</li>
       </ul>
     </div>
@@ -101,8 +104,8 @@ const HTML = `
       <h3>What it does not show</h3>
       <ul>
         <li>It is a model. No real fly was tested, and these are simulation outputs, not findings about animals.</li>
-        <li>The wiring is random. It is not taken from a connectome.</li>
-        <li>In a real fly about 8% of Kenyon cells are mainly visual. Here all of them are, unless you tick the box.</li>
+        <li>The wiring is random unless you choose the real fly’s. That one is a sketch from counted synapses: which cells reach which, not how each one responds. Its outputs, one per meaning, are still ours.</li>
+        <li>In a real fly about 8% of Kenyon cells are mainly visual. The 2,000 cells wired at random are all visual.</li>
         <li>Each tile is shown alone, straight below the eye. Finding a word on a page is not modelled.</li>
         <li>Each meaning has its own synapses, so knowing the letters of one word cannot help with another. That is a property of this circuit, and people who read do not share it.</li>
       </ul>
@@ -125,8 +128,8 @@ function drawEye(img, glimpse) {
   }
 }
 function drawCells(code) {
-  const { g, w, h } = fit($('labKc')), n = pupil.fly.p.kcs, cols = Math.ceil(Math.sqrt(n * w / h)), rows = Math.ceil(n / cols), sx = (w - 16) / cols, sy = (h - 16) / rows, r = Math.min(sx, sy) * 0.36, lit = new Set(code ? code.idx : []);
-  for (let i = 0; i < n; i++) { const on = lit.has(i); g.beginPath(); g.arc(8 + (i % cols + 0.5) * sx, 8 + (Math.floor(i / cols) + 0.5) * sy, on ? r * 1.5 : r, 0, 7); g.fillStyle = on ? '#f2a900' : 'rgba(140,160,235,.28)'; g.fill(); }
+  const { g, w, h } = fit($('labKc')), n = pupil.fly.p.kcs, cols = Math.ceil(Math.sqrt(n * w / h)), rows = Math.ceil(n / cols), sx = (w - 16) / cols, sy = (h - 16) / rows, r = Math.min(sx, sy) * 0.36, lit = new Map(code ? [...code.idx].map((k, i) => [k, code.val[i]]) : []), top = Math.max(...lit.values());
+  for (let i = 0; i < n; i++) { const on = lit.has(i); g.beginPath(); g.arc(8 + (i % cols + 0.5) * sx, 8 + (Math.floor(i / cols) + 0.5) * sy, on ? r * (1 + 0.5 * lit.get(i) / top) : r, 0, 7); g.fillStyle = on ? '#f2a900' : 'rgba(140,160,235,.28)'; g.fill(); }
 }
 function axes(cv, { x, y, xt, yt, xf = String, yf = pct, xl, chance, pad = {}, log, quiet }) {
   const { g, w, h } = fit(cv), p = { l: 44, r: 14, t: 14, b: xl ? 44 : 24, ...pad }, fx = v => log ? Math.log(v) : v, X = v => p.l + (w - p.l - p.r) * (fx(v) - fx(x[0])) / (fx(x[1]) - fx(x[0])), Y = v => h - p.b - (h - p.t - p.b) * (v - y[0]) / (y[1] - y[0]);
@@ -164,7 +167,7 @@ function renderTiles() {
 function status() {
   const a = recent(100), p = pupil.fly.p;
   $('labEyeNote').textContent = `${p.distance} mm from the glass. ${p.sweep ? 'Gold and blue rings mark points that got brighter or darker as the head moved.' : 'The head is still, so nothing changes and the image fades.'}`;
-  $('labKcNote').textContent = `${Math.max(1, Math.round(p.kcs * p.active))} of ${p.kcs.toLocaleString('en-US')} Kenyon cells active. ${pupil.answers.toLocaleString('en-US')} answers so far${a == null ? '' : `, ${pct(a)} right in the last ${Math.min(100, pupil.answers)}`}.`;
+  $('labKcNote').textContent = `${Math.max(1, Math.round(p.kcs * p.active))} of ${p.kcs.toLocaleString('en-US')} Kenyon cells active${p.fields ? ' on each head movement, wired as in a real fly; bigger dots fired more often' : ''}. ${pupil.answers.toLocaleString('en-US')} answers so far${a == null ? '' : `, ${pct(a)} right in the last ${Math.min(100, pupil.answers)}`}.`;
 }
 function nextTrial() { const { goal, labels } = lineup(); state.trial = { goal, labels, values: [], codes: [], done: false }; state.tile = 0; state.glimpse = 0; state.stage = 'look'; lookAt(0); renderTiles(); }
 function lookAt(i) { const t = state.trial, code = pupil.fly.look(image(t.labels[i])); t.codes[i] = code; t.values[i] = pupil.fly.value(t.goal, code); drawCells(code); }
@@ -188,14 +191,18 @@ function guess() {
   const best = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 3);
   box.innerHTML = pupil.answers < 100 ? '<span style="grid-column:1/-1">This fly is nearly untaught. Give it some practice first.</span>' : best.map(([g, v]) => `<strong>${g}</strong><div class="meter"><span style="width:${Math.max(0, Math.min(1, v)) * 100}%"></span></div><span>${Math.max(0, v).toFixed(2)} · ${GLOSS[g]}</span>`).join('');
 }
-function rebuild() { pupil.settings.distance = Number($('labDist').value); pupil.settings.sweep = $('labMove').checked ? DEFAULTS.sweep : 0; pupil.settings.kcs = $('labFew').checked ? 160 : DEFAULTS.kcs; hatch(); state.fast = 0; $('labFast').textContent = 'Practise 500 answers'; $('labSays').textContent = 'A new fly, untaught. It starts by guessing.'; status(); drawCurve(); nextTrial(); guess(); }
+function rebuild() { pupil.settings.distance = Number($('labDist').value); pupil.settings.sweep = $('labMove').checked ? DEFAULTS.sweep : 0; const cells = $('labCells').value; pupil.settings.real = cells === 'real'; pupil.settings.kcs = cells === 'real' ? DEFAULTS.kcs : Number(cells); hatch(); state.fast = 0; $('labFast').textContent = 'Practise 500 answers'; $('labSays').textContent = 'A new fly, untaught. It starts by guessing.'; status(); drawCurve(); nextTrial(); guess(); }
 
 // ---------- results ----------
 const fig = (id, title, note, cls = '', h = '') => `<figure class="lab-card ${cls}" style="margin:0"><h3>${title}</h3><p>${note}</p><div style="overflow-x:auto"><canvas id="${id}" class="lab-fig ${h}" role="img" aria-label="${title}"></canvas></div></figure>`;
-let results = null;
+let results = null, wiring = null;   // the main experiment, and the one that compares wirings
+export async function loadFields() {
+  if (!fields) try { const [bytes, about] = await Promise.all([fetch('reader/wiring-right.bin').then(r => r.arrayBuffer()), fetch('reader/wiring.json').then(r => r.json())]), f = unpackFields(bytes); if (f.length === about.sides.right.cells * 2 * DEFAULTS.ommatidia) { bodies = about.sides.right.cellBodies; fields = f; } } catch (e) { return false; }
+  return !!fields;
+}
 export async function load() { if (!results) results = await (await fetch('reader/results.json')).json(); return results; }
 function drawResults() {
-  if (!results || !$('figCurve')) return; const C = results.conditions, acc = id => C[id].accuracy, D = [3, 5, 8, 12, 16, 20, 28, 40], M = [0.1, 0.25, 0.5, 1, 2.25, 4.5, 9];
+  if (!results || !$('figCurve')) return; drawWiring(); const C = results.conditions, acc = id => C[id].accuracy, D = [3, 5, 8, 12, 16, 20, 28, 40], M = [0.1, 0.25, 0.5, 1, 2.25, 4.5, 9];
   { const c = C['distance/moving/5'].curve, A = axes($('figCurve'), { x: [0, 1200], y: [0, 1], xt: [0, 400, 800, 1200], yt: [0, 0.25, 0.5, 0.75, 1], xl: 'answers given', chance: 0.25 }), bin = results.meta.training / c.length, at = k => k.map((v, i) => [(i + 0.5) * bin, v]); series(A, at(c), COL.blue); series(A, at(C['distance/moving/12'].curve), COL.amber, [7, 4]); text(A.g, '5 mm away', A.X(1190), A.Y(c.at(-1)[0]) + 14, COL.blue, 'right'); text(A.g, '12 mm away', A.X(1190), A.Y(C['distance/moving/12'].curve.at(-1)[0]) + 36, COL.amber, 'right'); }
   { const A = axes($('figDistance'), { x: [3, 40], y: [0, 1], xt: D, yt: [0, 0.25, 0.5, 0.75, 1], xl: 'eye to screen, mm', chance: 0.25, log: true, quiet: true }), k = p => D.map(d => [d, acc(`${p}/${d}`)]); series(A, k('distance/sustained-still'), COL.red, [2, 4]); series(A, k('distance/sustained-moving'), COL.amber, [7, 4]); series(A, k('distance/moving'), COL.blue);
     [['change-only eye, head moving', COL.blue], ['image-holding eye, head moving', COL.amber], ['image-holding eye, head still', COL.red]].forEach(([s, c], i) => text(A.g, s, A.p.l + 8, A.Y(0.17) - 0 + i * 15 - 8, c)); }
@@ -207,9 +214,16 @@ function drawResults() {
     groups.forEach(parts => { const goals = parts.filter(p => GOALS.includes(p)); x += l; parts.forEach((c, j) => { g.save(); g.translate(x + (j + 0.5) * cell, 40); g.rotate(-Math.PI / 4); text(g, c, 0, 0, COL.ink, 'left', 400); g.restore(); });
       goals.forEach((goal, i) => { const n = parts.reduce((s, c) => s + (conf[`${goal}>${c}`] || 0), 0); text(g, goal, x - 6, 48 + (i + 0.5) * cell, COL.ink, 'right', 400); parts.forEach((c, j) => { const v = (conf[`${goal}>${c}`] || 0) / n, X = x + j * cell, Y = 48 + i * cell; g.fillStyle = c === goal ? `rgba(0,33,165,${0.06 + 0.9 * v})` : `rgba(211,39,55,${Math.min(0.95, 0.04 + v * 4)})`; g.fillRect(X + 1, Y + 1, cell - 2, cell - 2); if (cell > 25 && (v >= 0.03 || c === goal)) { g.font = '10px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = (c === goal ? v > 0.45 : v > 0.12) ? '#fff' : COL.navy; g.fillText(Math.round(v * 100), X + cell / 2, Y + cell / 2 + 0.5); } }); }); x += parts.length * cell + gap; }); }
 }
+function drawWiring() {
+  const C = wiring.conditions, W = [['Real fly, right side', 'right', COL.blue], ['Real fly, left side', 'left', COL.blue], ['Places scattered, each cell its own way', 'scattered', COL.soft], ['Places scattered, all cells alike', 'scattered alike', COL.soft], ['Six random places', 'random places', COL.soft]];
+  bars($('figWiring'), W.map(([name, id, color]) => ({ name, v: C[`${id}/12`].accuracy, chance: 0.25, color })));
+  if (!fields) return; const { g, w, h } = fit($('figFields')), L = pupil.fly.eye.lattice, N = L.n, show = [0, 1, 2, 3, 107, 108, 109, 110], cw = w / 4, k = Math.min(cw / 2 - 6, h / 4 - 14) / 68;   // rows of wiring-right.bin: 107 γd cells, then 65 α/βp cells, each type from most synapses with visual neurons down
+  show.forEach((cell, i) => { const cx = (i % 4 + 0.5) * cw, cy = h / 2 + (Math.floor(i / 4) - 0.5) * (136 * k + 30) - 8, a = cell * 2 * N, size = Array.from({ length: N }, (_, j) => Math.abs(fields[a + j]) + Math.abs(fields[a + N + j])), top = [...size].sort((x, y) => y - x)[8]; g.fillStyle = '#04102e'; g.beginPath(); g.arc(cx, cy, 68 * k, 0, 7); g.fill();
+    for (let j = 0; j < N; j++) { const on = fields[a + j], off = fields[a + N + j], v = Math.min(1, size[j] / top); g.fillStyle = `rgba(${on > off ? '242,169,0' : '86,140,255'},${v})`; g.beginPath(); g.arc(cx + L.x[j] * k, cy + L.y[j] * k, 2.2 * k, 0, 7); g.fill(); } text(g, i < 4 ? `γd cell ${i + 1}` : `α/βp cell ${i - 3}`, cx, cy + 68 * k + 11, COL.ink, 'center', 400); });
+}
 async function showResults() {
-  try { await load(); } catch (e) { $('labAnswer').textContent = 'The experiment’s results could not be loaded; the live fly below still works.'; return; }
-  const C = results.conditions, a = id => pct(C[id].accuracy[0]), t = Object.fromEntries(Object.entries(C['distance/moving/5'].transfer).map(([k, v]) => [k, pct(v[0])])), m = results.meta, worst = Object.entries(C['distance/moving/12'].confusions).filter(([k]) => k.split('>')[0] !== k.split('>')[1]).sort((x, y) => y[1] - x[1])[0][0].split('>');
+  try { [, wiring] = await Promise.all([load(), fetch('reader/wiring-results.json').then(r => r.json()), loadFields()]); } catch (e) { $('labAnswer').textContent = 'The experiment’s results could not be loaded; the live fly below still works.'; return; }
+  const C = results.conditions, a = id => pct(C[id].accuracy[0]), w = id => pct(wiring.conditions[`${id}/12`].accuracy[0]), t = Object.fromEntries(Object.entries(C['distance/moving/5'].transfer).map(([k, v]) => [k, pct(v[0])])), m = results.meta, worst = Object.entries(C['distance/moving/12'].confusions).filter(([k]) => k.split('>')[0] !== k.split('>')[1]).sort((x, y) => y[1] - x[1])[0][0].split('>');
   $('labAnswer').textContent = `In this model, yes, up close: after ${m.training.toLocaleString('en-US')} answers it picks the right word part ${a('distance/moving/5')} of the time from 5 mm away, where guessing gives 25%. But it learns shapes, not letters. Show it the same words in capitals and it falls to ${t.upper}; in an unseen monospaced font, to ${t.mono}.`;
   $('labMeta').textContent = `${m.flies} simulated flies per condition, ${m.training.toLocaleString('en-US')} practice answers, then ${m.testing} test answers with learning off. Bands and lines show 95% confidence intervals over flies. The three wrong tiles are always the same kind of word part as the right one.`;
   $('labFigs').innerHTML = [
@@ -219,10 +233,12 @@ async function showResults() {
     `<div class="lab-card"><h3>Expected, not found: sharper sight from movement</h3><p>The project’s requirements expect small head movements to resolve detail finer than the spacing of the fly’s facets. In this model they do not. When the eye holds the image instead of signalling change, moving and still flies read equally well at 12 mm (${a('distance/sustained-moving/12')} and ${a('distance/sustained-still/12')}), and so do flies given facets twice as sharp (${a('sharp/moving')} and ${a('sharp/still')}). Here movement matters because it stops the image from fading.</p></div>`,
     fig('figAblate', 'What happens when a part is taken away', `At 12 mm, where there is room to get better or worse. Red marks show guessing. Reward and movement are essential. The Kenyon cells are not: without them the fly learns faster.`),
     `<div class="lab-card"><h3>Expected, not found: a better reader from fly wiring</h3><p>The project asks whether a fly’s wiring gives a learner a head start. On this task the mushroom body layer costs accuracy: ${a('distance/moving/12')} with it, ${a('ablation/direct')} when the eye’s signals reach the output directly, ${a('ablation/dense')} when inhibition is removed and every cell stays active. In a follow-up with four times the practice the gap shrank to about 2 points. Fifteen shapes in one font may be too easy to need it. Whether it helps with many more words, or when cells must be shared between meanings, is untested.</p></div>`,
+    fig('figFields', 'What a real fly’s memory cells look at', `Eight of the 172 visual Kenyon cells on one side of a real fly’s brain, traced from the eye through the neurons in between. Each disc is the whole eye; bright spots count most, gold where the cell prefers brighter, blue where it prefers darker. Most cells take in much of the view, so none of them watches a single letter.`),
+    fig('figWiring', 'A real fly’s wiring can read, but no better than random wiring', `At 12 mm; from 5 mm every wiring reaches about 99%. The real cells pick the right tile ${w('right')} and ${w('left')} of the time. As many cells that each listen to six random places manage ${w('random places')}. Real cells overlap in what they see, which probably costs accuracy. The orderly map of the eye wins some of it back: move the places about, the same way for all cells, and it falls to ${w('scattered alike')}. Red marks show guessing.`),
     fig('figTransfer', 'It remembers shapes; it does not know letters', `Taught in one font at 5 mm, then tested without further learning. Red marks show guessing. A blank bar as long as the word gets ${t.bars}, more than the word itself in capitals. Part of the loss is width: these fonts set longer or shorter words, and a serif font resized to the trained width is read 90% of the time.`),
     `<div class="lab-card"><h3>What a reading teacher would recognise</h3><p>Many children first know a few words by how they look, the way they know a logo, before they use the letters. Linnea Ehri called this phase pre-alphabetic. This fly never leaves it, by design: it has no units for letters, so nothing it learns about the letters of one word can carry over to another. That carrying over is what learning to read adds.</p><p>Critics raised the same point about baboons trained to tell words from nonwords: matching whole patterns can look like reading. The comparison with children is an analogy, not a result.</p></div>`,
     fig('figConf', 'What it mixes up', `Rows are the part it needed, columns the part it chose, in percent, at 12 mm. Its most common mistake is choosing “${worst[1]}” for “${worst[0]}”.`, 'wide', 'matrix'),
-    `<div class="lab-card wide"><details><summary>Every condition as a table</summary><div style="overflow-x:auto"><table><thead><tr><th>Condition</th><th>Right</th><th>95% interval</th></tr></thead><tbody>${Object.entries(C).map(([k, v]) => `<tr><td>${k}</td><td>${(v.accuracy[0] * 100).toFixed(1)}%</td><td>${(v.accuracy[1] * 100).toFixed(1)} to ${(v.accuracy[2] * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></details></div>`].join('');
+    `<div class="lab-card wide"><details><summary>Every condition as a table</summary><div style="overflow-x:auto"><table><thead><tr><th>Condition</th><th>Right</th><th>95% interval</th></tr></thead><tbody>${[...Object.entries(C), ...Object.entries(wiring.conditions).map(([k, v]) => [`wiring/${k}`, v])].map(([k, v]) => `<tr><td>${k}</td><td>${(v.accuracy[0] * 100).toFixed(1)}%</td><td>${(v.accuracy[1] * 100).toFixed(1)} to ${(v.accuracy[2] * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></details></div>`].join('');
   $('labResults').hidden = false; drawResults();
 }
 
@@ -230,7 +246,7 @@ async function showResults() {
 export function open(host) {
   if (!host.firstChild) {
     host.innerHTML = HTML; $('labDist').value = pupil.settings.distance; const out = () => { $('labDistOut').textContent = `${$('labDist').value} mm`; }; out();
-    $('labDist').addEventListener('input', out); ['labDist', 'labMove', 'labFew'].forEach(id => $(id).addEventListener('change', rebuild)); $('labDopa').addEventListener('change', e => { pupil.settings.dopamine = e.target.checked; });
+    $('labDist').addEventListener('input', out); ['labDist', 'labMove', 'labCells'].forEach(id => $(id).addEventListener('change', async () => { if ($('labCells').value === 'real' && !await loadFields()) { $('labCells').value = String(pupil.settings.kcs); $('labSays').textContent = 'The real wiring could not be loaded.'; return; } rebuild(); })); $('labDopa').addEventListener('change', e => { pupil.settings.dopamine = e.target.checked; });
     $('labPlay').addEventListener('click', e => { state.playing = !state.playing; e.target.textContent = state.playing ? 'Pause' : 'Play'; }); $('labNew').addEventListener('click', rebuild); $('labFast').addEventListener('click', () => { state.fast += 500; });
     $('labText').addEventListener('input', guess); host.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => { $('labText').value = b.dataset.try; guess(); }));
     $('labSays').textContent = 'A new fly, untaught. It starts by guessing.'; new ResizeObserver(() => { if (state.open) { drawCurve(); drawResults(); drawCells(state.trial && state.trial.codes[Math.min(3, state.tile)]); } }).observe(host); showResults();
