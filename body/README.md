@@ -6,7 +6,7 @@ It covers part of the ticket. What is real and what is not:
 
 - **Physics:** how the body moves, whether it stays up, how hard each foot pulls and presses, and the torque at each leg joint.
 - **Written by hand:** the gait. `walker.js` says where each foot should go, in a tripod pattern, and the model's own motors try to get there. No controller is learned, and no connectome is involved.
-- **Still posed:** the press on a tile, and every other experiment. The app draws its own fly, at 1.2 times the model's size, on the model's movements.
+- **Still posed:** the press on a tile, every other experiment, and butterfly mode. The app draws its own fly, at 1.2 times the model's size, on the model's movements.
 
 ## What it does
 
