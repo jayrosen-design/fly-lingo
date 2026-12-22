@@ -29,14 +29,16 @@ function base(session, verb, object, experiment, extensions) {
     },
   };
 }
-// a trial, as the dashboards record it: what the fly needed, what it chose, and the reward it learned from
+// A trial, as the dashboards record it: what the fly needed, what it chose, and the reward it learned from. When the skill practised is
+// not itself the answer, the trial also says which question it was (`item`) and what was expected (`answer`). A null `answer` or
+// `response` is left out: no single right wording, or a word misread without a record of what was said.
 export function answered(session, trial, experiment) {
-  const needed = String(trial.needed), chosen = String(trial.chosen);
+  const { needed: skill, item = skill, answer = skill, response = trial.chosen } = trial, asked = String(item);
   const s = base(session, 'answered', {
-    objectType: 'Activity', id: `${SITE}/xapi/items/${slug(needed)}`,
-    definition: { name: { 'en-US': needed }, type: 'http://adlnet.gov/expapi/activities/cmi.interaction', interactionType: 'fill-in', correctResponsesPattern: [needed] },
-  }, experiment, { [`${EXT}/simulated-seconds`]: round(trial.t), [`${EXT}/word`]: String(trial.word), [`${EXT}/learner`]: trial.learner || 'rule' });
-  s.result = { success: !!trial.correct, response: chosen, ...(trial.dwell > 0 ? { duration: duration(trial.dwell) } : {}), extensions: { [`${EXT}/reward`]: trial.R, [`${EXT}/expected-value`]: round(trial.V), [`${EXT}/weight-change`]: round(trial.dw) } };
+    objectType: 'Activity', id: `${SITE}/xapi/items/${slug(asked)}`,
+    definition: { name: { 'en-US': asked }, type: 'http://adlnet.gov/expapi/activities/cmi.interaction', interactionType: 'fill-in', ...(answer === null ? {} : { correctResponsesPattern: [String(answer)] }) },
+  }, experiment, { [`${EXT}/simulated-seconds`]: round(trial.t), [`${EXT}/word`]: String(trial.word), [`${EXT}/skill`]: String(skill), [`${EXT}/learner`]: trial.learner || 'rule' });
+  s.result = { success: !!trial.correct, ...(response === null ? {} : { response: String(response) }), ...(trial.dwell > 0 ? { duration: duration(trial.dwell) } : {}), extensions: { [`${EXT}/reward`]: trial.R, [`${EXT}/expected-value`]: round(trial.V), [`${EXT}/weight-change`]: round(trial.dw) } };
   return s;
 }
 // one foot coming down on the glass, on a word part or between them
@@ -47,11 +49,12 @@ export function contacted(session, contact, experiment) {
 }
 
 // The latest statements of this visit, with a running count, so a long session cannot fill the memory.
+// When it is full the oldest foot contact goes first: contacts outnumber answers by about a hundred to one.
 export class StatementLog {
   constructor(limit = 20000) { this.limit = limit; this.items = []; this.total = 0; this.counts = {}; this.bytes = 0; this.started = Date.now(); }
 
   add(s) {
-    this.items.push(s); if (this.items.length > this.limit) this.items.shift();
+    this.items.push(s); if (this.items.length > this.limit) this.items.splice(Math.max(0, this.items.findIndex(x => x.verb.id === VERBS.contacted.id)), 1);
     const verb = s.verb.display['en-US']; this.counts[verb] = (this.counts[verb] || 0) + 1; this.total++; this.bytes += JSON.stringify(s).length + 1;
   }
 
@@ -61,8 +64,8 @@ export class StatementLog {
 }
 export const parseJSONL = text => text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
 
-// back from statements to rows an analysis can use: { person, item, correct, time in ms }
+// back from statements to rows an analysis can use: { person, item (the skill practised), correct, time in ms }
 export function responses(statements) {
   return statements.filter(s => s.verb.id === VERBS.answered.id && s.result && typeof s.result.success === 'boolean')
-    .map(s => ({ person: (s.actor.account && s.actor.account.name) || s.actor.name, item: s.object.definition ? s.object.definition.name['en-US'] : s.object.id, correct: s.result.success, time: Date.parse(s.timestamp) }));
+    .map(s => ({ person: (s.actor.account && s.actor.account.name) || s.actor.name, item: s.context?.extensions?.[`${EXT}/skill`] ?? (s.object.definition ? s.object.definition.name['en-US'] : s.object.id), correct: s.result.success, time: Date.parse(s.timestamp) }));
 }

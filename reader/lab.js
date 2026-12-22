@@ -14,7 +14,7 @@ export const pupil = { fly: null, seed: 0, settings: { distance: DEFAULTS.distan
 export function hatch() { const s = pupil.settings; pupil.seed++; pupil.fly = new Reader({ distance: s.distance, sweep: s.sweep, kcs: s.kcs }, pupil.seed); pupil.order = rng(pupil.seed * 31 + 7); pupil.answers = 0; pupil.history = []; }
 hatch();
 // one answer: `labels` are the tiles on offer; the caller may delay the reward, as the walking fly does
-export function answer(goal, labels) { const { pick, values, codes } = pupil.fly.choose(goal, labels.map(image)); return { goal, labels, pick, values, code: codes[pick], codes }; }
+export function answer(goal, labels) { const { pick, values, codes } = pupil.fly.choose(goal, labels.map(image)); return { fly: pupil.fly, goal, labels, pick, values, code: codes[pick], codes }; }
 export function reward(a, right) {
   const out = pupil.settings.dopamine ? pupil.fly.learn(a.goal, a.code, right ? 1 : 0) : { V: a.values[a.pick], surprise: (right ? 1 : 0) - a.values[a.pick] };
   pupil.answers++; pupil.history.push(right ? 1 : 0); return { ...out, eta: pupil.settings.dopamine ? pupil.fly.p.eta : 0, after: i => pupil.fly.value(a.goal, a.codes[i]) };
@@ -232,5 +232,6 @@ export function open(host) {
   }
   state.open = true; if (!state.trial) nextTrial(); drawCurve(); status(); guess(); requestAnimationFrame(tick);
 }
-export function close() { state.open = false; state.fast = 0; }
+export function close() { state.open = false; state.fast = 0; if ($('labFast')) $('labFast').textContent = 'Practise 500 answers'; }
+export function reset() { if ($('labFast')) rebuild(); else hatch(); }
 window.__lab = { pupil, state, answer, reward }; // debug hook, like window.__cls

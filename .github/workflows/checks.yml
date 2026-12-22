@@ -25,6 +25,9 @@ jobs:
       - name: Answers
         working-directory: tools
         run: npm run answers
+      - name: Records
+        working-directory: tools
+        run: npm run records
       - name: Smoke test
         working-directory: tools
         run: npm run smoke

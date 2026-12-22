@@ -30,8 +30,29 @@ export function calibrate(rows, { guess = 0, iterations = 200, tolerance = 1e-5 
     sd = clamp(Math.sqrt(second / n), 0.05, LIMIT); weights = normalWeights(sd);
     if (Math.abs(ll - logLik) < tolerance * n / 100) { logLik = ll; break; } logLik = ll;
   }
-  const se = difficulty.map((b, i) => 1 / Math.sqrt(score(b, right[i], total, guess).information));
+  const se = standardErrors(rows, difficulty, right, total, sd, weights, guess);
   return { difficulty, se, sd, guess, logLik, iterations: used, persons: n, items: m };
+}
+// Standard errors from the observed information of the marginal likelihood (Louis 1982): the information there would be if abilities
+// were known, less what is lost because each is only known as a spread. Covers the difficulties and the spread of ability together.
+function standardErrors(rows, difficulty, right, total, sd, weights, guess) {
+  const m = difficulty.length, H = 1e-4, info = Array.from({ length: m + 1 }, () => new Float64Array(m + 1));
+  difficulty.forEach((b, i) => { info[i][i] = (score(b - H, right[i], total, guess).gradient - score(b + H, right[i], total, guess).gradient) / (2 * H); }); info[m][m] = 2 * rows.length / (sd * sd);
+  const P = difficulty.map(b => nodes.map(t => clamp(probability(t, b, guess), 1e-9, 1 - 1e-9))), slope = difficulty.map(b => nodes.map(t => { const L = logistic(t - b); return -(1 - guess) * L * (1 - L); })), spread = nodes.map(t => t * t / sd ** 3 - 1 / sd);
+  for (const row of rows) {
+    const post = nodes.map((_, k) => { let l = weights[k]; for (let i = 0; i < m; i++) l *= row[i] ? P[i][k] : 1 - P[i][k]; return l; }), sum = post.reduce((a, b) => a + b, 0);
+    const s = Array.from({ length: m + 1 }, (_, i) => i === m ? spread : nodes.map((_, k) => slope[i][k] / (row[i] ? P[i][k] : P[i][k] - 1))), mean = s.map(v => v.reduce((a, x, k) => a + x * post[k], 0) / sum);
+    for (let i = 0; i <= m; i++) for (let j = 0; j <= i; j++) { let c = 0; for (let k = 0; k < POINTS; k++) c += post[k] * s[i][k] * s[j][k]; c = c / sum - mean[i] * mean[j]; info[i][j] -= c; if (i !== j) info[j][i] -= c; }
+  }
+  const inverse = invert(info); return difficulty.map((_, i) => Math.sqrt(Math.max(0, inverse[i][i])));
+}
+function invert(a) {   // Gauss–Jordan elimination with row swaps
+  const n = a.length, M = a.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => +(i === j))]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]];
+    const d = M[c][c]; for (let j = c; j < 2 * n; j++) M[c][j] /= d; for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; if (f) for (let j = c; j < 2 * n; j++) M[r][j] -= f * M[c][j]; }
+  }
+  return M.map(r => r.slice(n));
 }
 function score(b, right, total, guess) {   // derivative of the expected log-likelihood with respect to difficulty, and its expected information
   let gradient = 0, information = 0;

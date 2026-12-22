@@ -35,7 +35,7 @@ npm install && npx playwright install chromium   # once
 npm test                                         # unit tests, then the page itself in headless Chromium
 ```
 
-- **`npm test`** exits with an error if anything fails. After the unit tests, `answers.mjs` has the fly answer in Walking (posed and on the physics body), Flying and Touch and checks that the page outlines the word it chose, in the right colour, and records it. Then the smoke test opens every view, starts all twenty experiments, teaches a fly in the Reading lab and has it answer on the phone. Any script error, failed request or missing diagram on the way is a failure. `node smoke.mjs --shots ../shots` also saves pictures. `.github/workflows/checks.yml` runs the same steps on every push and pull request.
+- **`npm test`** exits with an error if anything fails. After the unit tests, `answers.mjs` has the fly answer in Walking (posed and on the physics body), Flying and Touch and checks that the page outlines the word it chose, in the right colour, and records it. `records.mjs` checks that the saved record of every kind of answer agrees with itself, through pauses, resets and changes of fly. Then the smoke test opens every view, starts all twenty experiments, teaches a fly in the Reading lab and has it answer on the phone. Any script error, failed request or missing diagram on the way is a failure. `node smoke.mjs --shots ../shots` also saves pictures. `.github/workflows/checks.yml` runs the same steps on every push and pull request.
 - **`node capture.mjs`** films the simulation one frame at a time. It builds a test page from `index.html` (which stays as it is) with a clock that moves only between frames and a seeded `Math.random`, so a slow machine drops nothing and the same command gives the same pictures. This records 30 frames of Walking, then records them again and fails unless every frame is identical:
 
   ```
@@ -197,7 +197,7 @@ Everything is computed from the live session, except the calibrated Wright map. 
 
 ### Telemetry
 
-Every right or wrong answer becomes an xAPI statement (IEEE 9274.1.1): the student's, the 24 classroom flies' and the maze's caterpillars'. So does every foot that lands on the phone in Walking, Flying and Touch. Statements name the insect, the word part it needed, the one it chose, the reward R, its expectation V and the change in memory, and say that the learner is simulated. They stay in the browser. **Save statements** on the Session card writes them to a file, one per line, which is also the form a Learning Record Store takes in; none is connected. The unit tests check the statements against a published xAPI validator.
+Every right or wrong answer becomes an xAPI statement (IEEE 9274.1.1): the student's, the 24 classroom flies' and the maze's caterpillars'. So does every foot that lands on the phone in Walking, Flying and Touch. Statements name the insect, the question, the skill it practises, the answer expected and the one given, the reward R, its expectation V and the change in memory, and say that the learner is simulated. Durations count simulated seconds, so a pause adds nothing. They stay in the browser. **Save statements** on the Session card writes the latest 20,000 (the oldest foot contacts go first when it is full, so answers are kept) to a file, one per line, which is also the form a Learning Record Store takes in; none is connected. The unit tests check the statements against a published xAPI validator.
 
 Measured at normal speed, over three simulated minutes each:
 

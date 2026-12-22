@@ -34,6 +34,16 @@ try {
   await view('dash'); const [file] = await Promise.all([p.waitForEvent('download', { timeout: 20000 }), p.click('#xaSave')]), saved = parseJSONL(fs.readFileSync(await file.path(), 'utf8'));
   check(saved.length > 0 && saved.every(s => s.actor && s.verb && s.object), `Save statements writes a file of ${saved.length} statements`);
   await p.setViewportSize({ width: 390, height: 844 }); for (const v of ['home', 'dash', 'about', 'lab']) { await view(v); check(!await spills(v), `view ${v} fits a phone screen`); } if (shots) await p.screenshot({ path: path.join(shots, 'lab-phone.png') });
+  for (const width of [390, 360, 320]) {
+    await p.setViewportSize({ width, height: 740 }); await wait(200); const clash = await p.evaluate(() => { const box = [...document.querySelectorAll('header button, header a, header summary')].filter(e => e.offsetParent && !e.closest('[role="menu"], [role="listbox"], .menu')).map(e => ({ name: e.textContent.trim() || e.getAttribute('aria-label'), r: e.getBoundingClientRect() })).filter(x => x.r.width);
+      const out = box.filter(x => x.r.right > innerWidth + 0.5 || x.r.left < -0.5).map(x => `${x.name} is cut off`); box.forEach((a, i) => box.slice(i + 1).forEach(c => { if (Math.min(a.r.right, c.r.right) - Math.max(a.r.left, c.r.left) > 0.5 && Math.min(a.r.bottom, c.r.bottom) - Math.max(a.r.top, c.r.top) > 0.5) out.push(`${a.name} overlaps ${c.name}`); })); return out; });
+    check(!clash.length, `the header's buttons are clear of each other at ${width} px${clash.length ? `: ${clash.slice(0, 3).join('; ')}` : ''}`);
+  }
+  // a part of the app that cannot load says so, and the rest carries on
+  where = 'failed loads'; const q = await b.newPage({ viewport: { width: 1000, height: 700 } }); await q.route(/mujoco\.wasm|reader\/lab\.js/, r => r.abort()); await q.goto(srv.url + '/#simulate'); await q.waitForFunction(() => document.getElementById('loading').hidden, null, { timeout: 60000 });
+  await q.click('#bodyBtn'); check(await q.waitForFunction(() => document.getElementById('bodyBtn').textContent.includes('did not load'), null, { timeout: 15000 }).then(() => true, () => false), 'without its physics file, the Body button says so');
+  await q.click('#learnerBtn'); check(await q.waitForFunction(() => document.getElementById('learnerBtn').textContent.includes('did not load'), null, { timeout: 15000 }).then(() => true, () => false), 'without the reader, the Learner button says so');
+  await q.click('.tabs [data-view="lab"]'); check(await q.waitForFunction(() => document.getElementById('view-lab').textContent.includes('did not load'), null, { timeout: 15000 }).then(() => true, () => false), 'without the reader, the lab says so'); await q.close();
 } finally { await b.close(); srv.close(); }
 if (problems.length) { console.error(`\n${problems.length} problem(s):\n` + [...new Set(problems)].map(x => '  ' + x).join('\n')); process.exit(1); }
 console.log('\nsmoke test passed');
