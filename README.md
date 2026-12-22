@@ -4,13 +4,13 @@
 
 A browser simulation of a fruit fly learning to build words. A procedural three.js fly reads a prefix + root + suffix task off a smartphone screen and answers by touching word-part tiles or typing letters, in four student experiments: walking across the phone, flying up to read and diving down to land on its answer, holding a fly-sized phone to swipe and tap, and spelling the word key by key on a laptop. Two more experiments put flies on the other side of the desk: a teacher grading those students from a fly-sized laptop, and a district admin proctoring nine webcam sessions with a vision overlay and an assistant called FlyAI. A side panel shows its central nervous system as a point cloud whose regions light up with what the fly is doing, and a dopamine reward signal that strengthens its memory of each word part.
 
-It is the interactive front end of the Embodied Drosophila Literacy Simulation (EDLS) described in the project's technical requirement document. Everything here is procedural and runs client side in one HTML file; the connectome controller, MuJoCo body and telemetry pipeline from the TRD are the planned back end (see [Where this sits in the EDLS](#where-this-sits-in-the-edls)).
+It is the interactive front end of the Embodied Drosophila Literacy Simulation (EDLS) described in the project's technical requirement document. Everything here is simulated and runs client side with no build step; the connectome controller, MuJoCo body and the store that telemetry is sent to are the planned back end (see [Where this sits in the EDLS](#where-this-sits-in-the-edls)).
 
-![The fly walking across the phone screen toward the count tile, with the brain panel on the right](docs/screenshots/overview.png)
+![The fly walking across the phone screen onto the re- tile, with the live metrics on the left and the brain panel on the right](docs/screenshots/overview.png)
 
 ## Running it
 
-Serve the folder over HTTP and open `index.html`. ES modules and three.js load from jsdelivr, so it needs a server and network access, but no build step.
+Serve the folder over HTTP and open `index.html`. It uses ES modules, so it needs a server, but there is no build step. three.js and Mermaid are in `lib/`, so it also runs without a network.
 
 ```
 python3 -m http.server 8000
@@ -19,11 +19,32 @@ python3 -m http.server 8000
 
 ### Deploying on Vercel
 
-The repository is a static site, so it deploys as is: import it at [vercel.com/new](https://vercel.com/new), leave the framework preset on "Other" with no build command and the output directory at the repository root, and deploy. `vercel.json` sets caching for the research PDFs and screenshots. Or use the button:
+The repository is a static site, so it deploys as is: import it at [vercel.com/new](https://vercel.com/new), leave the framework preset on "Other" with no build command and the output directory at the repository root, and deploy. `vercel.json` sets caching for the research PDFs and screenshots, and the two headers (COOP and COEP) that isolate the page from other origins, which browsers require before they allow WebAssembly threads. With them on, anything the page loads from another site must opt in, which is one more reason the libraries are served from here. Or use the button:
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fjayrosen-design%2Ffly-lingo)
 
 From a terminal with the Vercel CLI, `npx vercel` from the repository root does the same.
+
+## Checks, capture and experiments
+
+The site needs none of this. The tools live in `tools/` with their own `package.json`; Node 22 or later.
+
+```
+cd tools
+npm install && npx playwright install chromium   # once
+npm test                                         # unit tests, then the page itself in headless Chromium
+```
+
+- **`npm test`** exits with an error if anything fails. After the unit tests, `answers.mjs` has the fly answer in Walking, Flying and Touch and checks that the page outlines the word it chose, in the right colour, and records it. Then the smoke test opens every view, starts all twenty experiments, teaches a fly in the Reading lab and has it answer on the phone. Any script error, failed request or missing diagram on the way is a failure. `node smoke.mjs --shots ../shots` also saves pictures. `.github/workflows/checks.yml` runs the same steps on every push and pull request.
+- **`node capture.mjs`** films the simulation one frame at a time. It builds a test page from `index.html` (which stays as it is) with a clock that moves only between frames and a seeded `Math.random`, so a slow machine drops nothing and the same command gives the same pictures. This records 30 frames of Walking, then records them again and fails unless every frame is identical:
+
+  ```
+  node capture.mjs --exp 1 --frames 30 --out ../frames --check
+  ```
+
+  Also `--fps`, `--warmup` (seconds simulated first), `--cam follow|phone|back`, `--seed` and `--size 1280x720`.
+- **`node reader-experiment.mjs`** repeats the Reading lab's experiment and writes `reader/results.json` (about 13 minutes on four cores). `make-cohort.mjs` makes the 600 readers behind the calibrated Wright map, `results-table.mjs` rewrites the tables in the methods note, and `exposure-check.mjs` is the follow-up on random rewards.
+- **`node xapi-volume.mjs 1 2 3`** measures how many xAPI statements a minute of each experiment makes, and **`node analyze-statements.mjs file.jsonl`** reads a saved file of them.
 
 ## Trailer
 
@@ -64,9 +85,9 @@ A second one-minute cut for the science poster, *Can a fruit fly learn how to re
 
 It plays at the top of The student experiments on About. It opens with the question and a method card (one simulated brain from the FlyWire and MaleCNS connectomes, fifteen reading tasks, learning by Δw = η(R − V)). It closes on two dashboard scrolls (connectome and psychometrics) and the question again, over a slower 75 BPM score.
 
-## Four views
+## Five views
 
-The app is one page with four views, switched by the tabs in the header and by hash routes (`#home`, `#simulate`, `#dashboards`, `#about`). The home page explains the project and shows a card for each experiment; picking a card opens that experiment in the simulator.
+The app is one page with five views, switched by the tabs in the header and by hash routes (`#home`, `#simulate`, `#lab`, `#dashboards`, `#about`). The home page explains the project and shows a card for each experiment; picking a card opens that experiment in the simulator.
 
 ![The home page: a short explanation of the project and a grid of twenty experiment cards](docs/screenshots/home.png) It works at phone width. The **Hide metrics / Show metrics** button in the arena hides every panel (the dashboard dock, the bottom strip and the scenario panel) so the 3D view fills the screen; phones start with the metrics hidden, and the choice is remembered. With metrics shown on a phone, the strip and the scenario panel sit under the arena, which keeps at least half the screen. The experiment list scrolls on its own line so speed, camera and Play stay in reach, the camera pulls back on a portrait screen, the fly-eye inset gives way on short screens, and a landscape phone shows only the arena. The dashboards stack to one column.
 
@@ -74,10 +95,27 @@ The app is one page with four views, switched by the tabs in the header and by h
 
 | | |
 | --- | --- |
-| ![The Simulate view: the fly taking off in Experiment 2, brain panel on the right](docs/screenshots/app-simulate.png) | ![The Dashboards view: psychometric cards with the Q-matrix, G-DINA mastery, Half-Life Regression and the Wright map](docs/screenshots/dashboards-3.png) |
-| **Simulate.** The arena with the fly-eye inset, a scenario panel on the right, an Experiment dropdown in the header, a dockable dashboard panel on the left that switches to the running experiment's dashboard (1 Kinematic, 2 Curriculum, 3 Psychometric, 4 Connectomic, 5 Teacher, 6 Admin, 7 Classroom, 8 Phonics, 9 Reading, 10 Writing, 11 VR, 12 AR, 13 Scrabble, 14 Paper book, 15 Geography; a green dot marks it; pick another with the buttons at its top, or hide it; its header names the dashboard and offers Notes for the explanatory text, Collapse all, and Full view, and each card folds by clicking its title), and a bottom strip of six live charts. The right panel and the strip also change with the experiment; see the table below. | **Dashboards.** Four dashboards from the EDLS psychometric specification, fed by telemetry from the running simulation. |
+| ![The Simulate view: the fly diving to its answer in Experiment 2, live metrics on the left, brain panel on the right](docs/screenshots/app-simulate.png) | ![The Dashboards view: psychometric cards with the Q-matrix, G-DINA mastery, Half-Life Regression and the Wright map](docs/screenshots/dashboards-3.png) |
+| **Simulate.** The arena with the fly-eye inset, a scenario panel on the right, an Experiment dropdown in the header, a dockable dashboard panel on the left that switches to the running experiment's dashboard (1 Kinematic, 2 Curriculum, 3 Psychometric, 4 Connectomic, 5 Teacher, 6 Admin, 7 Classroom, 8 Phonics, 9 Reading, 10 Writing, 11 VR, 12 AR, 13 Scrabble, 14 Paper book, 15 Geography; a green dot marks it; pick another with the buttons at its top, or hide it; its header names the dashboard and offers Notes for the explanatory text, Collapse all, and Full view, and each card folds by clicking its title), and a bottom strip of six live charts. The right panel and the strip also change with the experiment; see the table below. | **Dashboards.** The four dashboards of the EDLS psychometric specification and one for each later experiment, fed by telemetry from the running simulation. |
 | ![The Dashboards view on a phone: adhesion and contrast cards stacked](docs/screenshots/phone-dashboards.png) | ![The About view: research library with report thumbnails, page images and download buttons](docs/screenshots/about-library.png) |
 | **Phone layout.** Single-column cards, header controls in a strip. | **About.** What the app simulates and what it is trying to learn, the research library with downloadable PDFs and page images, and all 187 sources the reports cite. |
+
+### Reading lab
+
+![The Reading lab: four word tiles, one of them as the fly's eye sees it, and the Kenyon cells it sets off](docs/screenshots/reading-lab.png)
+
+In most of the app the fly does not read. It knows which tile is right and flips a coin weighted by a memory number. The Reading lab (`#lab`) asks whether it can do without that help. Its neural reader gets only the pixels of four tiles, seen through a model of the compound eye, and a reward for the one it picks. A tile passes through 750 ommatidia during six small head movements, then change-detecting ON and OFF channels, then 2,000 Kenyon cells of which the strongest 5% stay active, then one output neuron per meaning. Learning is the project's own rule, Δw = η(R − V), on the synapses of the active cells.
+
+You can teach a fly in the page, move the phone away, still its head, take out its Kenyon cells or its dopamine, and type your own word to fool it. In Walking, Flying and Touch, the **Learner** button hands the fly on the phone the same reader; the memory rule stays the default.
+
+The controlled experiment behind the page (40 conditions, 20 simulated flies each, guessing 25%) found:
+
+- **It learns, up close.** 99% right at 5 mm after 1,200 answers, 86% at 12 mm, close to guessing at 40 mm.
+- **A still head reads nothing** when the eye signals only change: 25% at 12 mm against 86% with head movements of 2.25°. That follows from the assumption; with an eye that holds its image, moving and still flies score the same. Movement did not give sight finer than the facet spacing, which the requirement document expects.
+- **The mushroom body layer did not help.** 86% with it and 92% with the eye wired straight to the output, on this small task.
+- **It knows shapes, not letters.** Taught in one font, it scores 29% in a monospaced one and 39% in capitals. A blank bar as long as the word scores 46%.
+
+Everything is simulated; no animal was tested. Methods, full tables and limits are in [`reader/README.md`](reader/README.md).
 
 ### Controls
 
@@ -142,20 +180,43 @@ The left panel docks the most related dashboard. The right panel and the bottom 
 
 ### The dashboards
 
-Everything is computed from the live session. Where a quantity stands in for a sensor or model the app does not yet have, the card says so.
+Everything is computed from the live session, except the calibrated Wright map. Where a quantity stands in for a sensor or model the app does not yet have, the card says so.
 
 1. **Kinematic and sensorimotor.** Tarsal adhesion (pads in contact, about 12 µN each), ommatidial contrast sampled from the real screen texture where the head camera's axis meets the glass, a joint-torque proxy from foot speeds, the microsaccadic gaze path drawn on a miniature screen, and viewing distance against the 1 to 10 mm acuity band with an acuity heatmap of where the fly looked while inside it.
 2. **Connectomic and neurophysiological.** Live afferent, intrinsic and efferent activity as a directed graph coloured by neurotransmitter class; the PAM rule Δw = η(R − V) per answer, which is now the rule the fly's memory actually uses; short-term versus long-term memory traces; a region-to-region connectivity matrix with a MaleCNS v1.0 / FlyWire FAFB toggle (the FAFB view greys out the nerve-cord rows the dataset lacks); a table of which region groups each experiment drives, from the session's mean activity; and a motivation trace of dopamine against every right and wrong answer.
-3. **Psychometric and cognitive diagnosis.** The Q-matrix from the specification, G-DINA attribute posteriors from session proxies, Half-Life Regression forgetting curves per word part with a configurable P(fail) alert, memory curves for every word part over the session, and a Wright map with the fly's ability θ and its standard error against task difficulties, plus an S-X² misfit flag at 1.5.
+3. **Psychometric and cognitive diagnosis.** The Q-matrix from the specification, G-DINA attribute posteriors from session proxies, Half-Life Regression forgetting curves per word part with a configurable P(fail) alert, memory curves for every word part over the session, and a Wright map with the fly's ability θ and its standard error against task difficulties, plus an S-X² misfit flag at 1.5. Those cards follow one fly, so they are stand-ins and say so. In the specification's Q-matrix every task needs both α1 and α4, so no pattern of answers could tell those two apart, whatever the model. The **calibrated Wright map** below them ([picture](docs/screenshots/dashboards-3-calibrated.png)) is a real estimate: 600 simulated readers from the Reading lab sat the same 30 questions, and the browser estimates every question's difficulty and every fly's ability, with standard errors, by marginal maximum likelihood. It compares the plain Rasch model with one that allows for guessing among four choices and flags questions whose S-X² is 1.5 or more per degree of freedom.
 4. **Curriculum adaptation.** A toy mLSTM cell running the specification's stabilised update on keys from the fly's sensory stream (C_t heat grid, m_t and n_t traces), and the Decision Transformer panel: return-to-go target, difficulty level, and path divergence between the fly's actual path and a ghosted optimal path to the correct tile, which resets the curriculum a level when it exceeds 10. Difficulty changes the distractors: from level 3 they share the needed part's kind.
+
+### Telemetry
+
+Every right or wrong answer becomes an xAPI statement (IEEE 9274.1.1): the student's, the 24 classroom flies' and the maze's caterpillars'. So does every foot that lands on the phone in Walking, Flying and Touch. Statements name the insect, the word part it needed, the one it chose, the reward R, its expectation V and the change in memory, and say that the learner is simulated. They stay in the browser. **Save statements** on the Session card writes them to a file, one per line, which is also the form a Learning Record Store takes in; none is connected. The unit tests check the statements against a published xAPI validator.
+
+Measured at normal speed, over three simulated minutes each:
+
+| Experiment | Answers a minute | Foot contacts a minute | KB a minute |
+| --- | --- | --- | --- |
+| Walking | 11 | 1,045 | 1,101 |
+| Classroom | 274 | 0 | 361 |
+| Flying | 9.3 | 56 | 70 |
+| Touch | 17 | 37 | 61 |
+| Spelling | 38 | 0 | 51 |
+| Phonics | 33 | 0 | 44 |
+| Caterpillar maze | 28 | 0 | 38 |
+| Reading, Writing, VR, AR, Geography, Mathematics, Retro computer, Arcade, Videogame | 1.7 to 11 | none | 14 or less |
+
+Walking makes the most because every step is a contact: a school day of it would be hundreds of megabytes, so a store would want contacts summarised or sampled.
+
+Teacher and District admin do not answer word-part questions. Scrabble and Paper book keep their scores on their own dashboards.
+
+`tools/analyze-statements.mjs` reads a saved file and lists what is due for review: it fits a half-life to each learner's repeated answers and flags parts whose chance of being forgotten has passed 50%. With at least 100 learners who answered the same questions it also calibrates them and flags misfits.
 
 ## Experiment 1 in detail
 
 | | |
 | --- | --- |
-| ![Whole-phone camera: the lesson screen with three slots and four tiles, the fly standing on the pre- tile](docs/screenshots/whole-phone.png) | ![The fly after a wrong tap: the -able tile edge flashes red and the feedback line says to try another tile](docs/screenshots/tap.png) |
+| ![Whole-phone camera: the lesson screen with three slots and four tiles, the fly walking on to the re- tile](docs/screenshots/whole-phone.png) | ![The fly after a wrong tap: it pressed pre- and the tile's edge turns red](docs/screenshots/tap.png) |
 | **Whole phone.** The lesson screen is a canvas texture: progress, the meaning to build, three slots, four tiles, a feedback line. Tile pixel rectangles map to world coordinates the fly walks to. | **A wrong tap.** The tile flashes red, the lateral horn and descending neurons fire, the fly flinches, dopamine drops and that word part's memory weakens slightly. |
-| ![The fly after a correct tap: re- sits in the prefix slot, dopamine is at 0.62 and memory for re- has risen](docs/screenshots/reward.png) | ![The brain panel: point cloud, dopamine meter, region activity bars and word-part memory](docs/screenshots/brain-panel.png) |
+| ![The fly after a correct tap: the edge of the re- tile turns green, its wings buzz and dopamine jumps to 0.77](docs/screenshots/reward.png) | ![The brain panel: point cloud, dopamine meter, region activity bars and word-part memory](docs/screenshots/brain-panel.png) |
 | **A correct tap.** `re-` fills the prefix slot, the mushroom bodies and taste centres fire, dopamine rises, the wings buzz, the proboscis extends, and the memory of `re-` strengthens. | **The brain panel.** About 57,000 points shaped after the FlyWire and MaleCNS neuropils: the lamina, medulla, lobula and lobula plate of each optic lobe, mushroom bodies with calyx, peduncle and α and β/γ lobes, the fan-shaped body, ellipsoid body and protocerebral bridge, antennal lobes built from glomeruli, and paired leg neuropils in the nerve cord. Each neuropil has its own resting hue and turns amber as it fires. Every point behaves as a neuron: region activity sets how often it spikes, and each spike shows as a calcium-imaging flash with a fast rise and slow decay. Circuits with known dynamics follow the research: a heading bump circles the ellipsoid body and the protocerebral bridge as the fly turns (Seelig and Jayaraman 2015), optic-flow waves cross the optic lobes while it moves and the lobula plates answer turns, Kenyon cells fire sparsely, a reward sweeps dopamine along the mushroom-body lobe compartments and a punishment lights the α-lobe tip, each reward brings a new odour that lights its own few antennal-lobe glomeruli, and each leg neuropil hemisegment fires with its own leg's swing. **Name the parts** numbers 16 neuropils, as on the poster. Fibre tracts carry travelling pulses; below are a dopamine meter, per-region activity and per-morpheme memory. Drag to turn it. |
 
 The round inset at the bottom right is the **fly-eye view**: a camera mounted on the fly's head, rendered through a hexagonal ommatidia mosaic (about 750 cells, matching the 4.5° inter-ommatidial angle in the TRD). Letters blur into luminance blocks, which is why the fly has to sweep its head to resolve them.
@@ -493,11 +554,11 @@ The landing scatter is deliberate: each answer is aimed at the tile centre plus 
 
 ## Software architecture
 
-The whole application lives in `index.html`. The diagram groups it by responsibility; arrows are data or control flow at run time.
+The simulation lives in `index.html`; the neural reader (`reader/`) and the telemetry and psychometrics (`telemetry/`) are plain modules beside it. The diagram groups them by responsibility; arrows are data or control flow at run time.
 
 ```mermaid
 flowchart TB
-  subgraph Browser["Browser · index.html"]
+  subgraph Browser["Browser · index.html and the modules beside it"]
     direction TB
 
     subgraph UI["HUD · HTML + CSS (UF design tokens)"]
@@ -532,7 +593,7 @@ flowchart TB
       Tap["tap<br/>foreleg reach · press · return"]
       React["react"]
       Celebrate["celebrate<br/>word complete"]
-      chooseTile["chooseTile()<br/>P(correct) = 0.35 + 0.6 · memory"]
+      chooseTile["chooseTile()<br/>memory rule: P(correct) = 0.35 + 0.6 · memory<br/>or its own eye: the neural reader picks"]
       pickTarget["pickTarget()<br/>tile centre + normal scatter"]
       Look --> Walk --> Tap
       Look --> Takeoff --> Dive --> React
@@ -540,6 +601,19 @@ flowchart TB
       Tap --> React --> Look
       Tap --> Celebrate --> Look
       Dive --> Celebrate
+    end
+
+    subgraph Reader["Neural reader · reader/reader.js"]
+      ReaderEye["Eye<br/>tile pixels → 750 ommatidia → brighter and darker changes"]
+      Kenyon["2,000 Kenyon cells<br/>six random inputs each, strongest 5% active"]
+      Outputs["One output neuron per meaning<br/>Δw = η(R − V) on the active synapses"]
+      ReaderEye --> Kenyon --> Outputs
+    end
+
+    subgraph Telemetry["Telemetry · telemetry/"]
+      Recorders["recordTrial() · recordOther() · recordContact()"]
+      StatementLog["StatementLog<br/>xAPI statements, kept in the browser"]
+      Calibration["calibration-worker.js<br/>Rasch calibration of 600 simulated readers"]
     end
 
     subgraph Records["Trajectories and heatmap"]
@@ -576,7 +650,7 @@ flowchart TB
     end
   end
 
-  CDN["cdn.jsdelivr.net<br/>three.module.js · OrbitControls.js"] -.import map.-> Render
+  LIB["lib/, served with the page<br/>three.js 0.160.0 · OrbitControls"] -.import map.-> Render
 
   Header -->|speed, camera, play| Loop
   Header -->|set camera mode| MainCam
@@ -594,6 +668,9 @@ flowchart TB
   Loop --> MainCam
   chooseTile --> pickTarget
   GameState --> chooseTile
+  Outputs -->|choice, with its own eye on| chooseTile
+  registerTap -->|reward| Outputs
+  registerTap --> Recorders --> StatementLog
   pickTarget --> pxToWorld
   pxToWorld --> FlyState
   Walk -->|record positions| Traj
@@ -708,7 +785,7 @@ sequenceDiagram
 
 ## Where this sits in the EDLS
 
-The TRD describes a biologically grounded stack: a MuJoCo `flybody` model (102 DoF, 59 torque channels) driven by a connectome-derived controller (FlyGM on MaleCNS v1.0), with xAPI telemetry flowing through a Science DMZ to a Learning Record Store for G-DINA, Half-Life Regression and Rasch evaluation. This repository implements the interaction layer and a behavioural stand-in for the rest, so the game, camera work, fly-eye optics and brain visualisation can be designed and tested before the heavy components exist.
+The TRD describes a biologically grounded stack: a MuJoCo `flybody` model (102 DoF, 59 torque channels) driven by a connectome-derived controller (FlyGM on MaleCNS v1.0), with xAPI telemetry flowing through a Science DMZ to a Learning Record Store for G-DINA, Half-Life Regression and Rasch evaluation. This repository implements the interaction layer and a behavioural stand-in for the rest, so the game, camera work, fly-eye optics and brain visualisation can be designed and tested before the heavy components exist. Three pieces are now more than stand-ins: a reader that learns from pixels (its wiring is random, not a connectome), xAPI statements, and item calibration on simulated answers.
 
 ```mermaid
 flowchart LR
@@ -716,6 +793,10 @@ flowchart LR
     UI["3D language interface<br/>screen · tiles · trial card"]
     FlyP["Procedural fly<br/>IK gait, flight, swipe, tap, buzz, flinch<br/>twenty experiments"]
     Policy["Behavioural policy<br/>memory-weighted tile choice"]
+    ReaderN["Neural reader<br/>eye → Kenyon cells → outputs<br/>learns from reward"]
+    xAPI["xAPI statements<br/>every answer and foot contact, saved as a file"]
+    Rasch["Rasch · S-X²<br/>estimated from 600 simulated readers"]
+    Review["Half-lives and P(fail) alerts<br/>tools/analyze-statements.mjs"]
     BrainViz["Stylised CNS point cloud<br/>16 regions, act[]"]
     Eye["Fly-eye mosaic<br/>750 ommatidia, 4.5°"]
   end
@@ -723,16 +804,19 @@ flowchart LR
     MuJoCo["MuJoCo flybody via WebAssembly<br/>800 Hz, adhesion actuators"]
     FlyGM["FlyGM connectome controller<br/>MaleCNS v1.0, PAM reward"]
     xLSTM["xLSTM + TFLA on WebGPU"]
-    xAPI["xAPI statements"]
     DMZ["Science DMZ · DTN"]
     LRS["Learning Record Store"]
-    Eval["G-DINA · HLR · Rasch · DDT"]
+    Eval["G-DINA · DDT, and the rest on stored data"]
   end
+  Eye --> ReaderN
+  ReaderN -->|answers of 600 flies| Rasch
   Policy -. replaced by .-> FlyGM
+  ReaderN -. random wiring replaced by .-> FlyGM
   FlyP -. replaced by .-> MuJoCo
   BrainViz -. fed by .-> FlyGM
   Eye -. rendered from .-> MuJoCo
-  UI --> xAPI --> DMZ --> LRS --> Eval
+  UI --> xAPI -. sent through .-> DMZ --> LRS --> Eval
+  xAPI -->|saved file| Review
   Eval -. difficulty .-> UI
   FlyGM --> xLSTM
 ```
@@ -744,9 +828,15 @@ Styling uses a University of Florida palette: core blue for actions, dark blue f
 ## Files
 
 ```
-index.html            the whole app: three views, three.js scene, agent, brain, telemetry, dashboards, about
+index.html            the app: five views, three.js scene, agent, brain, dashboards, about
+reader/               the neural reader (reader.js), the Reading lab page, its results and methods note
+telemetry/            xAPI statements, item response estimation, the calibrated Wright map
+lib/                  three.js and Mermaid, with their licences
+tools/                tests, capture, the reader's experiment (not needed to run the site)
+.github/workflows/    runs the tests on every push
 vercel.json           static deployment settings
 README.md
+docs/decisions/       open decisions with the evidence behind them
 docs/screenshots/     images used above
 docs/research/        the five research PDFs, the dashboard specification, and rendered page images
 ```
