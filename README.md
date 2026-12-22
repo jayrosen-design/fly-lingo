@@ -859,6 +859,7 @@ Styling uses a University of Florida palette: core blue for actions, dark blue f
 
 ```
 index.html            the app: five views, three.js scene, agent, brain, dashboards, about
+app.css               its styles; the Reading lab's are in reader/lab.css
 curriculum/           what the flies learn: word parts, phonics words, stories, Greek roots, trivia, Scrabble words
 reader/               the neural reader (reader.js), the traced wiring from eye to memory, the Reading lab page, results and methods note
 tutor/                the trained teacher and memory, their weights, results and methods note
