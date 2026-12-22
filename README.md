@@ -840,6 +840,7 @@ Styling uses a University of Florida palette: core blue for actions, dark blue f
 
 ```
 index.html            the app: five views, three.js scene, agent, brain, dashboards, about
+curriculum/           what the flies learn: word parts, phonics words, stories, Greek roots, trivia, Scrabble words
 reader/               the neural reader (reader.js), the Reading lab page, its results and methods note
 telemetry/            xAPI statements, item response estimation, the calibrated Wright map
 body/                 the physics body: flybody without its meshes, the gait, its measurements
