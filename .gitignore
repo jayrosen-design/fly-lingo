@@ -1,3 +1,4 @@
 test.html
 vendor
 .vercel
+node_modules

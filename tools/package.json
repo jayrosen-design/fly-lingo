@@ -1,0 +1,15 @@
+{
+  "name": "fly-lingo-tools",
+  "private": true,
+  "type": "module",
+  "description": "Checks, capture and experiments for Fruit Fly Lingo. The site itself has no build step and needs none of this.",
+  "scripts": {
+    "test": "node --test unit/*.test.mjs && node smoke.mjs",
+    "unit": "node --test unit/*.test.mjs",
+    "smoke": "node smoke.mjs",
+    "capture": "node capture.mjs",
+    "stimuli": "node make-stimuli.mjs",
+    "experiment": "node reader-experiment.mjs"
+  },
+  "devDependencies": { "@learninglocker/xapi-validation": "4.0.0", "playwright": "1.63.0" }
+}

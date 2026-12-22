@@ -1,0 +1,33 @@
+.tab-short{display:none}@media (max-width:760px){.tab-long{display:none}.tab-short{display:inline}}
+.lab{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:flex;flex-direction:column;gap:28px}
+.lab h2{margin:4px 0 8px;font:700 34px/40px var(--display);max-width:22ch;text-wrap:balance}
+.lab h3{margin:0;font:700 20px/26px var(--display)}
+.lab p{margin:0;max-width:70ch}.lab .lead{font-size:18px;line-height:28px}
+.lab .muted{color:#5b6474;font-size:14px;line-height:20px}
+.lab-live{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr);gap:20px;background:var(--surface-card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.lab-step{display:flex;flex-direction:column;gap:10px;min-width:0}.lab-step h4{margin:0;font:700 14px/20px var(--display)}
+.lab-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lab-tile{position:relative;display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--border);border-radius:12px;background:var(--surface-card);transition:border-color .15s}
+.lab-tile b{display:grid;place-items:center;height:60px;border-radius:8px;background:#002657;color:#fff;font:700 24px/1 var(--display)}
+.lab-tile.looking{border-color:#f2a900}.lab-tile.right{border-color:#22884c}.lab-tile.wrong{border-color:#d32737}
+.lab-tile .meter{position:relative;height:8px;border-radius:4px;background:#ece9e3;overflow:hidden}.lab-tile .meter span{position:absolute;inset:0 auto 0 0;background:#0021a5;border-radius:4px}
+.lab-tile small{font-size:12px;line-height:16px;color:#5b6474;font-variant-numeric:tabular-nums}
+.lab canvas{display:block;width:100%}.lab-eye{aspect-ratio:1;max-width:320px;align-self:center;border-radius:50%;background:#04102e}
+.lab-kc{aspect-ratio:5/4;border-radius:10px;background:#04102e}
+.lab-goal{padding:10px 14px;border-radius:12px;background:var(--surface-blue-tint-strong)}.lab-goal strong{font:700 18px/24px var(--display);display:block}
+.lab-says{min-height:44px;font-size:14px;line-height:22px}
+.lab-ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
+.lab-ctl label,.lab-ctl .grp{display:flex;flex-direction:column;gap:4px;font:700 13px/18px var(--display)}
+.lab-ctl input[type=range]{width:180px;accent-color:#0021a5}.lab-ctl input[type=text]{height:40px;padding:0 12px;border:1px solid var(--border-control);border-radius:10px;font:700 18px/1 var(--display);width:160px;color:inherit;background:var(--surface-card)}
+.lab-ctl .check{flex-direction:row;align-items:center;gap:8px;min-height:40px}.lab-ctl .check input{width:18px;height:18px;accent-color:#0021a5}
+.lab-card{background:var(--surface-card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.lab-figs{display:grid;grid-template-columns:1fr 1fr;gap:20px}.lab-figs .wide{grid-column:1/-1}
+.lab-fig{height:270px}.lab-fig.matrix{height:260px;min-width:760px}
+.lab-card table{border-collapse:collapse;font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}.lab-card th,.lab-card td{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--border)}
+.lab details summary{cursor:pointer;font:700 13px/20px var(--display);color:#0021a5}
+.lab-guess{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;max-width:420px;font-size:14px}.lab-guess .meter{height:10px;border-radius:5px;background:#ece9e3;overflow:hidden}.lab-guess .meter span{display:block;height:100%;background:#0021a5}
+.lab-two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.lab ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.lab code{font-size:13px;background:var(--surface-sunken);padding:2px 6px;border-radius:6px}
+@media (max-width:980px){.lab-live{grid-template-columns:1fr 1fr}.lab-live>.lab-step:first-child{grid-column:1/-1}.lab-figs,.lab-two{grid-template-columns:1fr}}
+@media (max-width:600px){.lab{padding:20px 16px 48px}.lab h2{font-size:27px;line-height:33px}.lab-live{grid-template-columns:1fr;padding:14px}.lab-card{padding:14px}.lab-ctl input[type=range]{width:100%}.lab-ctl label{flex:1 1 140px}}
+.lab .linkish{padding:0;border:0;background:none;color:#0021a5;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
