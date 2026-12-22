@@ -5360,9 +5360,9 @@ function rtDeal() { // four falling parts: the one needed now and three others, 
 function rtNextWord() { rt.word = WORDS[rt.wi % WORDS.length]; rt.wi++; rt.slot = 0; rt.typed = ''; rtDeal(); }
 // 1-bit drawing helpers
 const RT_FONT = (px, w = 700) => `${w} ${px}px Chicago, Charcoal, Geneva, ui-monospace, monospace`;
-function rtDither(g, x, y, w, h) { g.fillStyle = '#fff'; g.fillRect(x, y, w, h); g.fillStyle = '#000'; for (let j = y; j < y + h; j++) for (let i = x + ((j - y) % 2); i < x + w; i += 2) g.fillRect(i, j, 1, 1); }
+const rtChecker = (() => { const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 2, 2); g.fillStyle = '#000'; g.fillRect(0, 0, 1, 1); g.fillRect(1, 1, 1, 1); return rtx.createPattern(c, 'repeat'); })();
 function drawRetro() {
-  const g = rtx; g.imageSmoothingEnabled = false; rtDither(g, 0, 0, 512, 342);
+  const g = rtx; g.imageSmoothingEnabled = false; g.fillStyle = rtChecker; g.fillRect(0, 0, 512, 342);
   // menu bar, with a fly where the apple would be
   g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 19); g.fillStyle = '#000'; g.fillRect(0, 19, 512, 1); g.font = RT_FONT(12); g.textBaseline = 'middle'; g.textAlign = 'left';
   g.fillRect(12, 7, 6, 6); g.fillRect(9, 5, 3, 3); g.fillRect(18, 5, 3, 3); g.fillRect(14, 4, 2, 3);

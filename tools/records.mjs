@@ -8,11 +8,11 @@ import fs from 'node:fs'; import { createRequire } from 'node:module'; import { 
 const validate = createRequire(import.meta.url)('@learninglocker/xapi-validation').default, i = process.argv.indexOf('--answers'), wanted = i < 0 ? 12 : Number(process.argv[i + 1]), problems = [];
 const srv = await serve({ extra: { '/test.html': buildTestPage() } });
 async function onPage(name, work) {
-  const b = await launch();
+  const b = await launch(), t0 = Date.now();
   try {
     const p = await b.newPage({ viewport: { width: 640, height: 480 } }); p.on('pageerror', e => problems.push(`${name}: script error: ${e.message}`));
     await p.goto(`${srv.url}/test.html#simulate`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await p.waitForFunction(() => window.__app, null, { timeout: 60000, polling: 100 });
-    await p.evaluate(() => { __app.renderer.render = () => {}; }); const bad = await work(p); problems.push(...bad.map(m => `${name}: ${m}`)); console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}`);
+    await p.evaluate(() => { const g = WebGL2RenderingContext.prototype; g.drawElements = g.drawArrays = g.drawElementsInstanced = g.drawArraysInstanced = () => {}; __app.renderer.render = () => {}; }); const bad = await work(p); problems.push(...bad.map(m => `${name}: ${m}`)); console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name}, ${Math.round((Date.now() - t0) / 1000)} s`);
   } finally { await b.close(); }
 }
 const asks = n => async p => {

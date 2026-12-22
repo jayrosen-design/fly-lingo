@@ -8,6 +8,10 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [unit, answers, records, smoke]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,17 +21,9 @@ jobs:
         working-directory: tools
         run: npm ci
       - name: Install Chromium
+        if: matrix.check != 'unit'
         working-directory: tools
         run: npx playwright install --with-deps chromium
-      - name: Unit tests
+      - name: Run the check
         working-directory: tools
-        run: npm run unit
-      - name: Answers
-        working-directory: tools
-        run: npm run answers
-      - name: Records
-        working-directory: tools
-        run: npm run records
-      - name: Smoke test
-        working-directory: tools
-        run: npm run smoke
+        run: npm run ${{ matrix.check }}
