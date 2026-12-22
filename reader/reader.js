@@ -5,10 +5,11 @@
 //
 // What is measured biology, what is a simplification:
 //   · 750 ommatidia 4.5° apart, and glimpses shifted by a fraction of that: the project's requirement document, after Juusola et al. 2017.
-//   · about 2,000 Kenyon cells, about six random inputs each, few active at once: Caron et al. 2013; Lin et al. 2014.
+//   · about 2,000 Kenyon cells with random inputs, few active at once: Caron et al. 2013; Lin et al. 2014. Six inputs each and a 5° blur
+//     are assumptions; those papers and Juusola et al. give 2 to 11 inputs, 7 on average, and 4.0° to 8.1°.
 //   · learning is the project's rule Δw = η(R − V), η = 0.22, applied to the synapses of the active Kenyon cells only.
 //   · In a real fly only about 8% of Kenyon cells are mainly visual (Ganguly et al. 2024). Here all of them are, unless `kcs` is lowered.
-//   · Nothing here is wired from a connectome: the wiring is random with published statistics.
+//   · Nothing here is wired from a connectome: the wiring is random.
 
 export const DEFAULTS = {
   spacing: 4.5,      // degrees between neighbouring ommatidia
@@ -138,7 +139,8 @@ export class Reader {
   }
   value(meaning, code) { const w = this.weights(meaning); let v = 0; for (let i = 0; i < code.idx.length; i++) v += w[code.idx[i]] * code.val[i]; return v; }
 
-  // look at every tile, then choose: softly while learning, by the highest value when `greedy`
+  // look at every tile, then choose: softly while learning, by the highest value when `greedy`. Tied values favour later tiles,
+  // so callers shuffle the tiles.
   choose(meaning, images, greedy = false) {
     const codes = images.map(im => this.look(im)), values = codes.map(c => this.value(meaning, c)); let pick = 0;
     if (greedy) values.forEach((v, i) => { if (v > values[pick] || (v === values[pick] && this.rand() < 0.5)) pick = i; });

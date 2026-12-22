@@ -14,16 +14,16 @@ One millimetre strides at 8 a second, over one second, after half a second to ge
 
 | Physics rate | Speed, mm/s | Drift, °/s | Adhesion, µN | Leg torque, nN·m | Computing per simulated second, s |
 | --- | --- | --- | --- | --- | --- |
-| 10,000 Hz | 11.0 | 0.9 | 28 | 294 | 2.06 |
-| 5,000 Hz | 11.1 | 1.5 | 29 | 288 | 1.10 |
-| **2,500 Hz, used here** | 11.0 | 1.6 | 29 | 273 | 0.48 |
-| 2,000 Hz | 10.8 | 2.5 | 28 | 270 | 0.42 |
-| 1,000 Hz | 10.9 | 18.9 | 23 | 232 | 0.28 |
-| 800 Hz | 0.5 | 6.7 | 18 | 320 | 0.60 |
+| 10,000 Hz | 11.0 | 1.3 | 30 | 290 | 1.92 |
+| 5,000 Hz | 11.1 | 1.5 | 29 | 286 | 1.04 |
+| **2,500 Hz, used here** | 11.0 | 1.6 | 29 | 273 | 0.53 |
+| 2,000 Hz | 10.8 | 1.0 | 28 | 270 | 0.45 |
+| 1,000 Hz | 10.4 | −59.0 | 25 | 258 | 0.29 |
+| 800 Hz | thrown off its feet | | | | 0.48 |
 
-**800 Hz is too slow for the physics.** The requirement document asks for 800 Hz. At that rate this fly does not walk. From 2,000 Hz up, the walk is the same to within 3%; torque falls by about 8% from 10,000 to 2,000 Hz. The motors get new targets at 500 Hz, flybody's own control rate.
+**800 Hz is too slow for the physics.** The requirement document asks for 800 Hz. At that rate the contacts blow up within a second and throw the fly into the air, with new motor targets every 2 ms or every 2.5 ms. At 1,000 Hz it walks but veers. From 2,000 Hz up, the speed is the same to within 3%; torque falls by about 7% from 10,000 to 2,000 Hz. In every row the motors get new targets 500 times a second, flybody's own control rate.
 
-**It runs in real time.** One simulated second takes 0.48 s of one core of a 2.1 GHz server processor, in a worker, so drawing never waits for it. Dashboard 1 shows the figure for the computer you are on. No laptop or phone has been tried.
+**It runs in real time.** One simulated second takes 0.53 s of one core of a 2.1 GHz server processor, in a worker, so drawing never waits for it. Dashboard 1 shows the figure for the computer you are on. No laptop or phone has been tried.
 
 | Stride | Steps a second | Speed, mm/s | Drift, °/s |
 | --- | --- | --- | --- |

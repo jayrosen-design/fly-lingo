@@ -11,7 +11,8 @@
     "smoke": "node smoke.mjs",
     "capture": "node capture.mjs",
     "stimuli": "node make-stimuli.mjs",
-    "experiment": "node reader-experiment.mjs"
+    "experiment": "node reader-experiment.mjs",
+    "followups": "node followups.mjs practice && node followups.mjs width"
   },
   "devDependencies": { "@learninglocker/xapi-validation": "4.0.0", "playwright": "1.63.0" }
 }

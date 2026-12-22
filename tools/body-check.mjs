@@ -28,7 +28,9 @@ const plain = { stride: 0.1, hz: 8, turn: 0 };
 head('Physics rate', 'Speed, mm/s', 'Drift, °/s', 'Adhesion, µN', 'Leg torque, nN·m', 'Computing per simulated second, s');
 [0.0001, 0.0002, 0.0004, 0.0005, 0.001, 0.00125].forEach(dt => {
   const r = walk({ dt }, plain);
-  row(`${Math.round(1 / dt).toLocaleString('en-US')} Hz`, r.speed.toFixed(1), r.drift.toFixed(1), r.adhesion.toFixed(0), r.torque.toFixed(0), r.cost.toFixed(2));
+  const hz = `${Math.round(1 / dt).toLocaleString('en-US')} Hz`;
+  if (r.low < 0.5) row(hz, 'thrown off its feet', '', '', '', r.cost.toFixed(2));
+  else row(hz, r.speed.toFixed(1), r.drift.toFixed(1), r.adhesion.toFixed(0), r.torque.toFixed(0), r.cost.toFixed(2));
 });
 
 head('Stride', 'Steps a second', 'Speed, mm/s', 'Drift, °/s');

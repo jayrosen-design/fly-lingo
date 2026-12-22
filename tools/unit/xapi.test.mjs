@@ -12,7 +12,7 @@ export const TRIALS = [
 const all = () => [...TRIALS.map(t => answered(session, t, walking)), contacted(session, { t: 3.2, leg: 'Left fore', px: [101.6, 452.2], label: 'un-' }, walking), contacted(session, { t: 3.3, leg: 'Right hind', px: [4, 9] }, walking)];
 
 test('every kind of statement is valid xAPI', () => all().forEach(s => { const e = validate(JSON.parse(JSON.stringify(s))); assert.equal(e.length, 0, JSON.stringify(e.slice(0, 2))); }));
-test('the validator does reject broken statements', () => { const s = all()[0]; delete s.actor; assert.ok(validate(s).length > 0); const t = all()[0]; t.verb.id = 'answered'; assert.ok(validate(t).length > 0); });
+test('the validator does reject broken statements', () => { const s = all()[0]; delete s.actor; assert.ok(validate(s).length > 0); const t = all()[0]; t.verb = { ...t.verb, id: 'answered' }; assert.ok(validate(t).length > 0); });
 test('statements read as Actor, Verb, Object with millisecond time, and say they are simulated', () => {
   const s = all()[4]; assert.equal(`${s.actor.name} ${s.verb.display['en-US']} ${s.object.definition.name['en-US']}`, 'Fly_01 contacted un-'); assert.match(s.timestamp, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
   all().forEach(x => assert.equal(Object.entries(x.context.extensions).find(([k]) => k.endsWith('/simulated'))[1], true));

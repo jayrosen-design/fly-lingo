@@ -1,5 +1,7 @@
 // The tiles the reader looks at: the phone's own tile (171 × 150 px of a 390 px, 64 mm wide screen), as luminance.
 export const TILE = { w: 171, h: 150, mmPerPx: 64 / 390, text: '#ffffff', fill: '#002657', page: '#fbfaf8' };
+// difficulty levels 1 to 6 are print sizes, in px of the 390 px wide screen; level 1 is the phone's normal lettering
+export const PRINT = [44, 34, 26, 20, 16, 12];
 export const PARTS = {
   prefix: ['re-', 'un-', 'pre-', 'dis-', 'mis-'],
   root: ['count', 'lock', 'view', 'agree', 'play', 'read', 'walk', 'jump', 'sing'],
@@ -17,12 +19,13 @@ export const kindOf = part => part.startsWith('-') ? 'suffix' : part.endsWith('-
 const linear = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 export const luminance = (r, g, b) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 
-// Draw one tile on `canvas` and return it as a luminance image. `bars` hides the letters behind one solid bar of the word's own length.
-export function tileImage(canvas, label, { family = 'sans-serif', bars = false } = {}) {
+// Draw one tile on `canvas` and return it as a luminance image. `bars` hides the letters behind one solid bar of the word's own length;
+// `size` is the print size in px (longer parts are set at 34/44 of it, as on the phone).
+export function tileImage(canvas, label, { family = 'sans-serif', bars = false, size = PRINT[0] } = {}) {
   canvas.width = TILE.w; canvas.height = TILE.h; const g = canvas.getContext('2d', { willReadFrequently: true });
   g.fillStyle = TILE.page; g.fillRect(0, 0, TILE.w, TILE.h);
   g.fillStyle = TILE.fill; g.beginPath(); g.roundRect(0, 0, TILE.w, TILE.h, 10); g.fill();
-  g.fillStyle = TILE.text; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${label.length > 5 ? 34 : 44}px ${family}`;
+  g.fillStyle = TILE.text; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${label.length > 5 ? size * 34 / 44 : size}px ${family}`;
   if (bars) { const w = g.measureText(label).width; g.fillRect((TILE.w - w) / 2, TILE.h / 2 - 11, w, 22); }
   else g.fillText(label, TILE.w / 2, TILE.h / 2);
   return fromImageData(g.getImageData(0, 0, TILE.w, TILE.h));

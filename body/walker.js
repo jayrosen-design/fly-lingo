@@ -11,6 +11,7 @@ const OBJ = { body: 1, joint: 3, site: 6, actuator: 19, sensor: 20 }; // mjtObj
 
 export const DEFAULTS = {
   dt: 0.0004, // s; walks the same as 0.1 ms (see README), at a quarter of the cost
+  control: 0.002, // s between new motor targets, flybody's own rate
   duty: 0.6, // share of a step cycle a foot is on the ground
   lift: 0.025, // cm a foot rises in swing
   press: 0.004, // cm a standing foot aims below the floor
@@ -105,6 +106,8 @@ export function createWalker(mj, xml, options = {}) {
 
   const drive = { stride: 0, turn: 0, hz: 8 }; // cm forward each step; cm more on the right and less on the left, to turn left
   let phase = 0;
+  let owed = 0; // s asked for and not yet simulated
+  let since = o.control; // s since the motors last got a target
   let stride = 0; // these two ease towards the drive, so a start does not tear the feet loose
   let turn = 0;
   const start = d.time;
@@ -135,10 +138,10 @@ export function createWalker(mj, xml, options = {}) {
     miss: Math.max(...paths.map(p => p.miss)) * 10, // mm the worst foot falls short of its path
     get time() { return d.time - start; },
     advance(seconds) {
-      const n = Math.round(seconds / o.dt);
-      for (let i = 0; i < n; i += 1) {
-        if (i % 5 === 0) command(5 * o.dt);
+      for (owed += seconds; owed > o.dt - 1e-9; owed -= o.dt) {
+        if (since > o.control - 1e-9) { command(o.control); since -= o.control; }
         mj.mj_step(m, d);
+        since += o.dt;
       }
     },
     read() {

@@ -6,9 +6,11 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { loadStimuli, lineup, train, flySeed, Reader } from './reader-lib.mjs'; import { rng } from '../reader/reader.js'; import { GOALS } from '../reader/stimuli.js';
 
 const FIRST_SEED = 5001, form = rng(77), ITEMS = [0, 1].flatMap(() => GOALS.map(goal => ({ goal, tiles: lineup(goal, form) })));
+// every fly meets the four tiles in its own order: when it knows nothing, `choose` breaks the tie in favour of later tiles
+const shuffled = (tiles, r) => { const t = [...tiles]; for (let i = t.length - 1; i > 0; i--) { const j = r.int(i + 1); [t[i], t[j]] = [t[j], t[i]]; } return t; };
 function sit(seed, S) {
-  const r = flySeed(seed), practice = Math.round(20 * 60 ** r()), distance = Math.round((3 * 8 ** r()) * 10) / 10, fly = new Reader({ distance }, seed); train(fly, S, practice, r, { bin: 1e9 });
-  return { practice, distance, answers: ITEMS.map(q => (q.tiles[fly.choose(q.goal, q.tiles.map(l => S[`sans|${l}`]), true).pick] === q.goal ? 1 : 0)).join('') };
+  const r = flySeed(seed), practice = Math.round(20 * 60 ** r()), distance = Math.round((3 * 8 ** r()) * 10) / 10, fly = new Reader({ distance }, seed), order = rng(seed * 31 + 9); train(fly, S, practice, r, { bin: 1e9 });
+  return { practice, distance, answers: ITEMS.map(q => { const tiles = shuffled(q.tiles, order); return tiles[fly.choose(q.goal, tiles.map(l => S[`sans|${l}`]), true).pick] === q.goal ? 1 : 0; }).join('') };
 }
 if (!isMainThread) { const S = loadStimuli(); parentPort.postMessage(workerData.seeds.map(s => sit(s, S))); } else {
   const i = process.argv.indexOf('--flies'), flies = i < 0 ? 600 : Number(process.argv[i + 1]), W = os.cpus().length, t0 = Date.now(), parts = Array.from({ length: W }, (_, w) => Array.from({ length: flies }, (_, k) => FIRST_SEED + k).filter((_, k) => k % W === w));

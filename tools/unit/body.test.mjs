@@ -10,6 +10,12 @@ test('standing without grip, the feet carry the fly\'s weight', () => {
   near(sum(fly.read().feet.map(f => f.load)), 9.66, 0.3); // 0.985 mg × 9.81 m/s²
 });
 
+test('the walk does not depend on how often the page asks', () => {
+  const speed = step => { const fly = walker(); fly.drive.stride = 0.1; for (let t = 0; t < 1.5; t += step) fly.advance(step); return fly.read().x / 1.5; };
+  const often = speed(0.01);
+  [1 / 60, 1 / 144, 0.05].forEach(step => near(speed(step) / often, 1, 0.03));
+});
+
 test('with grip, the floor pushes back by the weight plus the adhesion', () => {
   const fly = walker();
   fly.advance(0.3);
