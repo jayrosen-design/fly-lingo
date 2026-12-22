@@ -233,8 +233,9 @@ pre.mermaid svg{max-width:none;height:auto}
 .shots figcaption{font-size:13px;line-height:19px;color:var(--ink-muted);margin-top:6px}
 .shots figure{margin:0}
 @media (max-width:1900px){
-  header{grid-template-columns:1fr auto;grid-template-areas:"brand tabs" "ctl ctl";padding:8px 16px}
-  header .brand{grid-area:brand}.tabs{grid-area:tabs;justify-self:end}.simctl{grid-area:ctl;justify-content:flex-start}
+  /* the links take a row of their own when they do not fit beside the insects, whatever the font */
+  header{display:flex;flex-wrap:wrap;padding:8px 16px}
+  .tabs{margin-left:auto}.simctl{flex:0 0 100%;justify-content:flex-start}
 }
 @media (max-width:1180px){
   header .eyebrow{display:none}header h1{font-size:17px;line-height:24px}
@@ -265,7 +266,7 @@ pre.mermaid svg{max-width:none;height:auto}
   .two,.shots{grid-template-columns:1fr}
 }
 @media (max-width:600px){
-  header{grid-template-columns:auto 1fr;column-gap:8px}
+  header{column-gap:8px}
   header h1{font-size:15px;line-height:20px}
   .tabs{flex-wrap:wrap;justify-content:flex-end}
   .tabs a{height:32px;padding:0 9px;font-size:13px}
@@ -276,6 +277,7 @@ pre.mermaid svg{max-width:none;height:auto}
   #state .pill{flex-shrink:0;white-space:nowrap;height:28px;font-size:11px;padding:0 10px}
   .simctl .btn{height:34px;padding:0 14px;font-size:14px}
   .tabs{flex-wrap:nowrap;gap:2px}.tabs a{padding:0 7px;font-size:12px;height:30px}
+  @media (max-width:409px){.tabs a{padding:0 5px}}
   @media (max-width:389px){.tabs a{padding:0 3px}}
   @media (max-width:349px){.tabs{gap:0}.tabs a{font-size:11px;padding:0 2px}}
   header{padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px));row-gap:6px}
