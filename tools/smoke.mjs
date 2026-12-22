@@ -1,7 +1,7 @@
 // The whole page in a real browser: every view, all twenty experiments, the Reading lab and the learner switch.
 // Fails on any script error, missing file, request to another site, or lost cross-origin isolation, and if the fly does not learn.
 //   node smoke.mjs [--shots dir]
-import fs from 'node:fs'; import path from 'node:path'; import { serve } from './serve.mjs'; import { launch } from './browser.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { serve } from './serve.mjs'; import { launch } from './browser.mjs'; import { parseJSONL } from '../telemetry/xapi.js';
 const KNOWN_MISSING = ['/docs/research/Embodied_Connectomics_Slideshow.pdf']; // the About page probes for this deck and says it is not there yet
 const shots = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null; if (shots) fs.mkdirSync(shots, { recursive: true });
 const problems = [], check = (ok, m) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${m}`); if (!ok) problems.push(m); };
@@ -13,9 +13,11 @@ try {
   p.on('request', r => { if (/^https?:/.test(r.url()) && !r.url().startsWith(srv.url)) problems.push(`${where}: request to another site: ${r.url()}`); });
   await p.goto(srv.url + '/'); await p.waitForFunction(() => document.getElementById('loading').hidden, null, { timeout: 60000 });
   check(await p.evaluate(() => crossOriginIsolated), 'the page is cross-origin isolated');
+  const spills = v => p.evaluate(v => { const q = document.getElementById(`view-${v}`); return q.scrollWidth > q.clientWidth + 1; }, v);
   const wait = ms => p.waitForTimeout(ms), view = async v => { where = v; await p.click(`.tabs [data-view="${v}"]`); await wait(700); if (shots) await p.screenshot({ path: path.join(shots, `${v}.png`) }); };
-  for (const v of ['home', 'dash', 'about']) { await view(v); check(await p.isVisible(`#view-${v}`), `view ${v} opens`); }
+  for (const v of ['home', 'dash', 'about']) { await view(v); check(await p.isVisible(`#view-${v}`) && !await spills(v), `view ${v} opens and fits`); }
   check(await p.waitForFunction(() => document.querySelector('#archDiagrams .mermaid svg'), null, { timeout: 30000 }).then(() => true, () => false), 'the architecture diagrams are drawn');
+  await view('dash'); check(await p.waitForSelector('#calibration svg circle', { timeout: 30000 }).then(() => true, () => false), 'the calibrated Wright map is drawn');
   await view('simulate');
   for (let n = 1; n <= 20; n++) { where = `experiment ${n}`; await p.evaluate(n => document.querySelector(`[data-exp="${n}"]`).click(), n); await wait(500); }
   check((await p.textContent('#expDropName')).trim() === 'Caterpillar maze', 'all twenty experiments start');
@@ -28,7 +30,9 @@ try {
 
   await view('simulate'); where = 'learner switch'; await p.evaluate(() => document.querySelector('[data-exp="1"]').click()); await p.click('#learnerBtn'); await p.click('[data-speed="4"]'); const before = await p.evaluate(() => __lab.pupil.answers);
   check(await p.waitForFunction(n => __lab.pupil.answers >= n + 2, before, { timeout: 90000 }).then(() => true, () => false), 'the taught fly answers on the phone'); if (shots) await p.screenshot({ path: path.join(shots, 'simulate-eye.png') });
-  await p.setViewportSize({ width: 390, height: 844 }); await view('lab'); check(await p.evaluate(() => document.getElementById('view-lab').scrollWidth <= innerWidth), 'the lab fits a phone screen'); if (shots) await p.screenshot({ path: path.join(shots, 'lab-phone.png') });
+  await view('dash'); const [file] = await Promise.all([p.waitForEvent('download', { timeout: 20000 }), p.click('#xaSave')]), saved = parseJSONL(fs.readFileSync(await file.path(), 'utf8'));
+  check(saved.length > 0 && saved.every(s => s.actor && s.verb && s.object), `Save statements writes a file of ${saved.length} statements`);
+  await p.setViewportSize({ width: 390, height: 844 }); for (const v of ['home', 'dash', 'about', 'lab']) { await view(v); check(!await spills(v), `view ${v} fits a phone screen`); } if (shots) await p.screenshot({ path: path.join(shots, 'lab-phone.png') });
 } finally { await b.close(); srv.close(); }
 if (problems.length) { console.error(`\n${problems.length} problem(s):\n` + [...new Set(problems)].map(x => '  ' + x).join('\n')); process.exit(1); }
 console.log('\nsmoke test passed');

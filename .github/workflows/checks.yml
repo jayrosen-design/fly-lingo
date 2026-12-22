@@ -22,6 +22,9 @@ jobs:
       - name: Unit tests
         working-directory: tools
         run: npm run unit
+      - name: Answers
+        working-directory: tools
+        run: npm run answers
       - name: Smoke test
         working-directory: tools
         run: npm run smoke

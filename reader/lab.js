@@ -171,7 +171,7 @@ function decide() {   // the same soft choice as Reader.choose, from the values 
 function quick(budget) { const t0 = performance.now(); while (state.fast > 0 && performance.now() - t0 < budget) { const q = lineup(), a = answer(q.goal, q.labels); reward(a, q.labels[a.pick] === q.goal); state.fast--; } }
 function tick(now) {
   if (!state.open) return; requestAnimationFrame(tick);
-  if (state.fast > 0) { quick(22); $('labFast').textContent = state.fast > 0 ? `${state.fast} to go` : 'Practise 500 answers'; if (now - state.at > 200 || !state.fast) { state.at = now; drawCurve(); status(); } if (!state.fast) { guess(); nextTrial(); } return; }
+  if (state.fast > 0) { quick(22); $('labFast').textContent = state.fast > 0 ? `${state.fast} to go` : 'Practise 500 answers'; if (now - state.at > 200 || !state.fast) { state.at = now; drawCurve(); status(); } if (!state.fast) { const last = pupil.history.slice(-100); $('labSays').textContent = `It has practised ${pupil.answers.toLocaleString('en-US')} answers, and got ${last.reduce((x, y) => x + y, 0)} of the last ${last.length} right.`; guess(); nextTrial(); } return; }
   if (!state.playing || now - state.at < (state.stage === 'look' ? (reduced ? 400 : 110) : 1900)) return; state.at = now;
   if (state.stage === 'rest') return nextTrial();
   drawEye(null, state.glimpse); if (++state.glimpse <= pupil.fly.p.glimpses) return;
