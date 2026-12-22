@@ -12,13 +12,18 @@ const [mj, xml] = await Promise.all([loadMujoco(), load('./fruitfly-light.xml').
 let fly = createWalker(mj, xml);
 let cord = null;
 let model = null;
+let compiled = null; // its loops, compiled
 let cost = 0; // ms of computing per simulated second
 
 const read = () => ({ ...fly.read(), cost, rates: cord && Uint8Array.from(cord.rate, r => r * 255) }); // firing rates, 255 for a neuron at its fastest
 
 async function hand(over) {
-  if (over) model ||= await Promise.all([load('./cord.json').then(r => r.json()), load('./cord.bin').then(r => r.arrayBuffer())]).then(files => unpackCord(...files));
-  cord = over ? new Cord(model) : null;
+  if (over && !model) {
+    const [head, wiring, loops] = await Promise.all([load('./cord.json').then(r => r.json()), load('./cord.bin').then(r => r.arrayBuffer()), load('./cord.wasm').then(r => r.arrayBuffer())]);
+    compiled = await WebAssembly.compile(loops);
+    model = unpackCord(head, wiring);
+  }
+  cord = over ? new Cord(model, compiled) : null;
   fly.free();
   fly = createWalker(mj, xml, cord ? { cord, control: STEP } : {});
   cost = 0;

@@ -64,7 +64,7 @@ These are single runs. The simulation has no randomness, so a repeat gives the s
 | File | What it is |
 | --- | --- |
 | `walker.js` | The gait, the press and the readings, for Node and the browser |
-| `cord.js`, `cord.json`, `cord.bin` | The nerve cord controller and its wiring, 2.3 MB, loaded only when Gait is set to connectome. Method, results and limits are in `cord.md`; `cord-check.json` is for its test |
+| `cord.js`, `cord.wasm`, `cord.json`, `cord.bin` | The nerve cord controller, its loops compiled, and its wiring, 2.3 MB, loaded only when Gait is set to connectome. Method, results and limits are in `cord.md`; `cord-check.json` is for its test |
 | `regions.js` | Synapses between the 16 regions the app draws, counted from MaleCNS v1.0 by `../tools/region-matrix.py`, for Dashboard 2 |
 | `steering.js`, `steering-weights.js` | The learned steering. Method, results and limits are in `steering.md` |
 | `worker.js` | Runs the walker off the main thread |

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadCord } from '../body-lib.mjs';
 import { press, trial } from '../cord-check.mjs';
+import { Cord } from '../../body/cord.js';
 
 const at = name => new URL(`../../body/${name}`, import.meta.url).pathname;
 const cord = loadCord(at('cord'));
@@ -12,6 +13,18 @@ test('the page works out the same motor targets as the trainer', () => {
   const { feel, goal } = JSON.parse(fs.readFileSync(at('cord-check.json')));
   cord.restart();
   feel.forEach((f, t) => cord.step(f.slice(0, 90), f[90], f[91], f[92] > 0.5, f.slice(93)).forEach((g, i) => assert.ok(Math.abs(g - goal[t][i]) < 1e-3, `step ${t}, target ${i}: ${g} here, ${goal[t][i]} there`)));
+});
+
+test('the compiled loops give the same numbers as the readable ones, to the last bit', () => {
+  const plain = new Cord(model);
+  assert.ok(cord.loops && !plain.loops);
+  cord.restart();
+  for (let t = 0; t < 400; t += 1) {
+    const feel = Float32Array.from(model.usual, (v, i) => v + model.spread[i] * 2 * Math.sin(t * 0.05 + i));
+    const drive = [feel, 0.1, 0.1 * Math.sin(t / 40), t > 40, [t > 300 ? 1 : 0, 0]];
+    assert.deepEqual(cord.step(...drive), plain.step(...drive), `motor targets at step ${t}`);
+    if (t % 20 === 19) { assert.deepEqual(cord.x, plain.x); assert.deepEqual(cord.rate, plain.rate); }
+  }
 });
 
 test('the wiring is whole: every connection joins two neurons of the circuit, by ten synapses or more', () => {

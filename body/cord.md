@@ -16,7 +16,7 @@ It walks the physics fly by itself. Each controller took the same twelve walks a
 
 Steered by the fly's eye ([`steering.md`](steering.md)), it reached and pressed the right word 100 times out of 100 in one unbroken session, in 2.4 s on average. So did the other three, in 2.2 to 2.3 s. The hand-written gait took 2.1 s. In the page itself it gave 120 answers in three sessions, the slowest in 6.8 s with the pauses for looking.
 
-**It only just runs in real time here.** The body and the network together take about 0.92 s of one 2.1 GHz server core for each simulated second; the body alone takes 0.54 s. In the page here, sharing the processor with graphics drawn in software, it took 1.25 s. When it takes more than a second, the fly walks in slow motion. No laptop has been tried.
+**It only just runs in real time here.** The body and the network together take about 0.87 s of one 2.1 GHz server core for each simulated second; the body alone takes 0.56 s. In the page here, sharing the processor with graphics drawn in software, it took 1.13 s. When it takes more than a second, the fly walks in slow motion. No laptop has been tried. The network's loops are compiled (`cord.wasm`, from `tools/cord-step.c`). The same loops in `cord.js`, which are easier to read, give the same numbers to the last bit but take the total to 1.05 s, and 1.3 to 1.6 s in the page.
 
 ## What the walk leans on
 
