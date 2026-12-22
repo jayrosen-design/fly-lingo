@@ -1,0 +1,27 @@
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the tools
+        working-directory: tools
+        run: npm ci
+      - name: Install Chromium
+        working-directory: tools
+        run: npx playwright install --with-deps chromium
+      - name: Unit tests
+        working-directory: tools
+        run: npm run unit
+      - name: Smoke test
+        working-directory: tools
+        run: npm run smoke

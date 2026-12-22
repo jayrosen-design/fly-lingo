@@ -297,6 +297,7 @@ pre.mermaid svg{max-width:none;height:auto}
 }
 @media (prefers-reduced-motion:reduce){.bar>span{transition:none}}
 </style>
+<link rel="stylesheet" href="reader/lab.css">
 </head>
 <body>
 <div id="app">
@@ -325,6 +326,7 @@ pre.mermaid svg{max-width:none;height:auto}
     <nav class="tabs" aria-label="Views">
       <a href="#home" data-view="home" aria-current="page">Home</a>
       <a href="#simulate" data-view="simulate">Simulate</a>
+      <a href="#lab" data-view="lab" aria-label="Reading lab"><span class="tab-long">Reading lab</span><span class="tab-short">Lab</span></a>
       <a href="#dashboards" data-view="dash">Dashboards</a>
       <a href="#about" data-view="about">About</a>
     </nav>
@@ -464,7 +466,8 @@ pre.mermaid svg{max-width:none;height:auto}
     <div id="state" aria-live="polite">
       <span class="pill" id="phasePill">Looking at the screen</span>
       <span class="pill" id="gripPill">Tarsal pads gripping glass</span>
-      <span class="pill" id="physPill">Physics 800 Hz · 102 DoF</span>
+      <span class="pill" id="physPill">Procedural gait · stand-in for physics</span>
+      <button type="button" class="pill toggle" id="learnerBtn" aria-pressed="false" title="Who picks the tile: the word-part memory rule, or the neural reader that sees only the tile through the compound eye">Learner: memory rule</button>
       <button type="button" class="pill toggle" id="pathsBtn" aria-pressed="false">Show paths</button>
       <button type="button" class="pill toggle" id="heatBtn" aria-pressed="false">Show landing heatmap</button>
       <button type="button" class="pill toggle" id="seasonBtn" aria-pressed="true" hidden>Mating season on</button>
@@ -514,6 +517,7 @@ pre.mermaid svg{max-width:none;height:auto}
   </div>
   </section>
 
+  <section class="view page" id="view-lab" hidden></section>
   <section class="view page" id="view-dash" hidden>
     <div class="page-inner">
       <div>
@@ -543,6 +547,13 @@ pre.mermaid svg{max-width:none;height:auto}
           <div class="kv"><span>Answers per minute</span><b id="sRate">0</b><span>Mean landing error</span><b id="sErr">0 px</b><span>Difficulty level</span><b id="sLevel">1 of 6</b><span>Curriculum resets</span><b id="sResets">0</b></div>
           <canvas class="chart" id="cAcc" aria-label="Rolling accuracy over the last answers"></canvas>
         </article>
+        <article class="card span12">
+          <header><h3>xAPI statements</h3><span class="sub">IEEE 9274.1.1 · actor, verb, object</span></header>
+          <div class="stat-row"><div class="stat plain"><b id="xaTotal">0</b><span class="sub">statements this visit</span></div><div class="stat plain"><b id="xaRate">0</b><span class="sub">per minute</span></div><div class="stat plain"><b id="xaKb">0</b><span class="sub">KB per minute</span></div></div>
+          <p id="xaLast" class="sub">The first statement appears when the fly puts a foot on the glass.</p>
+          <div><button type="button" class="btn btn-tertiary" id="xaSave">Save statements</button></div>
+          <p class="sub">Every right or wrong answer, from the 24 classroom flies and the maze’s caterpillars too, and every foot that lands on the phone in Walking, Flying and Touch. The insects are simulated, and each statement says so. They stay in this browser until you save them; no Learning Record Store is connected.</p>
+        </article>
       </section>
 
       <h3 class="sec" id="d-kinematic">Dashboard 1 · Kinematic and sensorimotor performance</h3>
@@ -570,10 +581,11 @@ pre.mermaid svg{max-width:none;height:auto}
           <div style="overflow-x:auto"><table class="q"><thead><tr><th>Task</th><th>α1 Contrast edge detection</th><th>α2 Shape discrimination</th><th>α3 Sequential symbol tracking</th><th>α4 Precision motor targeting</th></tr></thead>
           <tbody><tr><th scope="row">Symbol identification</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr><tr><th scope="row">Phonetic sequence</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr><tr><th scope="row">High-contrast touch</th><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td></tr></tbody></table></div>
         </article>
-        <article class="card span6"><header><h3>G-DINA attribute mastery</h3><span class="sub">posterior, mastered at 0.80</span></header><div id="gdina" class="memory"></div><p class="sub">Proxies from the running session: α1 from contrast under the gaze while reading, α2 from accuracy when distractors share the needed kind, α3 from root and suffix placements, α4 from landing error.</p></article>
+        <article class="card span6"><header><h3>G-DINA attribute mastery</h3><span class="sub">session proxies, not a fitted model · mastered at 0.80</span></header><div id="gdina" class="memory"></div><p class="sub">Proxies from the running session: α1 from contrast under the gaze while reading, α2 from accuracy when distractors share the needed kind, α3 from root and suffix placements, α4 from landing error. The Q-matrix on the left cannot support a fitted G-DINA: every task needs both α1 and α4, so no answers could tell them apart.</p></article>
         <article class="card span6"><header><h3>Half-Life Regression</h3><span class="sub">p(recall) = 2^(−Δt / h)</span></header><canvas class="chart tall" id="cHlr" aria-label="Forgetting curves per word part"></canvas><div class="legend" id="hlrLegend"></div><label class="sub" for="hlrThr">Alert when P(fail) exceeds <b id="hlrThrVal">0.50</b></label><input type="range" id="hlrThr" min="0.2" max="0.9" step="0.05" value="0.5"><div id="hlrAlerts" style="display:flex;flex-direction:column;gap:6px"></div><p class="sub">One simulated minute counts as one day. Half-life grows with the weight: h = 0.5 · 2^(4m) days.</p></article>
-        <article class="card span6"><header><h3>Wright map</h3><span class="sub">Many-Facet Rasch, one logit scale</span></header><canvas class="chart tall" id="cWright" aria-label="Wright map: fly ability with standard error against task difficulties"></canvas><div id="fitFlags" style="display:flex;flex-direction:column;gap:6px"></div><p class="sub">θ from the logit of overall accuracy with its standard error; β per task from the logit of that task's failure rate. S-X² is approximated from observed against expected success per difficulty level and flagged at 1.5 or above.</p></article>
+        <article class="card span6"><header><h3>Wright map, this session</h3><span class="sub">a stand-in from one fly · one logit scale</span></header><canvas class="chart tall" id="cWright" aria-label="Wright map: fly ability with standard error against task difficulties"></canvas><div id="fitFlags" style="display:flex;flex-direction:column;gap:6px"></div><p class="sub">θ from the logit of overall accuracy with its standard error; β per task from the logit of that task's failure rate. S-X² is approximated from observed against expected success per difficulty level and flagged at 1.5 or above.</p></article>
         <article class="card span12"><header><h3>Memory for each word part</h3><span class="sub">every part the fly has met, over the session</span></header><canvas class="chart tall" id="cPartMem" aria-label="Memory weight for every word part over time"></canvas><div class="legend"><span><i style="background:#0021a5"></i>strongest parts</span><span><i style="background:#b06f00"></i>weakest part</span><span><i style="background:#a9b6e3"></i>the rest</span></div><p class="sub">Every part starts at 0.2. A right answer moves its memory 22% of the way to 1; a wrong one takes a little away. Sampled every two seconds.</p></article>
+        <article class="card span12"><header><h3>Wright map, calibrated</h3><span class="sub">600 simulated readers · 30 questions · one logit scale</span></header><div id="calibration"><p class="sub">Measuring…</p></div><p class="sub">The other cards here follow one fly in one session. This one is a proper calibration: 600 neural readers from the Reading lab, with different amounts of practice and viewing distances, sat the same four-choice test. Difficulties and abilities are estimated in your browser by marginal maximum likelihood. All of it is simulated.</p></article>
       </section>
 
       <h3 class="sec" id="d-curriculum">Dashboard 4 · Curriculum adaptation and sequence policy</h3>
@@ -928,7 +940,7 @@ pre.mermaid svg{max-width:none;height:auto}
     end
   end
 
-  CDN[&quot;cdn.jsdelivr.net&lt;br/&gt;three.module.js · OrbitControls.js&quot;] -.import map.-&gt; Render
+  LIB[&quot;lib/, served with the page&lt;br/&gt;three.js 0.160.0 · OrbitControls&quot;] -.import map.-&gt; Render
 
   Header --&gt;|speed, camera, play| Loop
   Header --&gt;|set camera mode| MainCam
@@ -1259,11 +1271,12 @@ pre.mermaid svg{max-width:none;height:auto}
 <div id="tip" hidden></div>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"./lib/three/three.module.min.js","three/addons/controls/OrbitControls.js":"./lib/three/OrbitControls.js"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { StatementLog, answered, contacted, uuid } from './telemetry/xapi.js';
 
 // ---------- Design tokens (University of Florida palette) ----------
 const C = { coreBlue:'#0021a5', darkBlue:'#002657', alachua:'#f2a900', gator:'#22884c', gatorInk:'#1e7a44', bottlebrush:'#d32737',
@@ -1291,8 +1304,8 @@ const kindOf = p => p.startsWith('-') ? 'suffix' : p.endsWith('-') ? 'prefix' : 
 // 3 Touch: a fly-sized phone; the fly holds it, swipes to scroll the answers into reach, then taps.
 // 7 Classroom: 24 student flies at round tables with tablets; courtship, rejection and rivalry compete with the lesson.
 const EXP = {
-  1: { name: 'Walking', note: 'Experiment 1 · Walking. The fly walks across a phone lying on the table and presses tiles with a foreleg.', phys: 'Physics 800 Hz · 102 DoF', phoneScale: 1, layout: 'grid', jitter: 6, camOffset: [-13, 11, 20] },
-  2: { name: 'Flying', note: 'Experiment 2 · Flying. The fly climbs to read the meaning, then dives and lands on its answer. Toggle the paths and the landing heatmap above.', phys: 'Low Reynolds flight · 102 DoF', phoneScale: 1, layout: 'grid', jitter: 14, camOffset: [-22, 16, 30] },
+  1: { name: 'Walking', note: 'Experiment 1 · Walking. The fly walks across a phone lying on the table and presses tiles with a foreleg.', phys: 'Procedural gait · stand-in for physics', phoneScale: 1, layout: 'grid', jitter: 6, camOffset: [-13, 11, 20] },
+  2: { name: 'Flying', note: 'Experiment 2 · Flying. The fly climbs to read the meaning, then dives and lands on its answer. Toggle the paths and the landing heatmap above.', phys: 'Procedural flight · stand-in for physics', phoneScale: 1, layout: 'grid', jitter: 14, camOffset: [-22, 16, 30] },
   3: { name: 'Touch', note: 'Experiment 3 · Touch. A fly-sized phone. The fly reads the meaning, swipes the answers up into reach, and taps one.', phys: 'Fly-sized phone · 1:1 scale', phoneScale: 0.09, layout: 'list', jitter: 8, camOffset: [-6.5, 5.2, 9.5] },
   4: { name: 'Spelling', note: 'Experiment 4 · Spelling. A real-size laptop. The fly hovers to read the meaning and the word-part hints, then flies key to key and presses each letter to spell the word.', phys: 'Real-size laptop · keys', phoneScale: 1, layout: 'grid', jitter: 0, camOffset: [-45, 34, 60], laptop: true },
   5: { name: 'Teacher', note: 'Experiment 5 · Teacher. A fly-sized laptop with a gradebook of the flies from Experiments 1 to 4. The screen is not touchable: the teacher stays on the trackpad and steers the cursor with one foreleg, presses the pad to click, and steps over to tap keys.', phys: 'Fly-sized laptop · trackpad only, no touch', phoneScale: 0.07, layout: 'grid', jitter: 0, camOffset: [-6, 5, 8.5], laptop: true },
@@ -1337,6 +1350,17 @@ function worldToPx(v) {
 const tele = { samples: [], last: 0, trials: [], events: [], ddt: { level: 1, streak: 0, resets: 0, rtg: 0.58 }, contrastLook: 0.3,
   xl: { d: 8, C: new Float32Array(64), n: new Float32Array(8), m: 0, mHist: [], nHist: [] } };
 const TDT = () => performance.now() / 1000;
+// every answer, from every experiment, passes through here: to the dashboards, and out as an xAPI statement (telemetry/xapi.js)
+const session = { registration: uuid(), fly: 'Fly_01' }, statements = new StatementLog();
+const activity = () => ({ id: experiment, name: EXP[experiment].name });
+function recordTrial(trial) { tele.trials.push(trial); if (tele.trials.length > 400) tele.trials.shift(); statements.add(answered(session, trial, activity())); }
+// the classroom's 24 flies and the maze's caterpillars answer under their own names, and keep their own tallies
+function recordOther(who, needed, chosen, correct, V, eta, word) { statements.add(answered({ ...session, fly: who }, { t: TDT(), needed, chosen, correct, R: correct ? 1 : 0, V, dw: eta * ((correct ? 1 : 0) - V), word }, activity())); }
+// one of the fly's feet coming down on the phone, on a word part or between them
+function recordContact(L) {
+  if (experiment > 3) return; const px = worldToPx(L.foot); if (px[0] < 0 || px[1] < 0 || px[0] > SW || px[1] > SH) return;
+  const on = game.tiles.find(({ rect: r }) => px[0] >= r[0] && px[0] <= r[2] && px[1] >= r[1] && px[1] <= r[3]); statements.add(contacted(session, { t: TDT(), leg: LEG_NAMES[legs.indexOf(L)], px, label: on && on.label }, activity()));
+}
 // ---------- Game state ----------
 const game = {
   wordIdx: 0, placed: 0, tiles: [], flash: null, feedback: 'The fly is looking for the prefix.',
@@ -1885,8 +1909,16 @@ const PHASE_TEXT = { look: 'Looking at the screen', walk: 'Walking to a tile', t
   r_read: 'Hovering and reading aloud', r_think: 'Thinking about the question', r_fly: 'Flying to the button', r_tap: 'Tapping the screen', r_feedback: 'Checking the answer', r_browse: 'Browsing the library',
   p_look: 'Reading the word', p_listen: 'Listening to the app', p_walk: 'Settling on the mic', p_tap: 'Pressing the mic', p_buzz: 'Holding the mic and singing with one wing', p_react: 'Hearing the score', p_celebrate: 'Word said right', p_back: 'Settling on the mic',
   t_read: 'Reading the screen', t_fly: 'Flying', t_walk: 'Walking', t_arm: 'Steering the cursor with a foreleg', t_press: 'Clicking', t_dip: 'Pressing a key', t_done: 'All students graded', s_celebrate: 'Word spelled', a_watch: 'Watching the nine sessions' };
+// The neural reader from the Reading lab (reader/) can choose the tile in place of the memory rule in Experiments 1 to 3. It gets the
+// tiles' pixels and the meaning to look for, never which tile is right, and learns from the reward alone.
+let lab = null, eyeLearner = false, eyeAnswer = null;
+const loadLab = () => import('./reader/lab.js').then(m => (lab = m));
+const usesEye = () => eyeLearner && lab && experiment <= 3;
+function syncLearner() { const b = $('learnerBtn'); b.hidden = experiment > 3; b.setAttribute('aria-pressed', String(eyeLearner)); b.textContent = !eyeLearner ? 'Learner: memory rule' : lab && lab.pupil.answers < 300 ? `Learner: its own eye · ${lab.pupil.answers} answers, teach it in the Reading lab` : 'Learner: its own eye'; }
+$('learnerBtn').addEventListener('click', () => { eyeLearner = !eyeLearner; eyeAnswer = null; if (eyeLearner && !lab) loadLab().then(syncLearner); syncLearner(); });
 function chooseTile() {
   const needed = cur().parts[game.placed];
+  if (usesEye()) { eyeAnswer = lab.answer(needed, game.tiles.map(t => t.label)); return eyeAnswer.pick; }
   const pCorrect = 0.35 + 0.6 * memoryOf(needed);
   const correctIdx = game.tiles.findIndex(t => t.correct);
   if (Math.random() < pCorrect) return correctIdx;
@@ -1928,19 +1960,20 @@ function registerTap(i, now) {
   const t = game.tiles[i]; const w = cur(); const needed = w.parts[game.placed];
   game.taps++;
   addHeat(agent.landPx[0], agent.landPx[1]);
-  const mBefore = memoryOf(needed);
-  const r = t.correct ? 1 : 0;
+  const r = t.correct ? 1 : 0, byEye = usesEye() && eyeAnswer && eyeAnswer.goal === needed && eyeAnswer.labels[i] === t.label ? eyeAnswer : null;
+  const learned = byEye && lab.reward(byEye, t.correct); eyeAnswer = null; // the reader learns at its synapses; the memory below then follows it
+  const mBefore = learned ? learned.V : memoryOf(needed);
   const cx = (t.rect[0] + t.rect[2]) / 2, cy = (t.rect[1] + t.rect[3]) / 2;
   const trial = { t: TDT(), exp: experiment, correct: t.correct, pos: game.placed, needed, chosen: t.label, sameKind: kindOf(t.label) === KINDS[game.placed],
-    offset: Math.hypot(agent.landPx[0] - cx, agent.landPx[1] - cy), R: r, V: mBefore, dw: ETA * (r - mBefore), level: tele.ddt.level,
+    offset: Math.hypot(agent.landPx[0] - cx, agent.landPx[1] - cy), R: r, V: mBefore, dw: (learned ? learned.eta : ETA) * (r - mBefore), learner: learned ? 'eye' : 'rule', level: tele.ddt.level,
     divergence: pathDivergence(), dwell: tele.trials.length ? TDT() - tele.trials[tele.trials.length - 1].t : 0, word: w.word };
-  tele.trials.push(trial); if (tele.trials.length > 400) tele.trials.shift();
+  recordTrial(trial);
   game.lastCorrectAt.set(needed, t.correct ? TDT() : (game.lastCorrectAt.get(needed) ?? TDT()));
   ddtUpdate(trial);
   finishTraj(t.correct);
   if (t.correct) {
     game.correct++;
-    game.memory.set(needed, Math.min(1, memoryOf(needed) + ETA * (1 - memoryOf(needed))));
+    if (!learned) game.memory.set(needed, Math.min(1, memoryOf(needed) + ETA * (1 - memoryOf(needed))));
     game.dopamine = Math.min(1, game.dopamine + 0.28);
     game.placed++;
     game.flash = { i, t: now, ok: true };
@@ -1948,12 +1981,13 @@ function registerTap(i, now) {
     else { game.feedback = `${needed} is in place. Now find the ${KINDS[game.placed]}.`; pulse(3, 1); pulse(4, 1); pulse(6, 0.7); pulse(7, 0.7); pulse(10, 0.9); }
     flyState.buzz = Math.max(flyState.buzz, 0.9); flyState.proboscis = 1;
   } else {
-    game.memory.set(needed, Math.max(0.05, memoryOf(needed) - ETA * memoryOf(needed)));
+    if (!learned) game.memory.set(needed, Math.max(0.05, memoryOf(needed) - ETA * memoryOf(needed)));
     game.dopamine = Math.max(0, game.dopamine - 0.14);
     game.flash = { i, t: now, ok: false };
     game.feedback = `${t.label} is not the ${KINDS[game.placed]} here. Try another tile.`;
     pulse(8, 1); pulse(9, 1); pulse(11, 0.8); flyState.flinch = 1;
   }
+  if (learned) { game.memory.set(needed, Math.max(0.05, Math.min(1, learned.after(byEye.labels.indexOf(needed))))); syncLearner(); }
   if (!agent.wordDone) buildTiles();
   redrawScreen(now); renderTrial();
 }
@@ -2123,7 +2157,7 @@ function animateFly(dt) {
       L.step.t += dt / 0.09;
       const k = Math.min(1, L.step.t);
       const e = k * k * (3 - 2 * k); L.foot.lerpVectors(L.step.from, L.step.to, e); L.foot.y = Math.max(L.step.from.y, L.step.to.y) + Math.sin(k * Math.PI) * 0.55 * (1 - 0.3 * k); // lift fast, set down softly
-      if (k >= 1) { L.step = null; L.foot.y = restW.y; }
+      if (k >= 1) { L.step = null; L.foot.y = restW.y; recordContact(L); }
     } else if (L.foot.distanceTo(restW) > 0.5 && stepping < 3) {
       forward.set(Math.sin(st.yaw), 0, Math.cos(st.yaw));
       const to = restW.clone().addScaledVector(forward, st.walking ? 0.6 : 0); to.y = EXP[experiment].laptop ? surfaceY(to.x, to.z, L.front) : L.groundY;
@@ -2234,7 +2268,7 @@ function spellingKey(ch) {
   else { spell.flash = { ok: false, t: performance.now(), i }; game.dopamine = Math.max(0, game.dopamine - 0.08); pulse(8, 0.9); pulse(9, 0.9); flyState.flinch = 0.6; }
   const wordDone = correct && spell.typed.length === spell.letters.length;
   const trial = { t: TDT(), exp: 4, correct, pos: partAtLetter(i), needed: part, chosen: ch, sameKind: true, offset: 0, R: r, V: mBefore, dw: ETA * (r - mBefore), level: tele.ddt.level, divergence: 0, dwell: tele.trials.length ? TDT() - tele.trials[tele.trials.length - 1].t : 0, word: spell.word.word, wordDone };
-  tele.trials.push(trial); if (tele.trials.length > 400) tele.trials.shift();
+  recordTrial(trial);
   game.lastCorrectAt.set(part, correct ? TDT() : (game.lastCorrectAt.get(part) ?? TDT()));
   if (wordDone) { spell.done = true; game.wordsBuilt++; flyState.buzz = 1; pulse(3, 1); pulse(4, 1); pulse(5, 0.8); game.dopamine = Math.min(1, game.dopamine + 0.25); }
   if (!correct && spell.tries++ > 12) { spell.typed += spell.letters[i]; spell.tries = 0; } // never stall on one letter forever
@@ -2954,6 +2988,7 @@ function beginStudentTap(s) {
 const pAnswer = s => Math.max(0.1, Math.min(0.97, 0.3 + 0.62 * s.mastery + (s.peekBonus ? 0.15 : 0) - (s.courtedBy ? 0.12 : 0) - 0.15 * (1 - s.attention)));
 function studentAnswer(s) {
   const ok = s.choice === s.item.correctIdx; s.flash = { j: s.choice, ok, t: cls.time }; s.peekBonus = false;
+  recordOther(`Fly_${String(s.i + 1).padStart(2, '0')}`, s.item.ans, s.item.opts[s.choice], ok, s.mastery, 0.15, s.item.w.word);
   s.mastery += 0.15 * ((ok ? 1 : 0) - s.mastery); s.stats.taps++; cls.totals.taps++; if (ok) { s.stats.correct++; cls.totals.correct++; s.progress++; newItem(s); }
   if (s.i === cls.focal) { if (ok) { game.dopamine = Math.min(1, game.dopamine + 0.3); pulse(3, 0.95); pulse(4, 0.95); pulse(10, 0.8); } else pulse(8, 0.7), pulse(9, 0.7); }
 }
@@ -3511,8 +3546,7 @@ function startAttempt() {
 function resolveSound(j) {
   const s = phon.plan[j]; if (!s || phon.heard[j]) return; phon.heard[j] = s.q; const ok = s.p === s.q, V = memP(s.p), R = ok ? 1 : 0, dw = ETA * (R - V);
   phon.mem.set(s.p, V + dw); phon.stats.sounds++; if (ok) phon.stats.right++; const key = s.p + '>' + s.q; phon.conf.set(key, (phon.conf.get(key) || 0) + 1);
-  tele.trials.push({ t: TDT(), exp: 8, correct: ok, pos: Math.min(j, 2), needed: slash(s.p), chosen: slash(s.q), sameKind: PH[s.q].kind === PH[s.p].kind, offset: 0, R, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: phon.word.word });
-  if (tele.trials.length > 400) tele.trials.shift();
+  recordTrial({ t: TDT(), exp: 8, correct: ok, pos: Math.min(j, 2), needed: slash(s.p), chosen: slash(s.q), sameKind: PH[s.q].kind === PH[s.p].kind, offset: 0, R, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: phon.word.word });
   game.dopamine = Math.max(0, Math.min(1, game.dopamine + (ok ? 0.12 : -0.08))); if (ok) { pulse(3, 0.85); pulse(4, 0.85); } else { pulse(8, 0.7); pulse(9, 0.7); }
 }
 function finishAttempt() {
@@ -3855,7 +3889,7 @@ function finishWord() {
   const W = reading.words[reading.wi], R = reading.stats; R.words++; reading.pageWords++;
   if (reading.miscue) { R.miscues++; reading.pageMiss++; if (reading.miscue === 'self') R.selfCorrect++; rdLog(reading.miscue === 'self' ? `Stumbled on "${W.w.replace(/[^A-Za-z']/g, '')}" and self-corrected.` : `Misread "${W.w.replace(/[^A-Za-z']/g, '')}".`); }
   if (W.vocab) { const V = vMem(W.vocab), ok = reading.miscue !== 'miss', dw = 0.18 * ((ok ? 1 : 0) - V); reading.vocab.set(W.vocab, V + dw);
-    tele.trials.push({ t: TDT(), exp: 9, correct: ok, pos: 1, needed: W.vocab, chosen: W.w, sameKind: true, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: W.vocab }); if (tele.trials.length > 400) tele.trials.shift();
+    recordTrial({ t: TDT(), exp: 9, correct: ok, pos: 1, needed: W.vocab, chosen: W.w, sameKind: true, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: W.vocab });
     pulse(3, 0.8); pulse(4, 0.8); }
   reading.gap = /[.!?]["”]?$/.test(W.w) ? 0.35 : /[,:]$/.test(W.w) ? 0.18 : 0.07;
 }
@@ -3910,7 +3944,7 @@ function tapAt(px, py, kind) { agent.target = bookPoint(px, py); agent.tapKind =
 function onTap(kind) {
   const R = reading, S = STORIES[R.si];
   if (kind === 'choice') { const ok = R.order[R.choice] === 0; R.stats.checks++; if (ok) R.stats.checksRight++; R.checkLog.push({ t: TDT(), ok, story: S.title, q: S.pages[R.pi].check.q }); if (R.checkLog.length > 60) R.checkLog.shift(); R.mode = 'feedback'; drawBook();
-    tele.trials.push({ t: TDT(), exp: 9, correct: ok, pos: 2, needed: 'comprehension', chosen: S.pages[R.pi].check.a[R.order[R.choice]], sameKind: true, offset: 0, R: ok ? 1 : 0, V: comprehensionP(), dw: 0, level: tele.ddt.level, divergence: 0, dwell: 0, word: S.id });
+    recordTrial({ t: TDT(), exp: 9, correct: ok, pos: 2, needed: 'comprehension', chosen: S.pages[R.pi].check.a[R.order[R.choice]], sameKind: true, offset: 0, R: ok ? 1 : 0, V: comprehensionP(), dw: 0, level: tele.ddt.level, divergence: 0, dwell: 0, word: S.id });
     game.dopamine = Math.min(1, game.dopamine + (ok ? 0.3 : -0.1)); ok ? (pulse(3, 1), pulse(4, 1), pulse(10, 0.9)) : (pulse(8, 0.8), pulse(9, 0.8));
     rdLog(`${R.pi === 5 ? 'Comprehension' : 'Stop & Think'}: ${ok ? 'answered correctly' : 'chose a wrong answer'}. "${S.pages[R.pi].check.q}"`); }
   else if (kind === 'next') { if (R.pi < 5) { R.pi++; layoutPage(); R.mode = 'page'; } else { R.stats.stories++; R.storyLog.push({ t: TDT(), story: S.title }); R.mode = 'library'; R.chosenCard = -1; rdLog(`Finished "${S.title}".`); } drawBook(); }
@@ -4076,7 +4110,7 @@ function wrSubmit(now) {
   wr.read = read; const ok = read === wr.answer, V = wMem(G.root), dw = ETA * ((ok ? 1 : 0) - V); wr.mem.set(G.root, V + dw);
   wr.skill = Math.min(0.95, wr.skill + 0.05 * (1 - wr.skill)); W.answers++; if (ok) W.right++; W.letters += wr.written.length;
   wr.history.push({ t: TDT(), root: G.root, type: wr.type, answer: wr.answer, written: wr.written, read, ok, legibility: wr.legibility, lpm: wr.written.length / Math.max(0.1, wr.startT) * 60 }); if (wr.history.length > 80) wr.history.shift();
-  tele.trials.push({ t: TDT(), exp: 10, correct: ok, pos: wr.type === 'meaning' ? 1 : 0, needed: G.root, chosen: read, sameKind: true, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: G.root }); if (tele.trials.length > 400) tele.trials.shift();
+  recordTrial({ t: TDT(), exp: 10, correct: ok, pos: wr.type === 'meaning' ? 1 : 0, needed: G.root, chosen: read, sameKind: true, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: G.root });
   game.dopamine = Math.max(0, Math.min(1, game.dopamine + (ok ? 0.3 : -0.1))); ok ? (pulse(3, 1), pulse(4, 1), pulse(10, 0.9)) : (pulse(8, 0.8), pulse(9, 0.8));
   wrLog(ok ? `Wrote "${wr.written}" for ${wr.type === 'meaning' ? `the meaning of ${G.root}` : `the root meaning ${G.meaning}`}. Correct.` : `Wrote "${wr.written}"${read !== wr.written ? `, read as "${read}"` : ''}; the answer is "${wr.answer}".`);
   wr.stage = 'result'; redrawScreen(now); renderTrial();
@@ -4348,7 +4382,7 @@ function stepVR(dt, now) {
 function vrMark() {
   const it = vr.items[vr.ii], W = vr.write, ok = W.text === it.answer; vr.answers[vr.ii] = { text: W.text, ok }; vr.stats.answers++; if (ok) vr.stats.right++;
   const parts = it.kind === 'build' ? it.w.parts : [it.w.parts[0]]; parts.forEach(p => { const V = memoryOf(p), dw = ETA * ((ok ? 1 : 0) - V); game.memory.set(p, V + dw);
-    tele.trials.push({ t: TDT(), exp: 11, correct: ok, pos: Math.min(2, it.w.parts.indexOf(p)), needed: p, chosen: W.text, sameKind: true, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: it.w.word }); });
+    recordTrial({ t: TDT(), exp: 11, correct: ok, pos: Math.min(2, it.w.parts.indexOf(p)), needed: p, chosen: W.text, sameKind: true, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: it.w.word }); });
   if (tele.trials.length > 400) tele.trials.splice(0, tele.trials.length - 400);
   vr.history.push({ t: TDT(), board: it.board, answer: it.answer, text: W.text, ok }); if (vr.history.length > 80) vr.history.shift();
   game.dopamine = Math.max(0, Math.min(1, game.dopamine + (ok ? 0.3 : -0.1))); ok ? (pulse(3, 1), pulse(4, 1), pulse(10, 0.9)) : (pulse(8, 0.8), pulse(9, 0.8));
@@ -4495,7 +4529,7 @@ function stepAR(dt, now) {
 }
 function arPlace() {
   const B = ar.pick, w = ar.word, need = w.parts[ar.need], ok = B.part === need, V = memoryOf(need), dw = ETA * ((ok ? 1 : 0) - V); game.memory.set(need, V + dw);
-  tele.trials.push({ t: TDT(), exp: 12, correct: ok, pos: ar.need, needed: need, chosen: B.part, sameKind: B.kind === ar.need, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: w.word });
+  recordTrial({ t: TDT(), exp: 12, correct: ok, pos: ar.need, needed: need, chosen: B.part, sameKind: B.kind === ar.need, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: w.word });
   if (tele.trials.length > 400) tele.trials.splice(0, tele.trials.length - 400);
   const S = ar.stats; S.placed++; ok ? S.right++ : S.wrong++; ar.history.push({ t: TDT(), word: w.word, slot: KINDS[ar.need], need, part: B.part, ok, rot: ar.rot * 57.3, walk: ar.walked }); if (ar.history.length > 80) ar.history.shift();
   game.dopamine = Math.max(0, Math.min(1, game.dopamine + (ok ? 0.3 : -0.1))); ok ? (pulse(3, 1), pulse(4, 1), pulse(10, 0.9)) : (pulse(8, 0.8), pulse(9, 0.8));
@@ -4944,7 +4978,7 @@ function geoAnswer() {
   const Q = gq.q, P = gq.pick, ok = P.name === Q.name, V = gMem(Q.name), dw = ETA * ((ok ? 1 : 0) - V); gq.mem.set(Q.name, V + dw);
   const ans = GEO_C.find(c => c.name === Q.name), km = ok ? 0 : Math.round(geoDist(P.c, ans.c)); const S = gq.stats; S.asked++; if (ok) S.right++; S.km += km; gq.inRound[1]++; if (ok) gq.inRound[0]++;
   gq.history.push({ t: TDT(), q: Q.q, answer: Q.name, picked: P.name, ok, km }); if (gq.history.length > 80) gq.history.shift();
-  tele.trials.push({ t: TDT(), exp: 15, correct: ok, pos: 0, needed: Q.name, chosen: P.name, sameKind: true, offset: km, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: Q.name }); if (tele.trials.length > 400) tele.trials.shift();
+  recordTrial({ t: TDT(), exp: 15, correct: ok, pos: 0, needed: Q.name, chosen: P.name, sameKind: true, offset: km, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: Q.name });
   gq.lit = ok ? { [P.name]: 'ok' } : { [P.name]: 'bad', [Q.name]: 'ok' }; geoDrawMap(); geoDrawCard();
   game.dopamine = Math.max(0, Math.min(1, game.dopamine + (ok ? 0.3 : -0.1))); ok ? (pulse(3, 1), pulse(4, 1), pulse(10, 0.9)) : (pulse(8, 0.8), pulse(9, 0.8));
   const lab = ok ? `✓ ${geoName(P.name)}` : `✗ ${geoName(P.name)}`, g = geoLabC.getContext('2d'); g.clearRect(0, 0, 512, 96); g.fillStyle = ok ? 'rgba(20,110,55,0.92)' : 'rgba(170,30,45,0.92)'; g.beginPath(); g.roundRect(4, 8, 504, 80, 40); g.fill();
@@ -5218,7 +5252,7 @@ function mathCheck() {
   const P = mq.P, got = ti.res.got, ok = P.type === 'zeros' ? near(got, P.want) : near(got.slice(0, 2), P.want), V = mq.mem.get(P.type), dw = ETA * ((ok ? 1 : 0) - V); mq.mem.set(P.type, V + dw);
   const S = mq.stats; S.asked++; if (ok) S.right++; const typed = mq.typedYs.map(showToks).join(' ; ');
   mq.history.push({ t: TDT(), type: P.type, q: P.text.join(' '), typed, got: ti.res.text, ans: P.ans, ok }); if (mq.history.length > 80) mq.history.shift();
-  tele.trials.push({ t: TDT(), exp: 16, correct: ok, pos: 0, needed: P.ans, chosen: ti.res.text, sameKind: true, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: P.type }); if (tele.trials.length > 400) tele.trials.shift();
+  recordTrial({ t: TDT(), exp: 16, correct: ok, pos: 0, needed: P.ans, chosen: ti.res.text, sameKind: true, offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: P.type });
   game.dopamine = Math.max(0, Math.min(1, game.dopamine + (ok ? 0.3 : -0.12))); ok ? (pulse(3, 1), pulse(4, 1), pulse(10, 0.9)) : (pulse(8, 0.8), pulse(9, 0.8));
   drawMathCard(tiCard, `College algebra · ${ALG_NAME[P.type]}`, '#002657', P.text, ok ? `✓ ${P.ans}` : `✗ typo: answer is ${P.ans}`, ok ? '#22884c' : '#c0392b');
   mathLog(ok ? `${ALG_NAME[P.type]}: ${ti.res.text}. Right.` : `${ALG_NAME[P.type]}: typed ${typed}; the graph gave ${ti.res.text}, but the answer is ${P.ans}.`); renderTrial();
@@ -5337,7 +5371,7 @@ function rtFire() {
   if (b) { rt.shot = { x: b.x, y: b.y, t: 0.3 }; rt.booms.push({ x: b.x, y: b.y, t: 0 }); b.alive = false; }
   const S = rt.stats, secs = Math.max(0.1, rt.typeT), lpm = rt.letters / secs * 60; S.parts++; S.letters += rt.letters; if (ok) S.right++;
   rt.history.push({ t: TDT(), word: rt.word.word, need, typed: label, ok, kind: kindOf(need), lpm }); if (rt.history.length > 80) rt.history.shift();
-  tele.trials.push({ t: TDT(), exp: 17, correct: ok, pos: rt.slot, needed: need, chosen: label, sameKind: kindOf(label) === kindOf(need), offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: rt.word.word }); if (tele.trials.length > 400) tele.trials.shift();
+  recordTrial({ t: TDT(), exp: 17, correct: ok, pos: rt.slot, needed: need, chosen: label, sameKind: kindOf(label) === kindOf(need), offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: rt.word.word });
   game.dopamine = Math.max(0, Math.min(1, game.dopamine + (ok ? 0.25 : -0.12))); ok ? (pulse(3, 1), pulse(4, 1), pulse(10, 0.8)) : (pulse(8, 0.8), pulse(9, 0.8));
   if (ok) { rt.score += 10 * rt.letters; rt.msg = 'Hit!'; rtLog(`Typed "${label}" for the ${kindOf(need)}. Hit.`); rt.slot++;
     if (rt.slot >= 3) { rt.stats.words++; rt.score += 100; rt.banner = `You built "${rt.word.word}"!`; rtLog(`Built "${rt.word.word}" from ${rt.word.parts.join(' + ')}.`); } else rtDeal(); }
@@ -5555,7 +5589,7 @@ function rbCatch(G, c) {
   if (G.slot >= G.word.parts.length) return; /* the word is already built: the banner is up */
   const need = G.word.parts[G.slot], ok = c.label === need, V = memoryOf(need), dw = ETA * ((ok ? 1 : 0) - V); game.memory.set(need, V + dw); G.stats.caught++; if (ok) G.stats.right++;
   G.history.push({ t: TDT(), word: G.word.word, need, got: c.label, ok, kind: kindOf(need) }); if (G.history.length > 80) G.history.shift();
-  tele.trials.push({ t: TDT(), exp: G.exp, correct: ok, pos: G.slot, needed: need, chosen: c.label, sameKind: kindOf(c.label) === kindOf(need), offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: G.word.word }); if (tele.trials.length > 400) tele.trials.shift();
+  recordTrial({ t: TDT(), exp: G.exp, correct: ok, pos: G.slot, needed: need, chosen: c.label, sameKind: kindOf(c.label) === kindOf(need), offset: 0, R: ok ? 1 : 0, V, dw, level: tele.ddt.level, divergence: 0, dwell: 0, word: G.word.word });
   game.dopamine = Math.max(0, Math.min(1, game.dopamine + (ok ? 0.28 : -0.12))); ok ? (pulse(3, 1), pulse(4, 1), pulse(10, 0.8)) : (pulse(8, 0.8), pulse(9, 0.8));
   sfx(ok ? 'ok' : 'bad'); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; G.sparks.push({ x: c.x, y: c.y, vx: Math.cos(a) * 50, vy: Math.sin(a) * 50, life: 0.5, c: ok ? '#34d058' : '#ff2a2a' }); }
   if (ok) { G.score += 500; rbPop(G, c.x, c.y - 10, 500); G.slot++; G.msg = 'GOT IT!'; rbLog(G, `Caught "${c.label}" for the ${kindOf(need)}.`);
@@ -5923,7 +5957,7 @@ function setExperiment(n) {
   $('gripPill').textContent = n === 20 ? 'Perched on the scoreboard' : n === 19 ? 'Forelegs on the D-pad' : n === 18 ? 'Both forelegs on the joystick' : n === 17 ? 'A foreleg taps each key' : n === 16 ? 'Abdomen tip and a hind leg press keys' : n === 15 ? 'A foreleg taps the globe' : n === 14 ? 'Both forelegs grip the page' : n === 13 ? 'A foreleg carries each tile' : n === 12 ? 'A foreleg pinches the holograms' : n === 11 ? 'Six feet on the ball' : n === 10 ? 'Abdomen tip on the glass' : n === 9 ? 'Hovering · a foreleg taps the glass' : n === 8 ? 'One wing out to sing' : n === 7 ? '12 ♀ · 12 ♂' : n === 3 ? 'Forelegs holding the phone' : n === 4 ? 'Tarsal pads on the keys' : n >= 5 ? 'Foreleg on the trackpad' : 'Tarsal pads gripping glass';
   document.querySelectorAll('[data-cam="phone"]').forEach(b => { b.textContent = cfg.maze ? 'Top view' : cfg.console ? 'TV' : cfg.arcade ? 'Screen' : cfg.retro ? 'Screen' : cfg.math ? 'Calculators' : cfg.geo ? 'Globe' : cfg.paper ? 'Book' : cfg.scrabble ? 'Board' : cfg.ar ? 'Headset' : cfg.vrRig ? 'Laptop' : cfg.tablet ? 'Tablet' : cfg.classroom ? 'Classroom' : cfg.laptop ? 'Laptop' : 'Phone'; });
   const wasClass = classroom.visible; classroom.visible = !!cfg.classroom; fly.visible = !cfg.classroom;
-  $('pathsBtn').hidden = $('heatBtn').hidden = !!cfg.classroom || n >= 8; $('soundBtn').hidden = n !== 8 && n !== 9 && n !== 14 && n !== 18 && n !== 19 && n !== 20; ripples.forEach(r => { r.t = 1; r.m.visible = false; }); flyState.songExt = flyState.songAmp = 0; flyState.pitchOverride = null; $('seasonBtn').hidden = $('overlayBtn').hidden = $('visionBtn').hidden = !cfg.classroom; $('eyeLabel').hidden = !!cfg.classroom || n === 11; $('eyeBtn').hidden = !!cfg.classroom || n === 11; $('vision').hidden = !(cfg.classroom && visionOn);
+  syncLearner(); $('pathsBtn').hidden = $('heatBtn').hidden = !!cfg.classroom || n >= 8; $('soundBtn').hidden = n !== 8 && n !== 9 && n !== 14 && n !== 18 && n !== 19 && n !== 20; ripples.forEach(r => { r.t = 1; r.m.visible = false; }); flyState.songExt = flyState.songAmp = 0; flyState.pitchOverride = null; $('seasonBtn').hidden = $('overlayBtn').hidden = $('visionBtn').hidden = !cfg.classroom; $('eyeLabel').hidden = !!cfg.classroom || n === 11; $('eyeBtn').hidden = !!cfg.classroom || n === 11; $('vision').hidden = !(cfg.classroom && visionOn);
   $('stWords').nextElementSibling.textContent = n === 20 ? 'words built' : n === 19 ? 'words built' : n === 18 ? 'words built' : n === 17 ? 'words built' : n === 16 ? 'problems right' : cfg.classroom ? 'items done' : n === 8 ? 'words said right' : n === 9 ? 'stories read' : n === 15 ? 'countries right' : n === 14 ? 'pages read' : n === 13 ? 'words played' : n === 10 || n === 11 ? 'answers right' : 'words built'; $('stTaps').nextElementSibling.textContent = n === 9 ? 'words read' : n === 12 ? 'blocks placed' : n === 13 ? 'points' : n === 14 ? 'words read' : n === 15 ? 'questions' : n === 10 || n === 11 ? 'answers written' : 'answers';
   $('memHead').textContent = n === 20 ? 'The eight caterpillars · right leaves' : n === 19 ? 'Word-part memory · shared with Experiments 1 to 4' : n === 18 ? 'Word-part memory · shared with Experiments 1 to 4' : n === 17 ? 'Word-part memory · shared with Experiments 1 to 4' : n === 16 ? 'Problem-type memory · the insect, then the caterpillar' : cfg.classroom ? 'Tablemates · lesson progress' : n === 8 ? 'Letter-sound memory · Kenyon cell to MBON weights' : n === 9 ? 'Vocabulary memory · Kenyon cell to MBON weights' : n === 10 ? 'Greek root memory · Kenyon cell to MBON weights' : 'Word part memory · Kenyon cell to MBON weights';
   document.querySelectorAll('#brainPanel [data-rp]').forEach(el => { el.hidden = !el.dataset.rp.split(' ').includes(String(n)); }); requestAnimationFrame(() => { sizeCharts(); resize(); renderScenario(true); }); // right panel sections for this scenario
@@ -6211,7 +6245,7 @@ function mzRoute(c) {
   c.path = mzBfs(here, c.target.cell, avoid) || mzBfs(here, c.target.cell, new Set()) || []; if (c.path.length > 1) c.path.shift(); /* drop the cell it is already in */
 }
 function mzEat(c, l) {
-  const need = c.word.parts[c.slot], ok = l.label === need, V = mzMem(c, need), dw = ETA * ((ok ? 1 : 0) - V); c.mem.set(need, V + dw); c.stats.eaten++; mz.stats.eaten++; if (ok) { c.stats.right++; mz.stats.right++; }
+  const need = c.word.parts[c.slot], ok = l.label === need, V = mzMem(c, need), dw = ETA * ((ok ? 1 : 0) - V); c.mem.set(need, V + dw); recordOther(`Caterpillar_${c.short}`, need, l.label, ok, V, ETA, c.word.word); c.stats.eaten++; mz.stats.eaten++; if (ok) { c.stats.right++; mz.stats.right++; }
   c.history.push({ t: TDT(), ok, need, got: l.label, word: c.word.word }); if (c.history.length > 60) c.history.shift();
   mzFloat(l.m.position, ok ? '+1' : '✗', ok ? '#22884c' : '#d32737'); sfx(ok ? 'ok' : 'bad'); mz.focus = c;
   if (ok) { c.slot++; mzLog(`${c.short} ate "${l.label}", the ${kindOf(need)} it needed.`);
@@ -6452,8 +6486,10 @@ requestAnimationFrame(frame);
 // =====================================================================
 // Views (hash routing) and dashboards
 // =====================================================================
-const VIEWS = { home: 'view-home', simulate: 'view-simulate', dash: 'view-dash', about: 'view-about' };
-const HASHES = { '#home': 'home', '#simulate': 'simulate', '#dashboards': 'dash', '#about': 'about' };
+const VIEWS = { home: 'view-home', simulate: 'view-simulate', lab: 'view-lab', dash: 'view-dash', about: 'view-about' };
+const HASHES = { '#home': 'home', '#simulate': 'simulate', '#lab': 'lab', '#dashboards': 'dash', '#about': 'about' };
+let calibrated = false;
+function loadCalibration() { if (calibrated) return; calibrated = true; import('./telemetry/calibration.js').then(m => m.draw($('calibration'))).catch(() => { $('calibration').textContent = 'The stored test answers could not be loaded.'; }); }
 function setView(v) {
   view = v;
   Object.entries(VIEWS).forEach(([k, id]) => { document.getElementById(id).hidden = k !== v; });
@@ -6464,11 +6500,13 @@ function setView(v) {
   else undockAll();
   if (v === 'dash') { sizeCharts(); drawDashboards(performance.now(), true); }
   if (v === 'about') loadMermaid();
+  if (v === 'dash') loadCalibration();
+  if (v === 'lab') loadLab().then(m => { if (view === 'lab') m.open(document.getElementById('view-lab')); }); else if (lab) lab.close();
 }
 let mermaidLoaded = false;
 function loadMermaid() {
   if (mermaidLoaded) return; mermaidLoaded = true;
-  const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.1/mermaid.min.js';
+  const sc = document.createElement('script'); sc.src = 'lib/mermaid/mermaid.min.js';
   sc.onload = () => { try { window.mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: { primaryColor: '#eff1fa', primaryTextColor: '#002657', primaryBorderColor: '#0021a5', lineColor: '#002657', secondaryColor: '#e8f4ec', tertiaryColor: '#fff4d9', fontFamily: 'Trebuchet MS, Segoe UI, sans-serif', fontSize: '13px' } }); window.mermaid.run({ nodes: document.querySelectorAll('#archDiagrams .mermaid') }).then(() => { document.getElementById('archNote').hidden = true; }); } catch (e) { document.getElementById('archNote').textContent = 'Mermaid could not render here; the diagram source is shown.'; } };
   sc.onerror = () => { document.getElementById('archNote').textContent = 'Mermaid could not load here; the diagram source is shown.'; };
   document.head.appendChild(sc);
@@ -6509,6 +6547,7 @@ function dock(id) {
   undockAll();
   if (view !== 'simulate') return;
   const sec = document.getElementById(id); if (!sec) return;
+  if (id === 'd-psycho-sec') loadCalibration();
   document.getElementById('dockBody').appendChild(sec); docked = sec;
   const head = document.getElementById(id.replace(/-sec$/, '')); const follows = DOCK_FOR[experiment] === id;
   document.getElementById('dockTitle').textContent = id === 'd-session' ? 'Session' : head ? head.textContent.replace(/^Dashboard \d+ · /, '') : '';
@@ -6617,6 +6656,7 @@ const REG_SHORT = ['OL-L', 'OL-R', 'CB', 'MB-L', 'MB-R', 'CX', 'AL-L', 'AL-R', '
 const baseMatrix = (() => { const M = new Float32Array(256); let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 256; i++) M[i] = rnd() * 0.08; FIBRES.forEach(([a, b]) => { M[a * 16 + b] += 0.6; M[b * 16 + a] += 0.35; }); [[0, 1], [3, 4], [6, 7], [8, 9], [3, 8], [4, 9], [6, 10], [7, 10]].forEach(([a, b]) => { M[a * 16 + b] += 0.25; M[b * 16 + a] += 0.25; }); for (let i = 0; i < 16; i++) M[i * 16 + i] = 0.5; return M; })();
 const acuityHeat = document.createElement('canvas'); acuityHeat.width = 78; acuityHeat.height = 169; let acuityCount = 0;
 const gazeTrail = [];
+$('xaSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([statements.toJSONL()], { type: 'application/x-ndjson' })); a.download = 'fruit-fly-lingo-statements.jsonl'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
 const hlrThr = document.getElementById('hlrThr');
 hlrThr.addEventListener('input', () => { document.getElementById('hlrThrVal').textContent = Number(hlrThr.value).toFixed(2); });
 const stm = { v: 0, hist: [] };
@@ -6645,6 +6685,7 @@ function drawDashboards(now, force) {
   $t('dExp', `Experiment ${experiment} · ${EXP[experiment].name}`);
   $t('sTrials', T.length); $t('sAcc', T.length ? Math.round(100 * T.filter(x => x.correct).length / T.length) + '%' : '0%'); $t('sWords', game.wordsBuilt);
   const recent = T.filter(x => TDT() - x.t < 60); $t('sRate', recent.length);
+  { const r = statements.perMinute(), l = statements.items[statements.items.length - 1]; $t('xaTotal', statements.total.toLocaleString('en-US')); $t('xaRate', Math.round(r.statements)); $t('xaKb', Math.round(r.bytes / 1024)); if (l) $t('xaLast', `Latest: ${l.actor.name} ${l.verb.display['en-US']} ${l.object.definition.name['en-US']}${l.result ? `, ${l.result.success ? 'right' : `wrong, with ${l.result.response}`}` : ''} · ${l.timestamp}`); }
   $t('sErr', T.length ? Math.round(T.reduce((a, x) => a + x.offset, 0) / T.length) + ' px' : '0 px');
   $t('sLevel', `${tele.ddt.level} of 6`); $t('sResets', tele.ddt.resets);
   { const o = chart('cAcc'); if (o.w) { const pts = T.slice(-40).map((x, i, arr) => { const win = arr.slice(Math.max(0, i - 9), i + 1); return { v: win.filter(y => y.correct).length / win.length, color: x.correct ? CH.green : CH.red, label: `${x.needed} → ${x.chosen}: ${x.correct ? 'correct' : 'wrong'} · rolling ${Math.round(100 * win.filter(y => y.correct).length / win.length)}%` }; }); barChart('cAcc', pts, { ymax: 1, positive: true, empty: 'Rolling accuracy appears after the first answers' }); } }
