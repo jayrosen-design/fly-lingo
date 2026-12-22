@@ -471,6 +471,7 @@ pre.mermaid svg{max-width:none;height:auto}
       <span class="pill" id="gripPill">Tarsal pads gripping glass</span>
       <span class="pill" id="physPill">Procedural gait · stand-in for physics</span>
       <button type="button" class="pill toggle" id="bodyBtn" aria-pressed="false" title="What carries the fly from word to word: a posed gait, or the flybody model walking under MuJoCo physics">Body: posed</button>
+      <button type="button" class="pill toggle" id="gaitBtn" aria-pressed="false" hidden title="What moves the physics fly's legs: a gait written by hand, or the leg circuit of a real fly's nerve cord, trained to walk">Gait: hand-written</button>
       <button type="button" class="pill toggle" id="learnerBtn" aria-pressed="false" title="Who picks the tile: the word-part memory rule, or the neural reader that sees only the tile through the compound eye">Learner: memory rule</button>
       <button type="button" class="pill toggle" id="pathsBtn" aria-pressed="false">Show paths</button>
       <button type="button" class="pill toggle" id="heatBtn" aria-pressed="false">Show landing heatmap</button>
@@ -491,7 +492,7 @@ pre.mermaid svg{max-width:none;height:auto}
       <section data-rp="1 2 3 4 7 8 9 10 11 12 13 14 15 16 17 18 19 20" style="display:flex;flex-direction:column;gap:8px">
         <div>
           <h2>Central nervous system</h2>
-          <span class="sub">Each point is a neuron after the FlyWire and MaleCNS neuropils. Spikes show as calcium flashes; a heading bump circles the ellipsoid body. Drag to turn.</span>
+          <span class="sub" id="brainSub">Each point is a neuron after the FlyWire and MaleCNS neuropils. Spikes show as calcium flashes; a heading bump circles the ellipsoid body. Drag to turn.</span>
         </div>
         <div id="brainWrap"><canvas id="brain" aria-label="Rotating point cloud of the fly's nervous system; neurons flash as they fire"></canvas><div id="brainLbl" hidden></div></div>
         <div class="brainKey"><span class="brainKey" aria-hidden="true"><span>resting</span><i style="background:#3f74e0"></i><i style="background:#a27dff"></i><i style="background:#3fd0e2"></i><i style="background:#46c486"></i><i style="background:#e07ab4"></i><i style="background:#8aa8ff"></i><i style="background:#5b82ea"></i><span style="margin-left:10px">firing</span><b></b></span><button type="button" id="brainLblBtn" class="mini" aria-pressed="false">Name the parts</button></div>
@@ -568,14 +569,16 @@ pre.mermaid svg{max-width:none;height:auto}
         <article class="card span4"><header><h3 id="kTorTitle">Joint torque proxy</h3><span class="sub" id="kTorUnit">59 channel norm</span></header><div class="stat"><b id="kTor">0</b><span class="sub" id="kTorSub">summed foot speed across six legs, scaled</span></div><canvas class="chart" id="cTor" aria-label="Torque proxy over time"></canvas><p class="sub" id="kTorNote">Stand-in for the 59-dimensional action vector. For torques from physics, set Body to physics in Walking.</p></article>
         <article class="card span6"><header><h3>Microsaccadic sampling</h3><span class="sub">where the eye axis meets the screen</span></header><canvas class="chart tall" id="cGaze" aria-label="Gaze path drawn on a miniature of the screen"></canvas><p class="sub">Head sweeps during look and hover phases trace the path. Sequential contrast changes along it are what resolve letters at a 4.5° inter-ommatidial angle.</p></article>
         <article class="card span6"><header><h3>Acuity</h3><span class="sub">eye to glass, 1 to 10 mm band</span></header><div class="stat-row"><div class="stat plain"><b id="kDist">0.0 mm</b><span class="sub">now</span></div><div class="stat"><b id="kBand">0%</b><span class="sub">of time in band</span></div></div><canvas class="chart" id="cDist" aria-label="Viewing distance over time with the 1 to 10 mm band"></canvas><canvas class="chart" id="cAcuity" aria-label="Acuity heatmap: where the fly looked while in the optimal distance band"></canvas></article>
+        <article class="card span12"><header><h3>Steering</h3><span class="sub">Walking: one trained layer, from the eye to the legs</span></header><canvas class="chart tall" id="cSteer" aria-label="Five maps of the fly's 750 ommatidia: what they see of the chosen word now, and how each one changes the stride, the turn and a press with either front foot"></canvas><div class="legend"><span><i style="background:#22884c"></i>the chosen word, as the eye sees it</span><span><i style="background:#0021a5"></i>raises the output</span><span><i style="background:#f2a900"></i>lowers it</span></div><p class="sub">Each dot is one of the 750 ommatidia. One layer turns what they see of the chosen word into a stride, a turn and a press. It was trained by reward for touching that word; nothing showed it how to walk there. Which word to choose comes from the learner, not from here.</p></article>
       </section>
 
       <h3 class="sec" id="d-connectome">Dashboard 2 · Connectomic and neurophysiological monitoring</h3>
       <section class="grid" id="d-connectome-sec" data-dockable>
-        <article class="card span6"><header><h3>Synaptic message passing</h3><span class="sub">afferent → intrinsic → efferent</span></header><canvas class="chart tall" id="cGraph" aria-label="Directed graph of afferent, intrinsic and efferent classes with live activity"></canvas><div class="legend"><span><i style="background:#0021a5"></i>Acetylcholine, glutamate: excitatory</span><span><i style="background:#f2a900"></i>GABA, histamine: inhibitory</span></div></article>
+        <article class="card span12"><header><h3>Walking controller</h3><span class="sub" id="nvWho">for Walking on the physics body</span></header><div class="stat-row"><div class="stat plain"><b id="nvN">–</b><span class="sub">neurons</span></div><div class="stat plain"><b id="nvE">–</b><span class="sub">connections</span></div><div class="stat plain"><b id="nvS">–</b><span class="sub">synapses in them</span></div><div class="stat plain"><b id="nvF">–</b><span class="sub">of the neurons firing now</span></div><label class="sub" for="nvSilence">Silence <select id="nvSilence" disabled><option value="">nothing</option></select></label></div><canvas class="chart tall" id="cNerve" aria-label="The last three seconds of each leg: when its foot was on the ground, and how strongly its motor neurons fired"></canvas><div class="legend"><span><i style="background:#0021a5"></i>foot on the ground</span><span><i style="background:#f2a900"></i>its motor neurons firing, the deeper the stronger</span></div><p class="sub" id="nvNote"></p></article>
+        <article class="card span6"><header><h3>Synaptic message passing</h3><span class="sub">afferent → intrinsic → efferent</span></header><canvas class="chart tall" id="cGraph" aria-label="Directed graph of afferent, intrinsic and efferent classes with live activity"></canvas><div class="legend"><span><i style="background:#0021a5"></i>Acetylcholine, glutamate: excitatory</span><span><i style="background:#f2a900"></i>GABA, histamine: inhibitory</span></div><p class="sub">An overview: the signs are the requirement document's and the activity is simulated. In the walking controller above, glutamate inhibits, as it mostly does in studies of flies.</p></article>
         <article class="card span6"><header><h3>PAM reinforcement</h3><span class="sub">Δw = η (R − V), η = 0.22</span></header><div class="kv"><span>Last reward R</span><b id="nR">–</b><span>Expected value V (memory before)</span><b id="nV">–</b><span>Δw applied</span><b id="nDw">–</b></div><canvas class="chart" id="cDw" aria-label="Weight change per answer, last 30"></canvas><p class="sub">Each bar is one answer. Green raised the Kenyon cell to MBON weight of the needed word part; red lowered it.</p></article>
         <article class="card span6"><header><h3>Differential memory decay</h3><span class="sub">STM versus LTM compartments</span></header><canvas class="chart" id="cStm" aria-label="Short-term and long-term memory traces over time"></canvas><div class="legend"><span><i style="background:#0021a5"></i>γ lobe STM, decays in about 25 s</span><span><i style="background:#22884c"></i>α/β lobe LTM, consolidated weight</span></div></article>
-        <article class="card span6"><header><h3>Neuro-connectivity matrix</h3><div class="seg" style="background:var(--surface-sunken)" role="group" aria-label="Dataset"><button type="button" data-ds="malecns" aria-pressed="true" style="color:var(--ink)">MaleCNS v1.0</button><button type="button" data-ds="fafb" aria-pressed="false" style="color:var(--ink)">FlyWire FAFB</button></div></header><div class="kv" id="dsInfo"></div><canvas class="chart sq" id="cMatrix" aria-label="Region to region connectivity matrix, brightness follows live co-activity"></canvas><p class="sub">Region-level stand-in: fibre tracts of the stylised brain, scaled by live co-activity. Rows for the ventral nerve cord are absent from FAFB, which stops at the brain.</p></article>
+        <article class="card span6"><header><h3>Neuro-connectivity matrix</h3><div class="seg" style="background:var(--surface-sunken)" role="group" aria-label="Dataset"><button type="button" data-ds="malecns" aria-pressed="true" style="color:var(--ink)">MaleCNS v1.0</button><button type="button" data-ds="fafb" aria-pressed="false" style="color:var(--ink)">FlyWire FAFB</button></div></header><div class="kv" id="dsInfo"></div><canvas class="chart sq" id="cMatrix" aria-label="Synapses from each of 16 regions to each other region in MaleCNS v1.0, darker for a larger share"></canvas><p class="sub">Real wiring: 122.5 million synapses counted between groups of cells in MaleCNS v1.0. Read across from the region that sends to the region that receives; the darker the square, the larger its share of what that region receives. Squares also darken when both regions are active, and that activity is simulated. The FAFB view shows the same counts without the nerve cord, which FAFB does not cover.</p></article>
         <article class="card span6"><header><h3>Regions each activity drives</h3><span class="sub">mean activity by experiment, scaled to the busiest cell</span></header><canvas class="chart tall" id="cBrainExp" aria-label="Table of mean activity in each brain region group for every experiment run this session"></canvas><p class="sub">Each row is an experiment, each column a group of neuropils. The deeper the amber, the more that activity drives the region: the optic lobes while reading, the leg neuropils while walking or writing, the mushroom bodies when a reward lands.</p></article>
         <article class="card span6"><header><h3>Motivation</h3><span class="sub">dopamine against each reward and error</span></header><canvas class="chart tall" id="cDopa" aria-label="Dopamine level over time with a tick for every right and wrong answer"></canvas><div class="legend"><span><i style="background:#0021a5"></i>dopamine</span><span><i style="background:#22884c"></i>right answer</span><span><i style="background:#d32737"></i>wrong answer</span></div><p class="sub">A right answer lifts dopamine and a wrong one drops it; between answers it drifts back to 0.5. The PAM rule above uses the same signal to change a memory.</p></article>
       </section>
@@ -863,17 +866,21 @@ pre.mermaid svg{max-width:none;height:auto}
 
       <h3 class="sec">The physics body</h3>
       <div class="shots" style="grid-template-columns:minmax(0,820px)"><figure><img loading="lazy" src="docs/screenshots/physics-body.png" alt="Walking with Body set to physics: three feet down, three up, and tarsal adhesion at 30 µN"></figure></div>
-      <p class="note">In Walking, the Body button swaps the posed gait for the published <em>flybody</em> model of a fruit fly, stepped by MuJoCo in your browser. It walks at 11 mm/s on a tripod gait written by hand, and Dashboard 1 shows each foot's pull in µN and the leg torque in nN·m. Its sticky feet hold it to a wall or a ceiling; without them it falls. It cannot climb yet, and presses on tiles are still posed. <a href="https://github.com/jayrosen-design/fly-lingo/blob/main/body/README.md" target="_blank" rel="noopener">Measurements and limits</a>.</p>
+      <p class="note">In Walking, the Body button swaps the posed fly for the published <em>flybody</em> model of a fruit fly, stepped by MuJoCo in your browser. It walks at 11 mm/s on a tripod gait written by hand and presses the tile with its own front foot, and Dashboard 1 shows each foot's pull in µN and the leg torque in nN·m. Its sticky feet hold it to a wall or a ceiling; without them it falls. It cannot climb yet. <a href="https://github.com/jayrosen-design/fly-lingo/blob/main/body/README.md" target="_blank" rel="noopener">Measurements and limits</a>.</p>
+      <p class="note">The Gait button then hands the legs to a controller wired like a real fly's nerve cord: the leg circuit of the MaleCNS v1.0 connectome (Berg et al., 2026), 18,064 neurons joined by 437,637 connections. The wiring is the fly's and never changes. How easily each neuron fires, and how senses and muscles attach, was trained by copying the hand-written gait. The brain panel shows these neurons where their cell bodies sit, and Dashboard 2 can silence groups of them. <a href="https://github.com/jayrosen-design/fly-lingo/blob/main/body/cord.md" target="_blank" rel="noopener">Method, controls and limits</a>.</p>
+      <p class="note">One trained layer steers the walk, on either body. It reads how much of the chosen word each of the fly eye's 750 ommatidia sees, and sets the stride, the turn and the press. It learned by reward alone, and Dashboard 1 draws what each ommatidium does. Which word to choose still comes from the learner. <a href="https://github.com/jayrosen-design/fly-lingo/blob/main/body/steering.md" target="_blank" rel="noopener">How it learned, and limits</a>.</p>
+      <div class="shots" style="grid-template-columns:minmax(0,820px)"><figure><img loading="lazy" src="docs/screenshots/connectome-walk.png" alt="Walking with Gait set to connectome: the brain panel shows the leg circuit's neurons in the nerve cord, amber where they fire"></figure></div>
       <h3 class="sec">Telemetry</h3>
       <p>Every right or wrong answer becomes an xAPI statement (IEEE 9274.1.1), from the 24 classroom flies and the maze's caterpillars too, and so does every foot that lands on the phone in Walking, Flying and Touch. They stay in your browser until you save them from the Session dashboard; no Learning Record Store is connected.</p>
 
       <h3 class="sec">The dashboards</h3>
       <p>Everything is computed from the live session, except the calibrated Wright map, which comes from 600 simulated readers; where a quantity stands in for a sensor or model the app does not yet have, its card says so. The same cards dock beside the arena in the Simulate view, which opens the dashboard for whichever experiment is running.</p>
       <div class="shots">
-        <figure><img loading="lazy" src="docs/screenshots/dashboards-1.png" alt="Session and kinematic dashboards"><figcaption><strong>1 · Kinematic and sensorimotor.</strong> Tarsal adhesion, contrast sampled from the screen texture where the head camera looks, joint torque, the microsaccadic gaze path, viewing distance against the 1 to 10 mm band and an acuity heatmap.</figcaption></figure>
+        <figure><img loading="lazy" src="docs/screenshots/dashboards-1.png" alt="Dashboard 1: adhesion, contrast and torque traces, the gaze path, viewing distance, and five maps of the eye that steers the walk"><figcaption><strong>1 · Kinematic and sensorimotor.</strong> Tarsal adhesion, contrast sampled from the screen texture where the head camera looks, joint torque, the microsaccadic gaze path, viewing distance against the 1 to 10 mm band, an acuity heatmap, and the trained eye that steers the walk.</figcaption></figure>
+        <figure><img loading="lazy" src="docs/screenshots/dashboards-2.png" alt="Dashboard 2: the walking controller leg by leg, message passing, and the change of memory after each answer"><figcaption><strong>2 · Connectomic.</strong> The connectome walking the fly, leg by leg, with a menu that silences groups of its neurons; class activity by neurotransmitter; and Δw = η(R − V) per answer. Further down: STM versus LTM, and a matrix of real synapse counts between regions.</figcaption></figure>
         <figure><img loading="lazy" src="docs/screenshots/dashboards-3.png" alt="Psychometric dashboards"><figcaption><strong>3 · Psychometric.</strong> The Q-matrix, G-DINA posteriors, Half-Life Regression curves with a P(fail) alert, and a Wright map with θ ± SE against task difficulties and S-X² flags. These follow one fly and are stand-ins.</figcaption></figure>
         <figure><img loading="lazy" src="docs/screenshots/dashboards-3-calibrated.png" alt="Calibrated Wright map: 600 flies by ability on the left, 30 questions by difficulty with intervals on the right"><figcaption><strong>3 · Calibrated Wright map.</strong> 600 simulated readers sat the same 30 questions. Difficulties and abilities are estimated in the browser, with standard errors and misfit flags.</figcaption></figure>
-        <figure><img loading="lazy" src="docs/screenshots/dashboards-4.png" alt="Curriculum dashboards"><figcaption><strong>2 and 4 · Connectomic and curriculum.</strong> Class activity by neurotransmitter, Δw = η(R − V) per answer, STM versus LTM, a connectivity matrix with a dataset toggle; a trained mLSTM that says how likely each answer is to be right, and a trained Decision Transformer that picks the level of every word.</figcaption></figure>
+        <figure><img loading="lazy" src="docs/screenshots/dashboards-4.png" alt="Curriculum dashboards"><figcaption><strong>4 · Curriculum.</strong> A trained mLSTM that says how likely each answer is to be right, and a trained Decision Transformer that picks the level of every word.</figcaption></figure>
       </div>
 
       <h3 class="sec">Technical architecture</h3>
@@ -907,7 +914,7 @@ pre.mermaid svg{max-width:none;height:auto}
 
     subgraph Agent[&quot;Agent · state machine (stepAgent), one path per experiment&quot;]
       Look[&quot;look&lt;br/&gt;head sweep · optic lobes&quot;]
-      Walk[&quot;1 walk&lt;br/&gt;steer to stand point · gait · CX, DN, T1–T3&quot;]
+      Walk[&quot;1 walk&lt;br/&gt;trained steering from the eye · gait · CX, DN, T1–T3&quot;]
       Takeoff[&quot;2 takeoff → hover&lt;br/&gt;climb over the prompt, read&quot;]
       Dive[&quot;2 dive → land&lt;br/&gt;bezier to the tile, landing = answer&quot;]
       Scroll[&quot;3 scroll&lt;br/&gt;foreleg swipes move scrollY&quot;]
@@ -1030,7 +1037,7 @@ pre.mermaid svg{max-width:none;height:auto}
   [*] --&gt; look
   look: look - head sweeps, optic lobes active, Touch scrolls back to the top
   state &quot;Experiment 1 - Walking&quot; as E1 {
-    walk: walk - turn toward the tile and move to a stand point short of it
+    walk: walk - a trained layer sets stride and turn from what the eye sees of the chosen word
   }
   state &quot;Experiment 2 - Flying&quot; as E2 {
     takeoff: takeoff - eased climb to the hover point over the prompt
@@ -1044,14 +1051,15 @@ pre.mermaid svg{max-width:none;height:auto}
   state &quot;Experiment 3 - Touch&quot; as E3 {
     scroll: scroll - foreleg swipes until the tile sits at the tap line
   }
-  tap: tap - nearest foreleg reaches, presses the glass and returns, registerTap fires at the press
+  tap: tap - a foreleg reaches, presses the glass and returns, registerTap fires at the press
   react: react - short pause, flinch if wrong
   celebrate: celebrate - wing buzz, then the next word
 
   look --&gt; walk: experiment 1, pick a tile
   look --&gt; takeoff: experiment 2
   look --&gt; scroll: experiment 3, pick a tile
-  walk --&gt; tap: at the stand point, facing the tile
+  walk --&gt; tap: the trained layer presses with a front foot
+  tap --&gt; walk: experiment 1, no word under the foot
   scroll --&gt; tap: tile in reach
   tap --&gt; react: word not complete
   tap --&gt; celebrate: 3 of 3 placed
@@ -1096,7 +1104,9 @@ pre.mermaid svg{max-width:none;height:auto}
   subgraph Now[&quot;In this repo today&quot;]
     UI[&quot;3D language interface&lt;br/&gt;screen · tiles · trial card&quot;]
     FlyP[&quot;Procedural fly&lt;br/&gt;IK gait, flight, swipe, tap, buzz, flinch&lt;br/&gt;twenty experiments&quot;]
-    PhysB[&quot;Physics body for Walking&lt;br/&gt;MuJoCo flybody in a worker, 2,500 Hz&lt;br/&gt;gait written by hand&quot;]
+    PhysB[&quot;Physics body for Walking&lt;br/&gt;MuJoCo flybody in a worker, 2,500 Hz&quot;]
+    Steer[&quot;Learned steering&lt;br/&gt;750 ommatidia → stride, turn, press&lt;br/&gt;trained by reward&quot;]
+    Cord[&quot;Nerve cord controller&lt;br/&gt;MaleCNS v1.0 leg circuit, 18,064 neurons&lt;br/&gt;trained to copy the gait&quot;]
     Policy[&quot;Behavioural policy&lt;br/&gt;memory-weighted tile choice&quot;]
     ReaderN[&quot;Neural reader&lt;br/&gt;eye → Kenyon cells → outputs&lt;br/&gt;learns from reward&quot;]
     xAPI[&quot;xAPI statements&lt;br/&gt;every answer and foot contact, saved as a file&quot;]
@@ -1107,8 +1117,8 @@ pre.mermaid svg{max-width:none;height:auto}
     Eye[&quot;Fly-eye mosaic&lt;br/&gt;750 ommatidia, 4.5°&quot;]
   end
   subgraph Planned[&quot;Planned per the TRD&quot;]
-    MuJoCo[&quot;MuJoCo flybody for every experiment&lt;br/&gt;presses, flight, climbing&quot;]
-    FlyGM[&quot;FlyGM connectome controller&lt;br/&gt;MaleCNS v1.0, PAM reward&quot;]
+    MuJoCo[&quot;MuJoCo flybody for every experiment&lt;br/&gt;flight, climbing&quot;]
+    FlyGM[&quot;Whole-brain connectome controller&lt;br/&gt;from the eye to the legs, PAM reward&quot;]
     xLSTM[&quot;xLSTM memory on WebGPU with TFLA&quot;]
     DMZ[&quot;Science DMZ · DTN&quot;]
     LRS[&quot;Learning Record Store&quot;]
@@ -1122,8 +1132,12 @@ pre.mermaid svg{max-width:none;height:auto}
   ReaderN -. random wiring replaced by .-&gt; FlyGM
   FlyP -. replaced by .-&gt; MuJoCo
   PhysB -. extended to .-&gt; MuJoCo
-  PhysB -. gait replaced by .-&gt; FlyGM
-  BrainViz -. fed by .-&gt; FlyGM
+  Eye --&gt; Steer
+  Steer --&gt;|stride, turn, press| Cord
+  Cord --&gt;|leg motor targets| PhysB
+  PhysB --&gt;|leg senses| Cord
+  Cord --&gt;|firing rates| BrainViz
+  Cord -. extended to .-&gt; FlyGM
   Eye -. rendered from .-&gt; MuJoCo
   UI --&gt; xAPI -. sent through .-&gt; DMZ --&gt; LRS --&gt; Eval
   xAPI --&gt;|saved file| Review
@@ -1245,7 +1259,7 @@ pre.mermaid svg{max-width:none;height:auto}
       <h3 class="sec">From this app to the full EDLS</h3>
       <section class="two">
         <article class="card"><h3>In the browser today</h3><p>Procedural body and behaviour, a physics body for Walking, a memory-weighted policy, a stylised brain, the fly-eye mosaic, the curriculum, and the four dashboards running on live telemetry from the scene.</p></article>
-        <article class="card"><h3>Planned per the requirement document</h3><p>The MuJoCo <em>flybody</em> model for every experiment, with presses, flight and climbing (Walking has it now); the Fly-connectomic Graph Model on the MaleCNS v1.0 connectome (166,691 neurons, more than 125 million synapses) as the controller; the xLSTM memory on WebGPU with Tiled Flash Linear Attention (a small one runs in plain JavaScript now); xAPI telemetry through a Science DMZ into a Learning Record Store.</p></article>
+        <article class="card"><h3>Planned per the requirement document</h3><p>The MuJoCo <em>flybody</em> model for every experiment, with flight and climbing (Walking has it now); a controller from the whole MaleCNS v1.0 connectome (166,691 neurons, more than 125 million synapses), from the eye to the legs (Walking can use its leg circuit now); the xLSTM memory on WebGPU with Tiled Flash Linear Attention (a small one runs in plain JavaScript now); xAPI telemetry through a Science DMZ into a Learning Record Store.</p></article>
       </section>
 
       <h3 class="sec">Research library</h3>
@@ -1330,6 +1344,8 @@ import { Memory } from './tutor/memory.js';
 import { PWORDS } from './curriculum/phonics.js';
 import { STORY_STYLE, STORIES } from './curriculum/stories.js';
 import { GREEK } from './curriculum/greek.js';
+import { AGAIN, Steering, lattice } from './body/steering.js';
+import regions from './body/regions.js';
 import { GEO_Q } from './curriculum/geography.js';
 import { SC_WORDS } from './curriculum/scrabble.js';
 
@@ -1402,10 +1418,11 @@ const activity = () => ({ id: experiment, name: EXP[experiment].name });
 function recordTrial(trial) { tele.trials.push(trial); if (tele.trials.length > 400) tele.trials.shift(); tele.asked = tele.clock; statements.add(answered(session, { ...trial, t: tele.clock }, activity())); }
 // the classroom's 24 flies and the maze's caterpillars answer under their own names, and keep their own tallies
 function recordOther(who, needed, chosen, correct, V, eta, word) { statements.add(answered({ ...session, fly: who }, { t: tele.clock, needed, chosen, correct, R: correct ? 1 : 0, V, dw: eta * ((correct ? 1 : 0) - V), word }, activity())); }
+const tileUnder = px => game.tiles.findIndex(({ rect: r }) => px[0] >= r[0] && px[0] <= r[2] && px[1] + game.scrollY >= r[1] && px[1] + game.scrollY <= r[3]);
 // one of the fly's feet coming down on the phone, on a word part or between them
 function recordContact(L) {
   if (experiment > 3) return; const px = worldToPx(L.foot); if (px[0] < 0 || px[1] < 0 || px[0] > SW || px[1] > SH) return;
-  const on = game.tiles.find(({ rect: r }) => px[0] >= r[0] && px[0] <= r[2] && px[1] + game.scrollY >= r[1] && px[1] + game.scrollY <= r[3]); statements.add(contacted(session, { t: tele.clock, leg: LEG_NAMES[legs.indexOf(L)], px, label: on && on.label }, activity()));
+  const on = game.tiles[tileUnder(px)]; statements.add(contacted(session, { t: tele.clock, leg: LEG_NAMES[legs.indexOf(L)], px, label: on && on.label }, activity()));
 }
 // ---------- Game state ----------
 const game = {
@@ -1826,11 +1843,11 @@ function buildBrain() {
   g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
   g.setAttribute('part', new THREE.BufferAttribute(prt, 1)); g.setAttribute('sub', new THREE.BufferAttribute(sub, 1));
   const mat = new THREE.ShaderMaterial({
-    uniforms: { act: { value: act }, pr: { value: Math.min(devicePixelRatio, 2) }, vh: { value: 800 }, uT: { value: 0 }, uHead: { value: 0 }, uFlow: { value: 0 }, uTurn: { value: 0 }, uRew: { value: 99 }, uPun: { value: 99 }, uOdor: { value: 0 }, uSwing: { value: new Float32Array(6) }, base: { value: REGION_HUE.map(c => new THREE.Color(c)) }, env: { value: new THREE.Color(0x8fa6e8) }, hot: { value: new THREE.Color(0xf2a900) } },
+    uniforms: { act: { value: act }, pr: { value: Math.min(devicePixelRatio, 2) }, vh: { value: 800 }, uT: { value: 0 }, uHead: { value: 0 }, uFlow: { value: 0 }, uTurn: { value: 0 }, uRew: { value: 99 }, uPun: { value: 99 }, uOdor: { value: 0 }, uSwing: { value: new Float32Array(6) }, uNerve: { value: 0 }, base: { value: REGION_HUE.map(c => new THREE.Color(c)) }, env: { value: new THREE.Color(0x8fa6e8) }, hot: { value: new THREE.Color(0xf2a900) } },
     // Each point is a neuron. Region activity sets how often it fires; each spike shows as a calcium transient (fast rise, slow decay),
     // and circuits with known dynamics get them: a heading bump in the central complex, optic flow in the optic lobes,
     // sparse Kenyon cells and dopamine compartments in the mushroom bodies, odour-specific glomeruli, and each leg's own hemineuromere.
-    vertexShader: `uniform float act[16]; uniform vec3 base[16]; uniform float pr; uniform float vh; uniform float uT; uniform float uHead; uniform float uFlow; uniform float uTurn; uniform float uRew; uniform float uPun; uniform float uOdor; uniform float uSwing[6];
+    vertexShader: `uniform float act[16]; uniform vec3 base[16]; uniform float pr; uniform float vh; uniform float uT; uniform float uHead; uniform float uFlow; uniform float uTurn; uniform float uRew; uniform float uPun; uniform float uOdor; uniform float uSwing[6]; uniform float uNerve;
       attribute float region; attribute float seed; attribute float part; attribute float sub; varying float vA; varying float vS; varying float vE; varying vec3 vB;
       float h1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
       float bump(float d, float w){ d = mod(d + 3.14159, 6.28318) - 3.14159; return exp(-d * d / (2.0 * w * w)); }
@@ -1850,7 +1867,7 @@ function buildBrain() {
         float fire = step(h1(n + seed * 311.0), clamp(drive * gain * 0.85 + 0.012, 0.0, 0.95));
         float ca = fire * (1.0 - exp(-ph * 25.0)) * exp(-ph * 1.8);
         float v = clamp(0.08 + drive * 0.22 + ca * 0.85 + tonic, 0.0, 1.2);
-        vA = r == 16 ? 0.0 : v; vS = seed; vE = r == 16 ? 1.0 : 0.0;
+        bool faint = r == 16 || (uNerve > 0.5 && r >= 12); vA = faint ? 0.0 : v; vS = seed; vE = faint ? 1.0 : 0.0; // the real cord takes the drawn one's place
         vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize=(1.7+3.2*min(vA,1.0))*pr*clamp(vh/800.0,0.4,1.4)*(60.0/-mv.z); gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `precision mediump float; varying float vA; varying float vS; varying float vE; varying vec3 vB; uniform vec3 hot; uniform vec3 env;
       void main(){ vec2 c=gl_PointCoord-0.5; float d=dot(c,c); if(d>0.25) discard; float al=(0.3+0.45*min(vA,1.0))*smoothstep(0.25,0.04,d);
@@ -1867,6 +1884,31 @@ const camera2 = new THREE.PerspectiveCamera(38, 1, 0.1, 400); camera2.position.s
 const controls2 = new OrbitControls(camera2, brainCanvas); controls2.target.set(0, -11, 0); controls2.enableDamping = true; controls2.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches; controls2.autoRotateSpeed = 0.9; controls2.enablePan = false;
 const brainGroup = new THREE.Group(); scene2.add(brainGroup);
 const brainPts = buildBrain(); brainGroup.add(brainPts);
+// The walking controller's own neurons, where their cell bodies sit in the MaleCNS, lit by how fast each fires. Shown while it walks the fly.
+const nerve = { info: null, points: null, legs: [], size: new Float32Array(16), trail: [], clock: 0, silent: '', told: false };
+const brainSub = document.getElementById('brainSub'), aboutBrain = brainSub.textContent;
+function placeNerve(info) {
+  nerve.info = info; nerve.trail = []; if (nerve.points) return;
+  const n = info.neurons, pos = new Float32Array(n * 3), kind = new Float32Array(n), motor = n - info.tiers.M; // 1 excites, 0 inhibits or neither, 2 a motor neuron
+  for (let i = 0; i < n; i++) { const known = info.place[3 * i] !== -32768; for (let a = 0; a < 3; a++) pos[3 * i + a] = known ? info.place[3 * i + a] / 1000 : 0; kind[i] = !known ? -1 : i >= motor ? 2 : info.sign[i] > 0 ? 1 : 0; if (info.region[i] < 16) nerve.size[info.region[i]]++; }
+  nerve.legs = [0, 1, 2, 3, 4, 5].map(k => [...new Set(Array.from(info.motorOf).filter((_, e) => info.motorTo[e] >> 3 === k))]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('kind', new THREE.BufferAttribute(kind, 1)); g.setAttribute('rate', new THREE.BufferAttribute(new Uint8Array(n), 1, true));
+  nerve.points = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { pr: { value: Math.min(devicePixelRatio, 2) }, vh: brainPts.material.uniforms.vh },
+    vertexShader: `uniform float pr; uniform float vh; attribute float kind; attribute float rate; varying float vA; varying vec3 vB;
+      void main(){ vA = rate; vB = kind > 1.5 ? vec3(0.55, 0.85, 0.75) : kind > 0.5 ? vec3(0.36, 0.51, 0.92) : vec3(0.64, 0.49, 1.0);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = kind < -0.5 ? 0.0 : (kind > 1.5 ? 3.4 : 1.7) * (1.0 + 1.4 * rate) * pr * clamp(vh / 800.0, 0.4, 1.4) * (60.0 / -mv.z); gl_Position = projectionMatrix * mv; if (kind < -0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`,
+    fragmentShader: `precision mediump float; varying float vA; varying vec3 vB; void main(){ vec2 c = gl_PointCoord - 0.5; float d = dot(c, c); if (d > 0.25) discard; gl_FragColor = vec4(mix(vB, vec3(0.95, 0.66, 0.0), min(1.0, vA * 1.6)), (0.22 + 0.7 * vA) * smoothstep(0.25, 0.04, d)); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  brainGroup.add(nerve.points);
+}
+function nerveActivity() { // the neck and the cord show the share of their neurons that fire
+  const on = nerveOn(); brainPts.material.uniforms.uNerve.value = on ? 1 : 0; if (nerve.points) nerve.points.visible = on;
+  if (on !== nerve.told) { nerve.told = on; brainSub.textContent = on ? `The ${nerve.info.neurons.toLocaleString('en-US')} neurons walking the fly are drawn at their real cell bodies in the MaleCNS, amber when they fire. The rest of the brain is illustrative. Drag to turn.` : aboutBrain; }
+  if (!on) return;
+  const { region } = nerve.info, { rates } = phys.now, firing = new Float32Array(16); for (let i = 0; i < rates.length; i++) if (rates[i] > 12 && region[i] < 16) firing[region[i]]++; // over 5% of the fastest rate
+  for (let r = 11; r < 16; r++) act[r] = firing[r] / nerve.size[r];
+  nerve.points.geometry.attributes.rate.copyArray(rates).needsUpdate = true;
+}
 // what the brain shader needs from the body each frame; a rise in dopamine marks a reward, a fall a punishment
 const neuro = { prevPos: new THREE.Vector3(), prevYaw: 0, flow: 0, turn: 0, dopa: 0.5, rewAt: -1e9, punAt: -1e9, odor: 0 };
 function driveBrain(now, raw) {
@@ -1989,35 +2031,61 @@ const PHASE_TEXT = { look: 'Looking at the screen', walk: 'Walking to a tile', t
   t_read: 'Reading the screen', t_fly: 'Flying', t_walk: 'Walking', t_arm: 'Steering the cursor with a foreleg', t_press: 'Clicking', t_dip: 'Pressing a key', t_done: 'All students graded', s_celebrate: 'Word spelled', a_watch: 'Watching the nine sessions' };
 // The physics body (Experiment 1): body/worker.js steps the flybody model; here its walk is drawn on the app's fly.
 const PHYS_K = 1.2; // app units per mm of the model, which matches the two leg spans
-const phys = { on: false, failed: false, worker: null, now: null, busy: true, owed: 0, base: null, drive: { stride: 0, turn: 0, hz: 8 } };
+const phys = { on: false, failed: false, worker: null, now: null, busy: true, owed: 0, base: null, cord: false, noCord: false, drive: { stride: 0, turn: 0, hz: 8, press: [0, 0] } }; // cord: the nerve cord is wanted; nerve.info says it is in
 function physicsOn() { return phys.on && !!phys.now && experiment === 1 && !butterfly; } // the model is a fruit fly
+function nerveOn() { return physicsOn() && !!nerve.info && !!phys.now.rates; }
 function syncBody() {
   const b = $('bodyBtn'), ready = physicsOn(); b.hidden = experiment !== 1 || butterfly; b.setAttribute('aria-pressed', String(phys.on)); b.textContent = !phys.on ? `Body: posed${phys.failed ? ' · physics did not load' : ''}` : phys.now ? 'Body: physics' : 'Body: loading physics';
-  $('physPill').textContent = ready ? 'MuJoCo walk · presses are posed' : EXP[experiment].phys;
+  const g = $('gaitBtn'); g.hidden = !ready; g.setAttribute('aria-pressed', String(phys.cord)); g.textContent = !phys.cord ? `Gait: hand-written${phys.noCord ? ' · connectome did not load' : ''}` : nerve.info ? 'Gait: connectome' : 'Gait: loading connectome';
+  $('physPill').textContent = ready ? 'MuJoCo walk and press' : EXP[experiment].phys;
   if (!ready) $('kAdhNote').textContent = 'Stand-in: about 12 µN per tarsal pad in contact, the order of measured Drosophila pad forces. For forces from physics, set Body to physics in Walking.';
   $('kTorTitle').textContent = ready ? 'Leg joint torque' : 'Joint torque proxy'; $('kTorUnit').textContent = ready ? 'nN·m' : '59 channel norm'; $('kTorSub').textContent = ready ? 'summed over the 42 leg joints' : 'summed foot speed across six legs, scaled';
-  $('kTorNote').textContent = ready ? 'From MuJoCo: what the motors apply. Between walks the model stands still, so presses are not included.' : 'Stand-in for the 59-dimensional action vector. For torques from physics, set Body to physics in Walking.';
+  $('kTorNote').textContent = ready ? 'From MuJoCo: what the motors apply, walking, standing and pressing.' : 'Stand-in for the 59-dimensional action vector. For torques from physics, set Body to physics in Walking.';
 }
 $('ddtAim').addEventListener('change', e => { tele.ddt.aim = e.target.value; hireTeacher(); });
 hireTeacher();
 $('bodyBtn').addEventListener('click', () => {
   phys.on = !phys.on; phys.failed = false; phys.base = null; plantFeet();
-  if (phys.on && !phys.worker) { phys.worker = new Worker('./body/worker.js', { type: 'module' }); phys.worker.onmessage = e => { const first = !phys.now; phys.now = e.data; phys.busy = false; if (first) syncBody(); }; phys.worker.onerror = () => { phys.worker.terminate(); Object.assign(phys, { on: false, failed: true, worker: null, now: null, busy: true }); plantFeet(); syncBody(); }; }
+  if (phys.on && !phys.worker) { phys.worker = new Worker('./body/worker.js', { type: 'module' }); phys.worker.onmessage = e => heardBody(e.data); phys.worker.onerror = () => { phys.worker.terminate(); Object.assign(phys, { on: false, failed: true, worker: null, now: null, busy: true, cord: false }); nerve.info = null; plantFeet(); syncBody(); }; }
   syncBody();
 });
+$('gaitBtn').addEventListener('click', () => { phys.cord = !phys.cord; phys.noCord = false; syncBody(); });
+$('nvSilence').addEventListener('change', e => { nerve.silent = e.target.value; phys.worker.postMessage({ silence: nerve.silent || null }); });
+function heardBody(P) {
+  const news = !phys.now || P.swapped || P.noCord; phys.now = P; phys.busy = false;
+  if (P.swapped) { phys.base = null; nerve.silent = ''; const m = $('nvSilence'); m.disabled = !P.cord; m.innerHTML = ['', ...(P.cord ? P.cord.groups : [])].map(g => `<option value="${g}">${g || 'nothing'}</option>`).join(''); if (P.cord) placeNerve(P.cord); else { nerve.info = null; nerve.trail = []; } }
+  if (P.noCord) { phys.cord = false; phys.noCord = true; }
+  nerve.trail.push({ t: nerve.clock, down: P.feet.map(F => F.load > 0), fire: P.rates && nerve.legs.map(l => l.reduce((a, i) => a + P.rates[i], 0) / l.length / 255) }); while (nerve.trail[0].t < nerve.clock - 3) nerve.trail.shift();
+  if (news) syncBody();
+}
 function stepPhysics(dt) { // one request at a time; if the computer cannot keep up, the fly walks slower
   if (!physicsOn()) return;
-  if (agent.phase !== 'walk') { phys.drive.stride = phys.drive.turn = 0; phys.base = null; }
+  if (agent.phase !== 'walk') { phys.drive.stride = phys.drive.turn = 0; if (agent.phase !== 'tap') phys.base = null; }
+  if (agent.phase !== 'tap') phys.drive.press = [0, 0];
   phys.owed = Math.min(0.1, phys.owed + dt);
-  if (!phys.busy && phys.owed > 0) { phys.busy = true; phys.worker.postMessage({ seconds: phys.owed, drive: phys.drive }); phys.owed = 0; }
+  if (!phys.busy && phys.cord !== !!nerve.info) { phys.busy = true; phys.owed = 0; phys.worker.postMessage({ cord: phys.cord }); return; }
+  if (!phys.busy && phys.owed > 0) { phys.busy = true; nerve.clock += phys.owed; phys.worker.postMessage({ seconds: phys.owed, drive: phys.drive }); phys.owed = 0; }
 }
-function walkPhysics() { // steer for the tile, and put the app's fly where the model's body is; true on arrival
+function followPhysics() { // put the app's fly where the model's body is
   const st = flyState, P = phys.now; phys.base ||= { x: P.x, y: P.y, yaw: P.yaw, pos: st.pos.clone(), at: st.yaw };
   const B = phys.base, turn = B.at - B.yaw, f = P.x - B.x, l = P.y - B.y;
   st.yaw = turn + P.yaw; st.pos.set(B.pos.x + PHYS_K * (f * Math.sin(turn) + l * Math.cos(turn)), st.groundY, B.pos.z + PHYS_K * (f * Math.cos(turn) - l * Math.sin(turn)));
-  const to = new THREE.Vector3().subVectors(agent.target, st.pos), off = Math.atan2(to.x, to.z) - st.yaw, dy = Math.atan2(Math.sin(off), Math.cos(off)), left = Math.hypot(to.x, to.z) - 2.7;
-  phys.drive.turn = THREE.MathUtils.clamp(dy * 0.15, -0.1, 0.1); phys.drive.stride = Math.abs(dy) > 0.6 ? 0 : THREE.MathUtils.clamp(left * 0.1, -0.05, 0.1); // turn on the spot first, then walk
-  return Math.abs(left) < 0.15 && Math.abs(dy) < 0.15;
+}
+// Experiment 1 walks and presses by the trained layer in body/steering.js, on either body. All it gets is where the chosen word lies on the fly's eye.
+const steering = new Steering();
+function steer() {
+  const st = flyState, k = fly.scale.x, [x0, y0, x1, y1] = game.tiles[agent.goal].rect, a = pxToWorld(x0, y0), b = pxToWorld(x1, y1);
+  steering.look(st.pos.x / k, st.pos.z / k, st.yaw, [a.x / k, a.z / k, b.x / k, b.z / k]); return steering.act();
+}
+function touch(L, now) { // whatever word the foot comes down on is the answer; between two words there is none
+  const px = worldToPx(L.foot), on = tileUnder(px); if (on >= 0) { agent.tileIdx = on; agent.landPx = px; registerTap(on, now); } return on >= 0;
+}
+function tapPhysics(now) { // the model's front foot reaches out
+  followPhysics(); const L = agent.tapLeg; if (!L.down) agent.lifted = true;
+  if (agent.lifted && L.down && !agent.tapped) { if (!touch(L, now)) return setPhase('walk'); agent.tapped = true; agent.releaseAt = agent.t + 0.17; }
+  phys.drive.press = [1, 0].map(i => Number(L === legs[i] && !(agent.tapped && agent.t > agent.releaseAt)));
+  if (agent.tapped && agent.t > agent.releaseAt + 0.35) setPhase(agent.wordDone ? 'celebrate' : 'react');
+  else if (!agent.tapped && agent.t > 1.5) setPhase('walk'); // no contact
 }
 function syncLearner() { const b = $('learnerBtn'); b.hidden = experiment > 3; b.setAttribute('aria-pressed', String(eyeLearner)); b.textContent = !eyeLearner ? 'Learner: memory rule' : lab && lab.pupil.answers < 300 ? `Learner: its own eye · ${lab.pupil.answers} answers, teach it in the Reading lab` : 'Learner: its own eye'; }
 $('learnerBtn').addEventListener('click', () => { eyeLearner = !eyeLearner; eyeAnswer = null; if (eyeLearner && !lab) loadLab().then(syncLearner, () => { eyeLearner = false; syncLearner(); $('learnerBtn').textContent = 'Learner: memory rule · its eye did not load'; }); syncLearner(); });
@@ -2054,7 +2122,7 @@ function ddtUpdate(trial) {
   if (tele.events.length > 30) tele.events.pop();
 }
 function pickTarget() {
-  agent.tileIdx = chooseTile();
+  agent.goal = agent.tileIdx = chooseTile();
   ghostTo(game.tiles.find(t => t.correct).rect);
   const r = game.tiles[agent.tileIdx].rect; const j = EXP[experiment].jitter;
   agent.landPx = [Math.min(r[2] - 20, Math.max(r[0] + 20, (r[0] + r[2]) / 2 + gauss() * j)), Math.min(r[3] - 20, Math.max(r[1] + 20, (r[1] + r[3]) / 2 + gauss() * j))];
@@ -2064,7 +2132,7 @@ function registerTap(i, now) {
   const t = game.tiles[i]; const w = cur(); const needed = w.parts[game.placed];
   game.taps++;
   addHeat(agent.landPx[0], agent.landPx[1]);
-  const r = t.correct ? 1 : 0, byEye = usesEye() && eyeAnswer && eyeAnswer.fly === lab.pupil.fly && eyeAnswer.goal === needed && eyeAnswer.labels[i] === t.label ? eyeAnswer : null;
+  const r = t.correct ? 1 : 0, byEye = usesEye() && eyeAnswer && eyeAnswer.fly === lab.pupil.fly && eyeAnswer.goal === needed && eyeAnswer.pick === i && eyeAnswer.labels[i] === t.label ? eyeAnswer : null;
   const learned = byEye && lab.reward(byEye, t.correct); eyeAnswer = null; // the reader learns at its synapses; the memory below then follows it
   const mBefore = learned ? learned.V : memoryOf(needed);
   const cx = (t.rect[0] + t.rect[2]) / 2, cy = (t.rect[1] + t.rect[3]) / 2;
@@ -2105,7 +2173,7 @@ function beginTap(targetWorld) {
   agent.target = targetWorld;
   const local = fly.worldToLocal(targetWorld.clone());
   agent.tapLeg = local.x < 0 ? legs[0] : legs[1];
-  agent.tapLeg.step = null; agent.tapFrom = agent.tapLeg.foot.clone(); agent.tapped = false;
+  agent.tapLeg.step = null; agent.tapFrom = agent.tapLeg.foot.clone(); agent.tapped = agent.lifted = false; agent.releaseAt = 0;
   setPhase('tap');
 }
 function stepAgent(dt, now) {
@@ -2134,13 +2202,7 @@ function stepAgent(dt, now) {
       if (agent.t > 0.9) {
         st.headYaw = 0;
         if (experiment === 1) {
-          pickTarget();
-          agent.target = pxToWorld(agent.landPx[0], agent.landPx[1]);
-          const approach = new THREE.Vector3().subVectors(st.pos, agent.target); approach.y = 0;
-          if (approach.length() < 0.5) approach.set(0, 0, 1); approach.normalize();
-          agent.standPos = agent.target.clone().addScaledVector(approach, 2.7); agent.standPos.y = st.groundY;
-          currentTraj = [st.pos.clone()];
-          setPhase('walk');
+          pickTarget(); currentTraj = [st.pos.clone()]; setPhase('walk');
         } else if (experiment === 2) {
           agent.from = st.pos.clone();
           agent.hover = pxToWorld(SW / 2, 170); agent.hover.y += 16; agent.hover.z += 5;
@@ -2154,25 +2216,21 @@ function stepAgent(dt, now) {
       }
       break;
     }
-    case 'walk': {
-      if (physicsOn()) { const there = walkPhysics(); st.walking = !there; st.gaitPhase += dt * 10; recordTraj(st.pos); walkPulse(); if (there) beginTap(agent.target); break; }
-      const to = new THREE.Vector3().subVectors(agent.standPos, st.pos); to.y = 0;
-      const dist = to.length();
-      const desiredYaw = Math.atan2(agent.target.x - st.pos.x, agent.target.z - st.pos.z);
-      let dy = desiredYaw - st.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-      st.yaw += Math.max(-4 * dt, Math.min(4 * dt, dy));
-      if (dist > 0.15) {
-        to.normalize(); st.pos.addScaledVector(to, Math.min(dist, 7 * dt)); st.walking = true; st.gaitPhase += dt * 10; recordTraj(st.pos);
-        walkPulse();
-      } else st.walking = false;
-      if (dist <= 0.15 && Math.abs(dy) < 0.08) beginTap(agent.target);
+    case 'walk': { // the trained steering decides how to walk, and when to press with which front foot
+      const model = physicsOn(); if (model) followPhysics();
+      const act = agent.act = steer(); if (agent.tapped === false && agent.t < AGAIN) act.press = null; // the last press touched no word
+      const { stride, turn, press } = act;
+      if (model) Object.assign(phys.drive, { stride, turn }); else { st.yaw += turn * 40 * dt; st.pos.add(tmpA.set(Math.sin(st.yaw), 0, Math.cos(st.yaw)).multiplyScalar(stride * 70 * dt)); } // the posed fly's top speeds: 7 units and 4 rad a second
+      st.walking = press === null; st.gaitPhase += dt * 10; recordTraj(st.pos); walkPulse();
+      if (press !== null) beginTap(fly.localToWorld(legs[press ^ 1].rest.clone().add(tmpA.set(0, 0, 0.79 * PHYS_K)))); // where the model's foot lands too
       break;
     }
     case 'tap': {
       const L = agent.tapLeg; const T = agent.t; pulse(12, 0.95); pulse(11, 0.7); pulse(0, 0.6); pulse(1, 0.6);
+      if (physicsOn()) { tapPhysics(now); break; }
       const gy = agent.target.y;
       if (T < 0.28) { const k = T / 0.28; L.foot.lerpVectors(agent.tapFrom, agent.target, k); L.foot.y = gy + Math.sin(k * Math.PI) * 0.9; }
-      else if (T < 0.45) { L.foot.copy(agent.target); L.foot.y = gy - 0.05; if (!agent.tapped) { agent.tapped = true; recordContact(L); registerTap(agent.tileIdx, now); } }
+      else if (T < 0.45) { L.foot.copy(agent.target); L.foot.y = gy - 0.05; if (!agent.tapped) { agent.tapped = true; recordContact(L); if (experiment !== 1) registerTap(agent.tileIdx, now); else if (!touch(L, now)) setPhase('walk'); } }
       else if (T < 0.75) { const k = (T - 0.45) / 0.3; L.foot.lerpVectors(agent.target, restWorld(L), k); L.foot.y = Math.max(gy, L.groundY) + Math.sin(k * Math.PI) * 0.7; }
       else { L.foot.copy(restWorld(L)); setPhase(agent.wordDone ? 'celebrate' : 'react'); }
       break;
@@ -2253,9 +2311,9 @@ function animateFly(dt) {
   const st = flyState;
   fly.position.copy(st.pos); fly.rotation.y = st.yaw + (butterfly && experiment !== 13 && st.airborne ? Math.sin(performance.now() / 260) * 0.12 : 0); fly.updateMatrixWorld(true); // a butterfly weaves as it flies
   head.rotation.y = st.headYaw;
-  const busyLeg = (agent.phase === 'tap' || agent.phase === 't_press' || agent.phase === 'p_tap' || agent.phase === 'p_buzz' || agent.phase === 'r_tap' || agent.phase === 'w_tap' || agent.phase === 'v_write' || ['a_grab', 'a_carry', 'a_rotate', 'a_place', 'f_pick', 'f_carry', 'f_drop', 'pb_grab', 'pb_lift', 'g_spin', 'g_tap', 'm_leg', 'o_tap', 'j_play', 'g_play'].includes(agent.phase)) ? agent.tapLeg : ((agent.phase === 'scroll' && agent.swipe) || agent.phase === 't_arm' || ((experiment === 5 || experiment === 6) && !st.walking && !st.airborne && agent.phase !== 't_walk')) ? legs[1] : null;
+  const model = physicsOn() ? phys.now : null;
+  const busyLeg = model ? null : (agent.phase === 'tap' || agent.phase === 't_press' || agent.phase === 'p_tap' || agent.phase === 'p_buzz' || agent.phase === 'r_tap' || agent.phase === 'w_tap' || agent.phase === 'v_write' || ['a_grab', 'a_carry', 'a_rotate', 'a_place', 'f_pick', 'f_carry', 'f_drop', 'pb_grab', 'pb_lift', 'g_spin', 'g_tap', 'm_leg', 'o_tap', 'j_play', 'g_play'].includes(agent.phase)) ? agent.tapLeg : ((agent.phase === 'scroll' && agent.swipe) || agent.phase === 't_arm' || ((experiment === 5 || experiment === 6) && !st.walking && !st.airborne && agent.phase !== 't_walk')) ? legs[1] : null;
   let stepping = legs.filter(L => L.step).length;
-  const model = physicsOn() && agent.phase === 'walk' ? phys.now : null;
   legs.forEach((L, i) => {
     if (L === busyLeg || (agent.tapLeg2 && L === agent.tapLeg2)) return; // the paper book grips with both forelegs
     if (st.airborne) { // tuck the legs under the body, drawing them in rather than snapping
@@ -6428,6 +6486,7 @@ function frame(now) {
     if (catGroup.visible) catStep(dt, now);
     if (experiment === 11) renderVR();
     for (let i = 0; i < 16; i++) act[i] = Math.max(0.08, act[i] - (act[i] - 0.08) * Math.min(1, dt * 2.6));
+    nerveActivity();
     game.dopamine += (0.5 - game.dopamine) * Math.min(1, dt * 0.12);
     for (let f = 0; f < FIBRES.length; f++) {
       const a = act[FIBRES[f][0]], vis = Math.max(0, (a - 0.25) / 0.75);
@@ -6587,7 +6646,7 @@ function heatGrid(id, vals, n, opt = {}) {
     ctx.fillStyle = off ? '#f4f2ee' : v >= 0 ? `rgba(0,33,165,${0.06 + 0.94 * Math.min(1, v)})` : `rgba(242,169,0,${0.06 + 0.94 * Math.min(1, -v)})`;
     ctx.fillRect(pad + j * cs + 1, pad + i * cs + 1, cs - 2, cs - 2); }
   if (opt.labels) { ctx.font = `700 9px ${DISPLAY}`; ctx.fillStyle = CH.ink; for (let i = 0; i < n; i++) { ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(opt.labels[i], pad - 4, pad + i * cs + cs / 2); ctx.save(); ctx.translate(pad + i * cs + cs / 2, pad - 4); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'left'; ctx.fillText(opt.labels[i], 0, 0); ctx.restore(); } }
-  if (o.hover && opt.labels) { const j = Math.floor((o.hover[0] - pad) / cs), i = Math.floor((o.hover[1] - pad) / cs); o.tipFn = () => (i >= 0 && j >= 0 && i < n && j < n) ? `${opt.labels[i]} → ${opt.labels[j]}: ${vals[i * n + j].toFixed(2)}` : null; } else o.tipFn = null;
+  if (o.hover && opt.labels) { const j = Math.floor((o.hover[0] - pad) / cs), i = Math.floor((o.hover[1] - pad) / cs); o.tipFn = () => (i >= 0 && j >= 0 && i < n && j < n) ? opt.tip ? opt.tip(i, j) : `${opt.labels[i]} → ${opt.labels[j]}: ${vals[i * n + j].toFixed(2)}` : null; } else o.tipFn = null;
 }
 
 // ---------- plot kit shared by the richer charts: nice ticks, rolling means, nearest-point tips ----------
@@ -6621,7 +6680,7 @@ const brainAcc = new Map(); // experiment -> { s: sums per GROUPS entry, n }
 let dataset = 'malecns';
 document.querySelectorAll('[data-ds]').forEach(b => b.addEventListener('click', () => { dataset = b.dataset.ds; document.querySelectorAll('[data-ds]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
 const REG_SHORT = ['OL-L', 'OL-R', 'CB', 'MB-L', 'MB-R', 'CX', 'AL-L', 'AL-R', 'LH-L', 'LH-R', 'SEZ', 'DN', 'T1', 'T2', 'T3', 'AB'];
-const baseMatrix = (() => { const M = new Float32Array(256); let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; for (let i = 0; i < 256; i++) M[i] = rnd() * 0.08; FIBRES.forEach(([a, b]) => { M[a * 16 + b] += 0.6; M[b * 16 + a] += 0.35; }); [[0, 1], [3, 4], [6, 7], [8, 9], [3, 8], [4, 9], [6, 10], [7, 10]].forEach(([a, b]) => { M[a * 16 + b] += 0.25; M[b * 16 + a] += 0.25; }); for (let i = 0; i < 16; i++) M[i * 16 + i] = 0.5; return M; })();
+const inflow = regions.synapses[0].map((_, j) => regions.synapses.reduce((a, row) => a + row[j], 0)); // all the synapses each region receives
 const acuityHeat = document.createElement('canvas'); acuityHeat.width = 78; acuityHeat.height = 169; let acuityCount = 0;
 const gazeTrail = [];
 $('stFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('stored').textContent = 'Measuring…'; try { const { report } = await import('./telemetry/stored.js'); $('stored').innerHTML = report(await f.text(), Number(hlrThr.value)); } catch { $('stored').textContent = 'This file could not be read.'; } });
@@ -6661,7 +6720,7 @@ function drawDashboards(now, force) {
   // ---- dashboard 1 ----
   if (last) { $t('kAdh', Math.round(last.adhesion)); $t('kAdhSub', `${last.contacts} of 6 pads on the glass`); $t('kCon', last.contrast.toFixed(2)); $t('kTor', last.model ? Math.round(last.torque) : last.torque.toFixed(1)); $t('kDist', last.dist.toFixed(1) + ' mm'); }
   const inBand = S.length ? Math.round(100 * S.filter(s => s.dist >= 1 && s.dist <= 10).length / S.length) : 0; $t('kBand', inBand + '%');
-  const model = physicsOn(); if (model && phys.now.cost) $t('kAdhNote', `From MuJoCo: 9.85 µN for each gripping foot of the flybody model that touches the glass. The gait switches the grip on and off. The physics takes this computer ${phys.now.cost.toFixed(0)} ms a simulated second, off the main thread.`);
+  const model = physicsOn(); if (model && phys.now.cost) $t('kAdhNote', `From MuJoCo: 9.85 µN for each gripping foot of the flybody model that touches the glass. The ${nerveOn() ? 'nerve cord' : 'gait'} switches the grip on and off. The physics${nerveOn() ? ' and the nerve cord take' : ' takes'} this computer ${phys.now.cost.toFixed(0)} ms a simulated second, off the main thread.`);
   lineChart('cAdh', [{ name: 'Adhesion', color: CH.blue, get: s => s.model === model ? s.adhesion : null, area: 'rgba(0,33,165,0.08)' }], { ymin: 0, ymax: 80, unit: 'µN' });
   lineChart('cCon', [{ name: 'Contrast', color: CH.blue, get: s => s.onScreen ? s.contrast : null }], { ymin: 0, ymax: 1 });
   lineChart('cTor', [{ name: model ? 'Leg torque' : 'Torque proxy', color: CH.blue, get: s => s.model === model ? s.torque : null }], { ymin: 0, ymax: model ? 600 : 60 });
@@ -6669,6 +6728,17 @@ function drawDashboards(now, force) {
   { const o = chart('cGaze'); if (o.w) { const { ctx, w, h } = o; ctx.clearRect(0, 0, w, h); const sc2 = Math.min((h - 8) / SH, (w - 8) / SW); const ox = (w - SW * sc2) / 2, oy = 4; ctx.fillStyle = '#fbfaf8'; ctx.strokeStyle = CH.grid; ctx.beginPath(); ctx.roundRect(ox, oy, SW * sc2, SH * sc2, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#002657'; ctx.fillRect(ox, oy, SW * sc2, 64 * sc2); layout().tiles.forEach(r => { ctx.fillStyle = 'rgba(0,38,87,0.25)'; ctx.fillRect(ox + r[0] * sc2, oy + (r[1] - (layout().tapY ? game.scrollY : 0)) * sc2, (r[2] - r[0]) * sc2, (r[3] - r[1]) * sc2); }); ctx.lineWidth = 1.5; ctx.strokeStyle = CH.blue; ctx.beginPath(); gazeTrail.forEach((g, i) => { const x = ox + g.x * sc2, y = oy + g.y * sc2; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); gazeTrail.filter(g => g.look).slice(-60).forEach(g => { ctx.fillStyle = 'rgba(242,169,0,0.6)'; ctx.beginPath(); ctx.arc(ox + g.x * sc2, oy + g.y * sc2, 2.5, 0, Math.PI * 2); ctx.fill(); }); label(o, ox + SW * sc2 + 8, oy + 12, 'amber: reading', 'left'); label(o, ox + SW * sc2 + 8, oy + 28, 'blue: gaze path', 'left'); } }
   { const o = chart('cAcuity'); if (o.w) { const { ctx, w, h } = o; ctx.clearRect(0, 0, w, h); const sc2 = Math.min((h - 4) / SH, (w - 4) / SW); const ox = (w - SW * sc2) / 2; ctx.fillStyle = '#f4f2ee'; ctx.fillRect(ox, 2, SW * sc2, SH * sc2); ctx.drawImage(acuityHeat, ox, 2, SW * sc2, SH * sc2); label(o, ox + SW * sc2 + 8, 14, 'Gaze while inside the band', 'left'); label(o, ox + SW * sc2 + 8, 30, `${acuityCount} samples`, 'left'); } }
   // ---- dashboard 2 ----
+  { const N = nerveOn() ? nerve.info : null, big = v => v.toLocaleString('en-US'); $t('nvN', N ? big(N.neurons) : '–'); $t('nvE', N ? big(N.edges) : '–'); $t('nvS', N ? `${(N.synapses / 1e6).toFixed(1)} million` : '–'); $t('nvF', N ? `${Math.round(100 * phys.now.rates.reduce((a, r) => a + (r > 12), 0) / N.neurons)}%` : '–');
+    $t('nvWho', N ? 'the leg circuit of a real fly, MaleCNS v1.0' : model ? 'a gait written by hand' : 'for Walking on the physics body');
+    $t('nvNote', N && nerve.silent ? `Silenced: ${nerve.silent}. The brain panel shows them dark. If the fly has stopped, it waits for them: choose nothing to let them fire again.` : N ? 'The wiring is the connectome\u2019s and never changes. How easily each neuron fires, and how senses and muscles attach, was trained by copying the hand-written gait. The brain panel shows these neurons where their cell bodies sit. Silence a group to see what the walk needs, as fly labs do with light.' : `Nothing to show for neurons ${model ? 'yet: set Gait to connectome' : 'here: in Walking, set Body to physics, then Gait to connectome'}.`);
+    const e = chart('cSteer'), S = steering; if (e.w) { const { ctx, w, h } = e, wide = w > 560, cols = wide ? 5 : 3, cw = w / cols, ch = h / (wide ? 1 : 2), k = Math.min(cw - 8, ch - (wide ? 30 : 42)) / 134; ctx.clearRect(0, 0, w, h);
+      const { x, y } = lattice, sig = v => 1 / (1 + Math.exp(-v)), live = experiment === 1 && agent.phase === 'walk', say = live ? [`${Math.round(S.light.reduce((a, v) => a + v, -1))} of 750 filled`, `${(agent.act.stride * 10).toFixed(1)} mm a step`, `${Math.round(Math.abs(agent.act.turn) * 1000)}% ${agent.act.turn > 0 ? 'left' : 'right'}`, `${Math.round(sig(S.out[2]) * 100)}%`, `${Math.round(sig(S.out[3]) * 100)}%`] : Array(5).fill('');
+      ['The eye now', 'Stride', 'Turn left', 'Press, left foot', 'Press, right foot'].forEach((name, c) => { const cx = (c % cols + 0.5) * cw, top = Math.floor(c / cols) * ch, cy = top + 14 + 67 * k, W = S && c && S.w[c - 1], big = W && Math.max(...W.slice(0, 750).map(Math.abs)); label(e, cx, top + 6, name, 'center', CH.ink); label(e, cx, cy + 67 * k + 10, say[c], 'center');
+        for (let i = 0; i < x.length; i++) { const v = c ? W[i] / big : live ? S.light[i] : 0, a = Math.min(1, Math.abs(v)); ctx.fillStyle = `rgba(${!v ? '107,114,128' : !c ? '34,136,76' : v > 0 ? '0,33,165' : '242,169,0'},${(0.08 + 0.92 * a).toFixed(2)})`; ctx.beginPath(); ctx.arc(cx + x[i] * k, cy - y[i] * k, 1.9 * k, 0, 6.3); ctx.fill(); } }); }
+    const o = chart('cNerve'); if (o.w) { const { ctx, w, h } = o, tr = model ? nerve.trail : [], x0 = 86, row = (h - 20) / 6, X = t => Math.max(x0, x0 + (w - x0 - 8) * (1 - (nerve.clock - t) / 3)); ctx.clearRect(0, 0, w, h);
+      ['Left front', 'Right front', 'Left middle', 'Right middle', 'Left hind', 'Right hind'].forEach((name, k) => { const y = 4 + k * row; label(o, x0 - 8, y + row / 2, name, 'right'); ctx.fillStyle = CH.grid; ctx.fillRect(x0, y + row - 3, w - x0 - 8, 1);
+        const top = Math.max(0.01, ...tr.map(q => q.fire ? q.fire[k] : 0)); for (let i = 1; i < tr.length; i++) { const a = X(tr[i - 1].t), b = X(tr[i].t) - a + 0.6; if (tr[i].fire) { ctx.globalAlpha = Math.max(0, tr[i].fire[k] / top) ** 2; ctx.fillStyle = CH.amber; ctx.fillRect(a, y + 2, b, row - 12); ctx.globalAlpha = 1; } if (tr[i].down[k]) { ctx.fillStyle = CH.blue; ctx.fillRect(a, y + row - 8, b, 4); } } });
+      label(o, x0, h - 6, '3 s ago', 'left'); label(o, w - 8, h - 6, 'now', 'right'); } }
   { const o = chart('cGraph'); if (o.w) { const { ctx, w, h } = o; ctx.clearRect(0, 0, w, h); const A = Math.max(act[0], act[1], act[6], act[7]), I = Math.max(act[2], act[3], act[4], act[5], act[8], act[9], act[10]), E = Math.max(act[11], act[12], act[13], act[14], act[15]);
       const nodes = [{ x: w * 0.16, l: 'Afferent', s: '3,335 R1–R6 · 811 R8 · ACh, Glu', v: A, c: CH.blue }, { x: w * 0.5, l: 'Intrinsic', s: 'mushroom bodies, central complex · GABA, His, ACh', v: I, c: CH.amber }, { x: w * 0.84, l: 'Efferent', s: '59 motor pools · Glu, ACh', v: E, c: CH.blue }]; const y = h * 0.42;
       const edge = (a, b, v, col, up) => { ctx.strokeStyle = col; ctx.lineWidth = 1 + 7 * v; ctx.globalAlpha = 0.35 + 0.65 * v; ctx.beginPath(); ctx.moveTo(a.x + 34, y + (up ? -10 : 10)); ctx.quadraticCurveTo((a.x + b.x) / 2, y + (up ? -40 : 40), b.x - 34, y + (up ? -10 : 10)); ctx.stroke(); ctx.globalAlpha = 1; };
@@ -6679,8 +6749,8 @@ function drawDashboards(now, force) {
   lineChart('cStm', [{ name: 'STM γ lobe', color: CH.blue, get: s => s.stm ?? 0 }, { name: 'LTM α/β lobe', color: CH.green, get: s => s.ltm ?? 0 }], { ymin: 0, ymax: 1 });
   { const ds = dataset === 'fafb' ? { name: 'FlyWire FAFB', neurons: '139,255', syn: '50 million+', scope: 'adult female brain, no ventral nerve cord' } : { name: 'MaleCNS v1.0', neurons: '166,691', syn: '125 million+', scope: 'adult male brain and ventral nerve cord, 11,700 cell types' };
     document.getElementById('dsInfo').innerHTML = `<span>Dataset</span><b>${ds.name}</b><span>Neurons</span><b>${ds.neurons}</b><span>Synapses</span><b>${ds.syn}</b><span>Scope</span><b style="font-weight:400">${ds.scope}</b>`;
-    const M = new Float32Array(256); for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) M[i * 16 + j] = baseMatrix[i * 16 + j] * (0.4 + 0.6 * Math.sqrt(act[i] * act[j]));
-    heatGrid('cMatrix', Array.from(M), 16, { labels: REG_SHORT, disabled: dataset === 'fafb' ? i => i >= 12 : null }); }
+    const M = new Float32Array(256); for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) M[i * 16 + j] = Math.sqrt(regions.synapses[i][j] / inflow[j]) * (0.4 + 0.6 * Math.sqrt(act[i] * act[j]));
+    heatGrid('cMatrix', Array.from(M), 16, { labels: REG_SHORT, disabled: dataset === 'fafb' ? i => i >= 12 : null, tip: (i, j) => `${REG_SHORT[i]} → ${REG_SHORT[j]}: ${regions.synapses[i][j].toLocaleString('en-US')} synapses, ${(100 * regions.synapses[i][j] / inflow[j]).toFixed(1)}% of those onto ${REG_SHORT[j]}` }); }
   // ---- dashboard 3 ----
   { const hard = T.filter(x => x.sameKind || x.correct); const seq = T.filter(x => x.pos >= 1); const acc = a => a.length ? a.filter(x => x.correct).length / a.length : 0;
     const post = [{ n: 'α1 Contrast edge detection', v: Math.min(1, tele.contrastLook / 0.45), c: S.length }, { n: 'α2 Shape discrimination', v: acc(hard), c: hard.length }, { n: 'α3 Sequential symbol tracking', v: acc(seq), c: seq.length }, { n: 'α4 Precision motor targeting', v: T.length ? Math.max(0, 1 - (T.reduce((a, x) => a + x.offset, 0) / T.length) / 60) : 0, c: T.length }];

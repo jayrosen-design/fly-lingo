@@ -4,7 +4,7 @@
 
 A browser simulation of a fruit fly learning to build words. A procedural three.js fly reads a prefix + root + suffix task off a smartphone screen and answers by touching word-part tiles or typing letters, in four student experiments: walking across the phone, flying up to read and diving down to land on its answer, holding a fly-sized phone to swipe and tap, and spelling the word key by key on a laptop. Two more experiments put flies on the other side of the desk: a teacher grading those students from a fly-sized laptop, and a district admin proctoring nine webcam sessions with a vision overlay and an assistant called FlyAI. A side panel shows its central nervous system as a point cloud whose regions light up with what the fly is doing, and a dopamine reward signal that strengthens its memory of each word part.
 
-It is the interactive front end of the Embodied Drosophila Literacy Simulation (EDLS) described in the project's technical requirement document. Everything here is simulated and runs client side with no build step; the connectome controller and the store that telemetry is sent to are the planned back end, and a MuJoCo physics body so far carries only the walk in Experiment 1 (see [Where this sits in the EDLS](#where-this-sits-in-the-edls)).
+It is the interactive front end of the Embodied Drosophila Literacy Simulation (EDLS) described in the project's technical requirement document. Everything here is simulated and runs client side with no build step; the store that telemetry is sent to is the planned back end, and the MuJoCo physics body and the controller wired from a connectome so far carry only Experiment 1 (see [Where this sits in the EDLS](#where-this-sits-in-the-edls)).
 
 ![The fly walking across the phone screen onto the re- tile, with the live metrics on the left and the brain panel on the right](docs/screenshots/overview.png)
 
@@ -35,7 +35,7 @@ npm install && npx playwright install chromium   # once
 npm test                                         # unit tests, then the page itself in headless Chromium
 ```
 
-- **`npm test`** exits with an error if anything fails. After the unit tests, `answers.mjs` has the fly answer in Walking (posed and on the physics body), Flying and Touch and checks that the page outlines the word it chose, in the right colour, and records it. `records.mjs` checks that the saved record of every kind of answer agrees with itself, through pauses, resets and changes of fly. Then the smoke test opens every view, starts all twenty experiments, teaches a fly in the Reading lab and has it answer on the phone. Any script error, failed request or missing diagram on the way is a failure. `node smoke.mjs --shots ../shots` also saves pictures. `.github/workflows/checks.yml` runs the same steps on every push and pull request.
+- **`npm test`** exits with an error if anything fails. After the unit tests, `answers.mjs` has the fly answer in Walking (posed, on the physics body, and with the connectome gait), Flying and Touch and checks that the page outlines the word it chose, in the right colour, and records it. `records.mjs` checks that the saved record of every kind of answer agrees with itself, through pauses, resets and changes of fly. Then the smoke test opens every view, starts all twenty experiments, teaches a fly in the Reading lab and has it answer on the phone. Any script error, failed request or missing diagram on the way is a failure. `node smoke.mjs --shots ../shots` also saves pictures. `.github/workflows/checks.yml` runs the same steps on every push and pull request.
 - **`node capture.mjs`** films the simulation one frame at a time. It builds a test page from `index.html` (which stays as it is) with a clock that moves only between frames and a seeded `Math.random`, so a slow machine drops nothing and the same command gives the same pictures. This records 30 frames of Walking, then records them again and fails unless every frame is identical:
 
   ```
@@ -122,9 +122,15 @@ Everything is simulated; no animal was tested. Methods, full tables and limits a
 
 ![Walking with Body set to physics: three feet down, three up, and tarsal adhesion at 30 µN](docs/screenshots/physics-body.png)
 
-In Walking, the Body button swaps the posed gait for the published [flybody](https://github.com/TuragaLab/flybody) model of a fruit fly, stepped by MuJoCo in a worker at 2,500 Hz. It walks at 11 mm/s (at true size) on a tripod gait written by hand, turns on the spot, and stops at the tile. Its sticky feet hold it to a wall or a ceiling; without them it falls. It cannot climb yet, and presses are still posed.
+In Walking, the Body button swaps the posed fly for the published [flybody](https://github.com/TuragaLab/flybody) model of a fruit fly, stepped by MuJoCo in a worker at 2,500 Hz. It walks at 11 mm/s (at true size) on a tripod gait written by hand, turns on the spot, stops at the tile, and presses it with a front foot; the answer counts when that foot touches the glass. Its sticky feet hold it to a wall or a ceiling; without them it falls. It cannot climb yet.
 
-At the 800 Hz the requirement document asks for, the contacts blow up and throw it into the air; from 2,000 Hz up it walks. One simulated second takes 0.53 s of one core on a 2.1 GHz server; no laptop has been tried. Tables and limits are in [`body/README.md`](body/README.md).
+At the 800 Hz the requirement document asks for, the contacts blow up and throw it into the air; from 2,000 Hz up it walks. One simulated second takes 0.53 s of one core on a 2.1 GHz server, or 0.92 s with the connectome gait below; no laptop has been tried. Tables and limits are in [`body/README.md`](body/README.md).
+
+The Gait button then hands the legs to a controller wired like a real fly's nerve cord: the leg circuit of the MaleCNS v1.0 connectome, 18,064 neurons joined by 437,637 connections. The wiring is the fly's and never changes. How easily each neuron fires, and how senses and muscles attach, was trained by copying the hand-written gait, so the steps are the gait's; the network makes them from its own senses, with no clock. By itself it walks at 10.2 mm/s (the hand-written gait: 10.9), stayed up in 12 of 12 test walks and gave 100 right answers out of 100 in one unbroken session. A control with the same neurons wired at random does as well after the same training, so the walk comes from the training and not from the fly's particular wiring. Dashboard 2 can silence groups of its neurons, as fly labs do with light. The method, the tables and the limits are in [`body/cord.md`](body/cord.md).
+
+![Walking with Gait set to connectome: the brain panel shows the leg circuit's neurons in the nerve cord, amber where they fire](docs/screenshots/connectome-walk.png)
+
+**One trained layer steers the walk, on either body.** It reads how much of the chosen word each of the fly eye's 750 ommatidia sees, and sets the stride, the turn and the press. It learned by reward alone, and Dashboard 1 draws what each ommatidium does. Which word to choose still comes from the learner. See [`body/steering.md`](body/steering.md).
 
 ### Controls
 
@@ -191,8 +197,8 @@ The left panel docks the most related dashboard. The right panel and the bottom 
 
 Everything is computed from the live session, except the calibrated Wright map. Where a quantity stands in for a sensor or model the app does not yet have, the card says so.
 
-1. **Kinematic and sensorimotor.** Tarsal adhesion (a stand-in of about 12 µN for each pad in contact; on the [physics body](#physics-body), 9.85 µN for each foot that touches while the gait has its grip switched on), ommatidial contrast sampled from the real screen texture where the head camera's axis meets the glass, joint torque (a proxy from foot speeds; in nN·m from the simulated motors on the physics body), the microsaccadic gaze path drawn on a miniature screen, and viewing distance against the 1 to 10 mm acuity band with an acuity heatmap of where the fly looked while inside it.
-2. **Connectomic and neurophysiological.** Live afferent, intrinsic and efferent activity as a directed graph coloured by neurotransmitter class; the PAM rule Δw = η(R − V) per answer, which is now the rule the fly's memory actually uses; short-term versus long-term memory traces; a region-to-region connectivity matrix with a MaleCNS v1.0 / FlyWire FAFB toggle (the FAFB view greys out the nerve-cord rows the dataset lacks); a table of which region groups each experiment drives, from the session's mean activity; and a motivation trace of dopamine against every right and wrong answer.
+1. **Kinematic and sensorimotor.** Tarsal adhesion (a stand-in of about 12 µN for each pad in contact; on the [physics body](#physics-body), 9.85 µN for each foot that touches while the gait has its grip switched on), ommatidial contrast sampled from the real screen texture where the head camera's axis meets the glass, joint torque (a proxy from foot speeds; in nN·m from the simulated motors on the physics body), the microsaccadic gaze path drawn on a miniature screen, and viewing distance against the 1 to 10 mm acuity band with an acuity heatmap of where the fly looked while inside it. In Walking it also shows the learned steering: what each ommatidium sees of the chosen word, and how it changes the stride, the turn and the press.
+2. **Connectomic and neurophysiological.** Live afferent, intrinsic and efferent activity as a directed graph coloured by neurotransmitter class; the PAM rule Δw = η(R − V) per answer, which is now the rule the fly's memory actually uses; short-term versus long-term memory traces; a region-to-region connectivity matrix of 122.5 million real synapses, counted from MaleCNS v1.0 by `tools/region-matrix.py` (the FlyWire FAFB view shows the same counts without the nerve cord, which that dataset lacks); a table of which region groups each experiment drives, from the session's mean activity; the walking controller's leg-by-leg firing, with a menu that silences groups of its neurons; and a motivation trace of dopamine against every right and wrong answer.
 3. **Psychometric and cognitive diagnosis.** The Q-matrix from the specification, G-DINA attribute posteriors from session proxies, Half-Life Regression forgetting curves per word part with a configurable P(fail) alert, memory curves for every word part over the session, and a Wright map with the fly's ability θ and its standard error against task difficulties, plus an S-X² misfit flag at 1.5. Those cards follow one fly, so they are stand-ins and say so. In the specification's Q-matrix every task needs both α1 and α4, so no pattern of answers could tell those two apart, whatever the model. The **calibrated Wright map** below them ([picture](docs/screenshots/dashboards-3-calibrated.png)) is a real estimate: 600 simulated readers from the Reading lab sat the same 30 questions, and the browser estimates every question's difficulty and every fly's ability, with standard errors, by marginal maximum likelihood. It compares the plain Rasch model with one that allows for guessing among four choices and flags questions whose S-X² is 1.5 or more per degree of freedom.
 4. **Curriculum adaptation.** Two small [trained models](tutor/README.md) in Walking, Flying and Touch. A Decision Transformer picks the level of every word, 1 to 6, from the fly's earlier answers. For the fly that reads with its own eye the level is the print size on the phone, from 44 px to 12. The memory rule cannot see print, so there a higher level brings wrong tiles that are closer to the right one, as before. Tested on 160 new simulated flies, the teacher does as well as the best simple rule we found. The version trained to raise dopamine shows the largest print for every word and leaves its flies 8 points worse at reading. An mLSTM with the specification's stabilised update reads every first try and says beforehand how likely it is to be right (C_t heat grid, m_t and n_t traces). When the fly's path strays more than 10 units from the straight line to the right tile, the level drops to 1 for the rest of the word.
 
@@ -226,7 +232,7 @@ Teacher and District admin do not answer word-part questions. Scrabble and Paper
 | ![Whole-phone camera: the lesson screen with three slots and four tiles, the fly walking on to the re- tile](docs/screenshots/whole-phone.png) | ![The fly after a wrong tap: it pressed pre- and the tile's edge turns red](docs/screenshots/tap.png) |
 | **Whole phone.** The lesson screen is a canvas texture: progress, the meaning to build, three slots, four tiles, a feedback line. Tile pixel rectangles map to world coordinates the fly walks to. | **A wrong tap.** The tile flashes red, the lateral horn and descending neurons fire, the fly flinches, dopamine drops and that word part's memory weakens slightly. |
 | ![The fly after a correct tap: the edge of the re- tile turns green, its wings buzz and dopamine jumps to 0.77](docs/screenshots/reward.png) | ![The brain panel: point cloud, dopamine meter, region activity bars and word-part memory](docs/screenshots/brain-panel.png) |
-| **A correct tap.** `re-` fills the prefix slot, the mushroom bodies and taste centres fire, dopamine rises, the wings buzz, the proboscis extends, and the memory of `re-` strengthens. | **The brain panel.** About 57,000 points shaped after the FlyWire and MaleCNS neuropils: the lamina, medulla, lobula and lobula plate of each optic lobe, mushroom bodies with calyx, peduncle and α and β/γ lobes, the fan-shaped body, ellipsoid body and protocerebral bridge, antennal lobes built from glomeruli, and paired leg neuropils in the nerve cord. Each neuropil has its own resting hue and turns amber as it fires. Every point behaves as a neuron: region activity sets how often it spikes, and each spike shows as a calcium-imaging flash with a fast rise and slow decay. Circuits with known dynamics follow the research: a heading bump circles the ellipsoid body and the protocerebral bridge as the fly turns (Seelig and Jayaraman 2015), optic-flow waves cross the optic lobes while it moves and the lobula plates answer turns, Kenyon cells fire sparsely, a reward sweeps dopamine along the mushroom-body lobe compartments and a punishment lights the α-lobe tip, each reward brings a new odour that lights its own few antennal-lobe glomeruli, and each leg neuropil hemisegment fires with its own leg's swing. **Name the parts** numbers 16 neuropils, as on the poster. Fibre tracts carry travelling pulses; below are a dopamine meter, per-region activity and per-morpheme memory. Drag to turn it. |
+| **A correct tap.** `re-` fills the prefix slot, the mushroom bodies and taste centres fire, dopamine rises, the wings buzz, the proboscis extends, and the memory of `re-` strengthens. | **The brain panel.** About 57,000 points shaped after the FlyWire and MaleCNS neuropils: the lamina, medulla, lobula and lobula plate of each optic lobe, mushroom bodies with calyx, peduncle and α and β/γ lobes, the fan-shaped body, ellipsoid body and protocerebral bridge, antennal lobes built from glomeruli, and paired leg neuropils in the nerve cord. Each neuropil has its own resting hue and turns amber as it fires. Every point behaves as a neuron: region activity sets how often it spikes, and each spike shows as a calcium-imaging flash with a fast rise and slow decay. Circuits with known dynamics follow the research: a heading bump circles the ellipsoid body and the protocerebral bridge as the fly turns (Seelig and Jayaraman 2015), optic-flow waves cross the optic lobes while it moves and the lobula plates answer turns, Kenyon cells fire sparsely, a reward sweeps dopamine along the mushroom-body lobe compartments and a punishment lights the α-lobe tip, each reward brings a new odour that lights its own few antennal-lobe glomeruli, and each leg neuropil hemisegment fires with its own leg's swing. **Name the parts** numbers 16 neuropils, as on the poster. Fibre tracts carry travelling pulses; below are a dopamine meter, per-region activity and per-morpheme memory. With the connectome gait on, the panel adds the controller's own 18,064 neurons at their real cell bodies, lit by how fast each one fires, and the neck and nerve cord bars show the share of them firing; everything else in the panel stays illustrative. Drag to turn it. |
 
 The round inset at the bottom right is the **fly-eye view**: a camera mounted on the fly's head, rendered through a hexagonal ommatidia mosaic (about 750 cells, matching the 4.5° inter-ommatidial angle in the TRD). Letters blur into luminance blocks, which is why the fly has to sweep its head to resolve them.
 
@@ -595,7 +601,7 @@ flowchart TB
 
     subgraph Agent["Agent · state machine (stepAgent), one path per experiment"]
       Look["look<br/>head sweep · optic lobes"]
-      Walk["1 walk<br/>steer to stand point · gait · CX, DN, T1–T3"]
+      Walk["1 walk<br/>trained steering from the eye · gait · CX, DN, T1–T3"]
       Takeoff["2 takeoff → hover<br/>climb over the prompt, read"]
       Dive["2 dive → land<br/>bezier to the tile, landing = answer"]
       Scroll["3 scroll<br/>foreleg swipes move scrollY"]
@@ -723,7 +729,7 @@ stateDiagram-v2
   [*] --> look
   look: look - head sweeps, optic lobes active, Touch scrolls back to the top
   state "Experiment 1 - Walking" as E1 {
-    walk: walk - turn toward the tile and move to a stand point short of it
+    walk: walk - a trained layer sets stride and turn from what the eye sees of the chosen word
   }
   state "Experiment 2 - Flying" as E2 {
     takeoff: takeoff - eased climb to the hover point over the prompt
@@ -737,14 +743,15 @@ stateDiagram-v2
   state "Experiment 3 - Touch" as E3 {
     scroll: scroll - foreleg swipes until the tile sits at the tap line
   }
-  tap: tap - nearest foreleg reaches, presses the glass and returns, registerTap fires at the press
+  tap: tap - a foreleg reaches, presses the glass and returns, registerTap fires at the press
   react: react - short pause, flinch if wrong
   celebrate: celebrate - wing buzz, then the next word
 
   look --> walk: experiment 1, pick a tile
   look --> takeoff: experiment 2
   look --> scroll: experiment 3, pick a tile
-  walk --> tap: at the stand point, facing the tile
+  walk --> tap: the trained layer presses with a front foot
+  tap --> walk: experiment 1, no word under the foot
   scroll --> tap: tile in reach
   tap --> react: word not complete
   tap --> celebrate: 3 of 3 placed
@@ -794,14 +801,16 @@ sequenceDiagram
 
 ## Where this sits in the EDLS
 
-The TRD describes a biologically grounded stack: a MuJoCo `flybody` model (102 DoF, 59 torque channels) driven by a connectome-derived controller (FlyGM on MaleCNS v1.0), with xAPI telemetry flowing through a Science DMZ to a Learning Record Store for G-DINA, Half-Life Regression and Rasch evaluation. This repository implements the interaction layer and a behavioural stand-in for the rest, so the game, camera work, fly-eye optics and brain visualisation can be designed and tested before the heavy components exist. Four pieces are now more than stand-ins: a body that walks under physics in Experiment 1 (its gait is written by hand), a reader that learns from pixels (its wiring is random, not a connectome), xAPI statements, and item calibration on simulated answers.
+The TRD describes a biologically grounded stack: a MuJoCo `flybody` model (102 DoF, 59 torque channels) driven by a connectome-derived controller (FlyGM on MaleCNS v1.0), with xAPI telemetry flowing through a Science DMZ to a Learning Record Store for G-DINA, Half-Life Regression and Rasch evaluation. This repository implements the interaction layer and a behavioural stand-in for the rest, so the game, camera work, fly-eye optics and brain visualisation can be designed and tested before the heavy components exist. Six pieces are now more than stand-ins: a body that walks and presses under physics in Experiment 1, steering learned from reward through the fly's eye (Experiment 1), a leg controller wired from the MaleCNS connectome (trained to copy a gait written by hand), a reader that learns from pixels (its wiring is random, not a connectome), xAPI statements, and item calibration on simulated answers.
 
 ```mermaid
 flowchart LR
   subgraph Now["In this repo today"]
     UI["3D language interface<br/>screen · tiles · trial card"]
     FlyP["Procedural fly<br/>IK gait, flight, swipe, tap, buzz, flinch<br/>twenty experiments"]
-    PhysB["Physics body for Walking<br/>MuJoCo flybody in a worker, 2,500 Hz<br/>gait written by hand"]
+    PhysB["Physics body for Walking<br/>MuJoCo flybody in a worker, 2,500 Hz"]
+    Steer["Learned steering<br/>750 ommatidia → stride, turn, press<br/>trained by reward"]
+    Cord["Nerve cord controller<br/>MaleCNS v1.0 leg circuit, 18,064 neurons<br/>trained to copy the gait"]
     Policy["Behavioural policy<br/>memory-weighted tile choice"]
     ReaderN["Neural reader<br/>eye → Kenyon cells → outputs<br/>learns from reward"]
     xAPI["xAPI statements<br/>every answer and foot contact, saved as a file"]
@@ -812,8 +821,8 @@ flowchart LR
     Eye["Fly-eye mosaic<br/>750 ommatidia, 4.5°"]
   end
   subgraph Planned["Planned per the TRD"]
-    MuJoCo["MuJoCo flybody for every experiment<br/>presses, flight, climbing"]
-    FlyGM["FlyGM connectome controller<br/>MaleCNS v1.0, PAM reward"]
+    MuJoCo["MuJoCo flybody for every experiment<br/>flight, climbing"]
+    FlyGM["Whole-brain connectome controller<br/>from the eye to the legs, PAM reward"]
     xLSTM["xLSTM memory on WebGPU with TFLA"]
     DMZ["Science DMZ · DTN"]
     LRS["Learning Record Store"]
@@ -827,8 +836,12 @@ flowchart LR
   ReaderN -. random wiring replaced by .-> FlyGM
   FlyP -. replaced by .-> MuJoCo
   PhysB -. extended to .-> MuJoCo
-  PhysB -. gait replaced by .-> FlyGM
-  BrainViz -. fed by .-> FlyGM
+  Eye --> Steer
+  Steer -->|stride, turn, press| Cord
+  Cord -->|leg motor targets| PhysB
+  PhysB -->|leg senses| Cord
+  Cord -->|firing rates| BrainViz
+  Cord -. extended to .-> FlyGM
   Eye -. rendered from .-> MuJoCo
   UI --> xAPI -. sent through .-> DMZ --> LRS --> Eval
   xAPI -->|saved file| Review
@@ -847,7 +860,7 @@ curriculum/           what the flies learn: word parts, phonics words, stories, 
 reader/               the neural reader (reader.js), the Reading lab page, its results and methods note
 tutor/                the trained teacher and memory, their weights, results and methods note
 telemetry/            xAPI statements, item response estimation, the calibrated Wright map
-body/                 the physics body: flybody without its meshes, the gait, its measurements
+body/                 the physics body: flybody without its meshes, the gait, the connectome controller, the learned steering, their measurements
 lib/                  three.js, Mermaid and MuJoCo, with their licences
 tools/                tests, capture, the reader's experiment (not needed to run the site)
 .github/workflows/    runs the tests on every push

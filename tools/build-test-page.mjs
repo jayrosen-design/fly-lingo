@@ -23,7 +23,7 @@ const CLOCK = `<script>
 `;
 const HOOKS = `
 window.__app = {
-  setExperiment, setView, renderer, scene, camera, controls, fly, flyState, agent, game, tele, statements, phys, EXP, WORDS, eyeRT, head,
+  setExperiment, setView, renderer, scene, camera, controls, fly, flyState, agent, game, tele, statements, phys, nerve, act, EXP, WORDS, eyeRT, head,
   get experiment() { return experiment; }, get speed() { return speed; }, set speed(v) { speed = v; }, get playing() { return playing; }, set playing(v) { playing = v; }, get camMode() { return camMode; }, set camMode(v) { camMode = v; },
 };
 `;

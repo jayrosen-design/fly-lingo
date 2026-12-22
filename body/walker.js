@@ -1,7 +1,8 @@
 // A fly that walks under real physics. MuJoCo steps the published flybody model
 // (67 bodies, 108 degrees of freedom, 78 motors); this file only says where each
-// foot should go. Works in Node and in a browser worker. Units are the model's
-// own, cm, g and s, until read() turns them into µN and nN·m.
+// foot should go, or hands that over to a controller (cord.js). Works in Node and
+// in a browser worker. Units are the model's own, cm, g and s, until read()
+// turns them into µN and nN·m.
 
 export const LEGS = ['T1_left', 'T1_right', 'T2_left', 'T2_right', 'T3_left', 'T3_right'];
 const TRIPOD = [0, 0.5, 0.5, 0, 0, 0.5]; // front and hind of one side step with the middle of the other
@@ -18,6 +19,10 @@ export const DEFAULTS = {
   ease: 0.4, // cm a second the stride may change
   grip: true, // adhesion on in stance
   slope: 0, // degrees: 0 a table, 90 straight up a wall, 180 a ceiling
+  ahead: 0.08, // cm forward that a press reaches
+  push: 0.02, // cm below the floor that it aims for
+  reach: 0.25, // s it takes to get there
+  cord: null, // a controller that sets the motors in place of the gait below
 };
 
 export function createWalker(mj, xml, options = {}) {
@@ -97,6 +102,17 @@ export function createWalker(mj, xml, options = {}) {
 
   const strides = [-0.1, -0.05, 0, 0.05, 0.1, 0.15, 0.2]; // cm; joint angles between them are interpolated
   const paths = strides.map(path);
+
+  // foot path of a press: a front foot lifts, reaches ahead, comes down and pushes; the way back is the same path in reverse
+  const press = legs.map(() => []);
+  rest.forEach((q, i) => { d.qpos[i] = q; });
+  for (let p = 0; p <= PHASES; p += 1) {
+    const s = p / PHASES;
+    const e = s * s * (3 - 2 * s);
+    const z = (o.lift + 0.01) * Math.sin(Math.PI * Math.min(1, s / 0.9)) - o.push * Math.max(0, (s - 0.9) / 0.1);
+    const got = reach(legs.map((leg, k) => (k < 2 ? [leg.home[0] + o.ahead * Math.min(1, e / 0.93), leg.home[1], leg.home[2] + z] : leg.home)), p ? 8 : 30);
+    got.forEach((g, k) => { if (k < 2) press[k].push(g.q); });
+  }
   mj.mj_resetData(m, d);
   settled.forEach((q, i) => { d.qpos[i] = q; });
   const g = o.slope * Math.PI / 180;
@@ -104,13 +120,44 @@ export function createWalker(mj, xml, options = {}) {
   m.opt.gravity[2] = -981 * Math.cos(g);
   mj.mj_forward(m, d);
 
-  const drive = { stride: 0, turn: 0, hz: 8 }; // cm forward each step; cm more on the right and less on the left, to turn left
+  // cm forward each step; cm more on the right and less on the left, to turn left; steps a second; and 1 to press with the left or right front foot
+  const drive = { stride: 0, turn: 0, hz: 8, press: [0, 0] };
   let phase = 0;
   let owed = 0; // s asked for and not yet simulated
   let since = o.control; // s since the motors last got a target
   let stride = 0; // these two ease towards the drive, so a start does not tear the feet loose
   let turn = 0;
+  const pressed = [0, 0]; // how far each front foot is on its way to a press, 0 to 1
   const start = d.time;
+
+  // what the motors should do at a point of the step cycle: seven joint angles and the grip, leg after leg
+  function gait(at, walking, forward, sideways, pressing = [0, 0]) {
+    const goal = [];
+    legs.forEach((leg, k) => {
+      if (pressing[k] > 0) {
+        const q = pressing[k] * PHASES;
+        const n = Math.min(PHASES - 1, Math.floor(q));
+        for (let j = 0; j < JOINTS.length; j += 1) goal.push(press[k][n][j] * (1 - q + n) + press[k][n + 1][j] * (q - n));
+        goal.push(0);
+        return;
+      }
+      const f = walking ? (at + leg.offset) % 1 : 0; // standing: every foot down
+      const stance = f < o.duty;
+      const at05 = (Math.min(0.2, Math.max(-0.1, forward - leg.side * sideways)) + 0.1) / 0.05;
+      const a = Math.min(strides.length - 2, Math.floor(at05));
+      const b = at05 - a;
+      const p = f * PHASES;
+      const i = Math.floor(p) % PHASES;
+      const u = p - Math.floor(p);
+      const angle = (n, j) => paths[n].table[k][i][j] * (1 - u) + paths[n].table[k][(i + 1) % PHASES][j] * u;
+      for (let j = 0; j < JOINTS.length; j += 1) goal.push(angle(a, j) * (1 - b) + angle(a + 1, j) * b);
+      goal.push(o.grip && (stance || !walking) ? 1 : 0);
+    });
+    return goal;
+  }
+
+  // what the legs feel: seven joint angles, seven joint speeds and the load on the foot, leg after leg
+  const feel = () => legs.flatMap(leg => [...leg.dofs.map(dof => d.qpos[dof.q]), ...leg.dofs.map(dof => d.qvel[dof.v]), d.sensordata[leg.touch]]);
 
   function command(seconds) {
     const ease = (from, to) => from + Math.min(o.ease * seconds, Math.max(-o.ease * seconds, to - from));
@@ -118,23 +165,16 @@ export function createWalker(mj, xml, options = {}) {
     turn = ease(turn, drive.turn);
     const walking = Math.abs(stride) + Math.abs(turn) > 0.001;
     if (walking) phase = (phase + drive.hz * seconds) % 1;
+    pressed.forEach((p, k) => { pressed[k] = Math.min(1, Math.max(0, p + (drive.press[k] ? 1 : -1) * seconds / o.reach)); });
+    const goal = o.cord ? o.cord.step(feel(), stride, turn, walking, drive.press) : gait(phase, walking, stride, turn, pressed);
     legs.forEach((leg, k) => {
-      const f = walking ? (phase + leg.offset) % 1 : 0; // standing: every foot down
-      const stance = f < o.duty;
-      const at05 = (Math.min(0.2, Math.max(-0.1, stride - leg.side * turn)) + 0.1) / 0.05;
-      const a = Math.min(strides.length - 2, Math.floor(at05));
-      const b = at05 - a;
-      const p = f * PHASES;
-      const i = Math.floor(p) % PHASES;
-      const u = p - Math.floor(p);
-      const at = (n, j) => paths[n].table[k][i][j] * (1 - u) + paths[n].table[k][(i + 1) % PHASES][j] * u;
-      leg.motors.forEach((motor, j) => { d.ctrl[motor] = at(a, j) * (1 - b) + at(a + 1, j) * b; });
-      d.ctrl[leg.grip] = o.grip && (stance || !walking) ? 1 : 0;
+      leg.motors.forEach((motor, j) => { d.ctrl[motor] = goal[8 * k + j]; });
+      d.ctrl[leg.grip] = goal[8 * k + 7] > 0.5 ? 1 : 0;
     });
   }
 
   return {
-    drive,
+    drive, gait, feel,
     miss: Math.max(...paths.map(p => p.miss)) * 10, // mm the worst foot falls short of its path
     get time() { return d.time - start; },
     advance(seconds) {

@@ -56,3 +56,21 @@ test('after stopping mid-step every foot is on the ground', () => {
   fly.advance(0.6);
   assert.ok(fly.read().feet.every(f => f.load > 3), JSON.stringify(fly.read().feet.map(f => f.load)));
 });
+
+test('told to press, a front foot reaches out, pushes on the glass and comes back', () => {
+  [0, 1].forEach(k => {
+    const fly = walker();
+    fly.advance(0.3);
+    fly.drive.press[k] = 1;
+    fly.advance(0.12);
+    assert.equal(fly.read().feet[k].load, 0);
+    fly.advance(0.28);
+    const out = fly.read();
+    near(out.feet[k].move[0], 0.8, 0.1);
+    assert.ok(out.feet[k].load > 1 && out.feet[k].adhesion === 0 && out.up > 0.99, JSON.stringify(out.feet[k]));
+    fly.drive.press[k] = 0;
+    fly.advance(0.4);
+    const back = fly.read();
+    assert.ok(back.feet[k].load > 3 && Math.hypot(...back.feet[k].move) < 0.3 && Math.hypot(back.x, back.y) < 0.2, JSON.stringify([back.x, back.y, back.feet[k].move]));
+  });
+});

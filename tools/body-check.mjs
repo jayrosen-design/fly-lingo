@@ -52,6 +52,24 @@ head('Standing on', 'With grip', 'Without grip');
   }));
 });
 
+head('Press', 'Lands after, ms', 'Ahead of its resting place, mm', 'Most it pushes, µN', 'Holds, µN');
+[[0, 'left front foot'], [1, 'right front foot']].forEach(([k, name]) => {
+  const fly = walker();
+  fly.advance(0.3);
+  fly.drive.press[k] = 1;
+  let lands = 0; let lifted = false; let most = 0;
+  for (let ms = 5; ms <= 450; ms += 5) {
+    fly.advance(0.005);
+    const { load } = fly.read().feet[k];
+    if (!load) lifted = true;
+    if (lifted && load && !lands) lands = ms;
+    if (lands) most = Math.max(most, load);
+  }
+  const { move, load } = fly.read().feet[k];
+  row(name, lands, move[0].toFixed(2), most.toFixed(1), load.toFixed(1));
+  fly.free();
+});
+
 const fly = walker();
 let seed = 7;
 const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
